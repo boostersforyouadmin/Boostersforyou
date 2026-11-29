@@ -360,18 +360,13 @@
       "name": "Path of Exile 2",
       "hero": {
         "path": "/art/real/path-of-exile-2-hero.jpg",
-        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/library_hero_2x.jpg",
-        "note": "Official Steam library hero (2x) for Path of Exile 2, app 2694490. The store page background cropped to an empty stone arch, so the card uses this library hero."
+        "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header_2x.jpg",
+        "note": "Official Steam header key art at 920x430, with the crest and the hooded exile. Replaces the soft, empty library background."
       },
-      "logo": {
-        "path": "/art/real/path-of-exile-2-logo.png",
-        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/logo.png",
-        "note": "Official Steam library logo for Path of Exile 2, app 2694490. Transparent crest. Replaces a lightened copy that damaged the mark.",
-        "overlay": true,
-        "treatment": "official"
-      },
+      "logo": null,
       "wordmark": false,
-      "logoNote": null
+      "logoInArt": true,
+      "logoNote": "The key art already includes a sharp crest, so a second logo is not overlaid."
     },
     "last-epoch": {
       "name": "Last Epoch",

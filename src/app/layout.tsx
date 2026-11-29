@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     description: "Game boosting and example account listings.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Boostersforyou" }],
   },
+  other: {
+    "trustpilot-one-time-domain-verification-id": "d5ec849a-2916-41cc-b329-8088d50bf34a",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

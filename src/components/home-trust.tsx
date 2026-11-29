@@ -90,7 +90,7 @@ export function HomeTrust() {
       </section>
 
       <div className="mt-8 flex justify-center sm:justify-start">
-        <TrustpilotWidget variant="mini" />
+        <TrustpilotWidget />
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export function SiteFooter() {
           </p>
           <DiscordInvite className="mt-5" />
           <div className="mt-5">
-            <TrustpilotWidget variant="collector" />
+            <TrustpilotWidget />
           </div>
         </div>
         <div>

@@ -360,15 +360,15 @@
       "name": "Path of Exile 2",
       "hero": {
         "path": "/art/real/path-of-exile-2-hero.jpg",
-        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2694490/93edc6a1815c760dfbb6d93b6a0d8d0e19372180/page_bg_raw.jpg",
-        "note": "Official Steam store background for Path of Exile 2, app 2694490. The library hero on the CDN is a dark placeholder."
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Path of Exile 2, app 2694490. The store page background cropped to an empty stone arch, so the card uses this library hero."
       },
       "logo": {
         "path": "/art/real/path-of-exile-2-logo.png",
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/logo.png",
-        "note": "Official Steam library assets for Path of Exile 2, app 2694490. Dark official logo brightened so it reads on charcoal.",
+        "note": "Official Steam library logo for Path of Exile 2, app 2694490. Transparent crest. Replaces a lightened copy that damaged the mark.",
         "overlay": true,
-        "treatment": "lightened"
+        "treatment": "official"
       },
       "wordmark": false,
       "logoNote": null
@@ -463,7 +463,7 @@
       "hero": {
         "path": "/art/real/counter-strike-2-hero.jpg",
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/library_hero_2x.jpg",
-        "note": "Official Steam library hero (2x) for Counter-Strike 2, app 730."
+        "note": "Official Steam library hero (2x) for Counter-Strike 2, app 730. The light gray panel on the left of the library hero was darkened so the cover stays a dark full-bleed tile."
       },
       "logo": {
         "path": "/art/real/counter-strike-2-logo.png",
@@ -693,15 +693,10 @@
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/library_hero_2x.jpg",
         "note": "Official Steam library assets for ARC Raiders, app 1808500."
       },
-      "logo": {
-        "path": "/art/real/arc-raiders-logo.png",
-        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/logo.png",
-        "note": "Official Steam library assets for ARC Raiders, app 1808500. Dark official logo brightened so it reads on charcoal.",
-        "overlay": true,
-        "treatment": "lightened"
-      },
-      "wordmark": false,
-      "logoNote": null
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "The Steam library logo is an opaque key-art banner. Overlaying it paints a light box on the cover, so the card uses the library hero and a white wordmark.",
+      "logoInArt": false
     },
     "wardogs": {
       "name": "WARDOGS",
@@ -725,7 +720,7 @@
       "logo": {
         "path": "/art/real/active-matter-logo.png",
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2887580/logo.png",
-        "note": "Official Steam library assets for Active Matter, app 2887580. Dark official logo brightened so it reads on charcoal.",
+        "note": "Official Steam library assets for Active Matter, app 2887580. Dark official logo brightened so it reads on charcoal. The flat gray bar behind the wordmark was removed so the mark sits on the cover.",
         "overlay": true,
         "treatment": "lightened"
       },
@@ -817,7 +812,7 @@
       "hero": {
         "path": "/art/real/warhammer-space-marine-2-hero.jpg",
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/library_hero.jpg",
-        "note": "Official Steam library assets for Warhammer 40,000: Space Marine 2, app 2183900."
+        "note": "Official Steam library assets for Warhammer 40,000: Space Marine 2, app 2183900. The near-white smoke behind the figure was darkened so the cover matches the other tiles."
       },
       "logo": {
         "path": "/art/real/warhammer-space-marine-2-logo.png",

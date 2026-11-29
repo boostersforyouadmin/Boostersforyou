@@ -183,11 +183,11 @@ function HeaderLinks() {
   const item = (active: boolean) => `text-sm font-semibold ${active ? "text-[#22d3ee]" : "text-[#c5ced6]"}`;
 
   return (
-    <nav className="ml-auto flex shrink-0 items-center gap-4 pr-2" aria-label="Sections">
-      <Link href="/" className={`hidden sm:inline ${item(games)}`}>
+    <nav className="ml-auto hidden shrink-0 items-center gap-4 pr-2 md:flex" aria-label="Sections">
+      <Link href="/" className={item(games)}>
         Games
       </Link>
-      <Link href="/currency" className={`hidden sm:inline ${item(currency)}`}>
+      <Link href="/currency" className={item(currency)}>
         Currency
       </Link>
       <Link href="/accounts" className={item(accounts)}>

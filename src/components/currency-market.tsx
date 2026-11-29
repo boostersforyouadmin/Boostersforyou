@@ -38,7 +38,7 @@ export function CurrencyGrid({ games }: { games: CurrencyGame[] }) {
   }, []);
 
   return (
-    <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
       {games.map((game) => {
         const offers = (listings ?? []).filter((listing) => listing.gameSlug === game.slug);
         const cheapest = offers.length ? Math.min(...offers.map((listing) => listing.rateUsd)) : null;

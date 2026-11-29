@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { DiscordInvite } from "@/components/discord-invite";
+import { TrustpilotWidget } from "@/components/trustpilot-widget";
 import { games } from "@/lib/catalog";
 
 export function SiteFooter() {
@@ -15,6 +16,9 @@ export function SiteFooter() {
             placements, win boosts, and coaching. Quotes in your currency.
           </p>
           <DiscordInvite className="mt-5" />
+          <div className="mt-5">
+            <TrustpilotWidget variant="collector" />
+          </div>
         </div>
         <div>
           <p className="font-mono text-[0.68rem] tracking-[0.16em] text-primary uppercase">

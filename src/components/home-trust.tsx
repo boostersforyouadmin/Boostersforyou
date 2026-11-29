@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Gem, LayoutGrid, RefreshCw, Star } from "lucide-react";
+import { Gem, LayoutGrid, RefreshCw } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { TrustpilotWidget } from "@/components/trustpilot-widget";
 import { exampleReviews } from "@/lib/example-reviews";
 
 const features = [
@@ -63,12 +64,7 @@ export function HomeTrust() {
         <ul className="mt-5 grid gap-4 md:grid-cols-3">
           {exampleReviews.map((review) => (
             <li key={review.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-5 text-left">
-              <p className="flex gap-0.5 text-[#22d3ee]" aria-label={`${review.stars} stars`}>
-                {Array.from({ length: review.stars }, (_, index) => (
-                  <Star key={index} className="size-4 fill-[#22d3ee]" aria-hidden="true" />
-                ))}
-              </p>
-              <p className="mt-3 text-sm leading-6 text-white">&ldquo;{review.quote}&rdquo;</p>
+              <p className="text-sm leading-6 text-white">&ldquo;{review.quote}&rdquo;</p>
               <p className="mt-4 text-sm">
                 <span className="font-semibold text-white">{review.name}</span>{" "}
                 <span className="text-[#22d3ee]">{review.tag}</span>
@@ -92,6 +88,10 @@ export function HomeTrust() {
           Become a booster
         </Link>
       </section>
+
+      <div className="mt-8 flex justify-center sm:justify-start">
+        <TrustpilotWidget variant="mini" />
+      </div>
     </div>
   );
 }

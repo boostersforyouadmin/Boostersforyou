@@ -35,9 +35,9 @@ export function AccountListings({ listings }: { listings: AccountListing[] }) {
           ))}
         </select>
         <select aria-label="Filter by region" value={region} onChange={(event) => setRegion(event.target.value as "all" | AccountRegion)} className="h-12 min-w-0 rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm">
-          <option value="all">Region: OCE / AU</option>
+          <option value="all">Region: NA / OCE</option>
+          <option value="NA">NA</option>
           <option value="OCE">OCE</option>
-          <option value="AU">AU</option>
         </select>
         <select aria-label="Filter by delivery" value={delivery} onChange={(event) => setDelivery(event.target.value as "all" | AccountTag)} className="h-12 min-w-0 rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm">
           <option value="all">Any delivery</option>

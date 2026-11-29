@@ -140,7 +140,7 @@ export function SiteHeader() {
                 <div className="flex items-center justify-between border-b border-border p-4">
                   <div>
                     <BrandLogo variant="lockup" alt="Boostersforyou" className="h-8 w-auto" />
-                    <p className="mt-2 text-sm text-muted-foreground">Bryce Cairney · Australia</p>
+                    <p className="mt-2 text-sm text-muted-foreground">The Boostersforyou team</p>
                   </div>
                   <button
                     type="button"

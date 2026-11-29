@@ -29,7 +29,7 @@ export function Configurator({ offer }: { offer: Offer }) {
     editing?.desired ?? offer.ranks[Math.min(3, offer.ranks.length - 1)] ?? "",
   );
   const [amount, setAmount] = useState(editing?.amount ?? offer.countMin);
-  const [region, setRegion] = useState(editing?.region ?? "Oceania");
+  const [region, setRegion] = useState(editing?.region ?? "North America");
   const [queue, setQueue] = useState(editing?.queue ?? offer.queues[0] ?? "");
   const [addons, setAddons] = useState<string[]>(editing?.addons ?? []);
 

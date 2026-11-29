@@ -30,7 +30,7 @@ export function HomeTrust() {
           <BrandLogo variant="short" alt="Boostersforyou" className="h-8 w-auto" />
         </p>
         <h2 className="mx-auto mt-4 max-w-xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Trusted by gamers across Australia
+          Trusted by gamers worldwide
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-sm text-[#c5ced6] sm:text-base">
           Hand-played boosts, in the currency you pick, for the games you already play.

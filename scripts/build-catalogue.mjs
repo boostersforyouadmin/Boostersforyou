@@ -140,7 +140,7 @@ const ladderBySlug = {
 };
 
 function blurb(game, serviceName, category) {
-  return `A ${category.toLowerCase()} job for ${game}: ${serviceName.toLowerCase()}, played by hand and priced in AUD before it starts.`;
+  return `A ${category.toLowerCase()} job for ${game}: ${serviceName.toLowerCase()}, played by hand and priced before it starts.`;
 }
 
 const catalogue = games.map(([slug, name, genre]) => {
@@ -149,7 +149,7 @@ const catalogue = games.map(([slug, name, genre]) => {
     slug,
     name,
     genre,
-    blurb: `${name} services on the Boostersforyou desk: progression, clears, and coaching, quoted in AUD.`,
+    blurb: `${name} services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.`,
     services: rows.map((row) => {
       const [slugPart, category, title, mode, unit, from, extra, max] = row;
       const service = {

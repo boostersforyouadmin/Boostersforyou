@@ -4,13 +4,13 @@ const steps = [
   {
     number: "1",
     title: "Choose your game",
-    body: "Select the title and the rank, raid, or unlock you want. OCE is home. Other servers are quoted when we can queue there.",
+    body: "Select the title and the rank, raid, or unlock you want. NA, EU, OCE, and other servers are quoted when we can queue there.",
     icon: Gamepad2,
   },
   {
     number: "2",
     title: "We match and quote",
-    body: "A vetted player is lined up. Bryce confirms the price in writing before anyone queues. The figures on this site are samples.",
+    body: "A vetted player is lined up. The Boostersforyou team confirms the price in writing before anyone queues. The figures on this site are samples.",
     icon: ShieldCheck,
   },
   {

@@ -16,7 +16,7 @@ export function AccountPurchase({ listing }: { listing: AccountListing }) {
       serviceSlug: `account-${listing.id}`,
       serviceName: `${listing.rank} account`,
       summary: `${listing.rank} · ${listing.region} · example account`,
-      region: listing.region === "AU" ? "Australia" : "Oceania",
+      region: listing.region === "NA" ? "North America" : "Oceania",
       queue: "Account transfer",
       addons: listing.tags,
       exampleAud: listing.priceAud,

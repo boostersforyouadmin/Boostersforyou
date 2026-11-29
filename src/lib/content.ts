@@ -11,12 +11,12 @@ export const steps = [
   {
     number: "01",
     title: "Name the game and the goal",
-    body: "Pick a title, the service, where you are now, and where you want to land. OCE is the home server. Other regions are fine when we can queue there properly.",
+    body: "Pick a title, the service, where you are now, and where you want to land. NA, EU, OCE, and other regions are fine when we can queue there properly.",
   },
   {
     number: "02",
     title: "Get a written quote",
-    body: "Bryce confirms the price, the rough window, and whether the job is piloted, duo, or coaching. The figures on this site are samples. The quote is the price.",
+    body: "The Boostersforyou team confirms the price, the rough window, and whether the job is piloted, duo, or coaching. The figures on this site are samples. The quote is the price.",
   },
   {
     number: "03",
@@ -96,7 +96,7 @@ export const faqs = [
     id: "servers",
     question: "Which servers do you cover?",
     answer:
-      "OCE is home. Bryce runs the desk from Australia, on Australian Eastern time. Other regions are available when a player can queue there with a sensible connection. Put the server on the form.",
+      "NA, EU, OCE, Asia, and other regions are available when a player can queue there with a sensible connection. Put the server on the form. Times are shown in your time zone.",
   },
   {
     id: "pause",
@@ -108,7 +108,7 @@ export const faqs = [
     id: "who",
     question: "Who runs Boostersforyou?",
     answer:
-      "Bryce Cairney, based in Australia. Enquiries from this page stay on your device for now. Nothing is emailed until a real inbox is connected.",
+      "The Boostersforyou team. Enquiries from this page stay on your device for now. Nothing is emailed until a real inbox is connected. Contact stays on this site.",
   },
 ];
 

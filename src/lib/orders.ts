@@ -40,8 +40,8 @@ export const exampleOrders: AccountOrder[] = [
     summary: "Iron 1 → Bronze 1 · Competitive",
     exampleAud: 59,
     status: "in-progress",
-    placedAt: "2026-11-27T16:02:00+11:00",
-    region: "Oceania",
+    placedAt: "2026-11-27T16:02:00Z",
+    region: "North America",
     queue: "Competitive",
     addons: [],
     current: "Iron 1",
@@ -58,8 +58,8 @@ export const exampleOrders: AccountOrder[] = [
     summary: "Normal raid clear",
     exampleAud: 89,
     status: "completed",
-    placedAt: "2026-09-24T21:16:00+10:00",
-    region: "Oceania",
+    placedAt: "2026-09-24T21:16:00Z",
+    region: "Europe",
     queue: "Normal",
     addons: [],
   },
@@ -74,8 +74,8 @@ export const exampleOrders: AccountOrder[] = [
     summary: "5 placement matches",
     exampleAud: 45,
     status: "completed",
-    placedAt: "2026-10-12T11:40:00+11:00",
-    region: "Oceania",
+    placedAt: "2026-10-12T11:40:00Z",
+    region: "North America",
     queue: "Ranked",
     addons: [],
     amount: 5,
@@ -134,13 +134,13 @@ export function findOrder(id: string) {
 }
 
 export function formatOrderWhen(iso: string) {
-  return new Intl.DateTimeFormat("en-AU", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "short",
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "Australia/Sydney",
+    timeZone: "UTC",
   }).format(new Date(iso));
 }
 

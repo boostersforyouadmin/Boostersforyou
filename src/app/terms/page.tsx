@@ -20,9 +20,9 @@ export default function TermsPage() {
       </div>
       <div className="mt-8 space-y-6 text-sm leading-7 text-muted-foreground">
         <p>
-          Boostersforyou is operated by Bryce Cairney in Australia. This page
+          Boostersforyou is operated by the Boostersforyou team. This page
           is sample wording so the footer has somewhere to land. It is not the
-          contract.
+          contract. Refunds, where they apply, follow applicable consumer laws.
         </p>
         <p>
           A future agreement should cover what is being bought, when a refund

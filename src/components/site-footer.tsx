@@ -11,8 +11,8 @@ export function SiteFooter() {
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLogo variant="lockup" alt="Boostersforyou" className="h-8 w-auto" />
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            An Australian boosting desk run by Bryce Cairney. Rank climbs,
-            placements, win boosts, and coaching. Quotes in your currency. OCE first.
+            A boosting desk run by the Boostersforyou team. Rank climbs,
+            placements, win boosts, and coaching. Quotes in your currency.
           </p>
           <DiscordInvite className="mt-5" />
         </div>
@@ -89,7 +89,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
-          <p>© 2026 Boostersforyou. Bryce Cairney, Australia.</p>
+          <p>© 2026 Boostersforyou.</p>
           <p className="max-w-xl sm:text-right">
             Game names are trademarks of their owners. Boostersforyou is not
             affiliated with or endorsed by those publishers. Boosting can

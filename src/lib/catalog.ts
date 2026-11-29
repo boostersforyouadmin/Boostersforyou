@@ -11,7 +11,7 @@ export const catalogueMeta = {
 };
 
 export const games = data.games;
-export const regions = ["Oceania", "North America", "Europe", "Asia"] as const;
+export const regions = ["North America", "Europe", "Oceania", "Asia"] as const;
 
 export function getGame(slug: string) {
   return games.find((game) => game.slug === slug);

@@ -584,7 +584,7 @@ function groupDays(slots: ScheduleSlot[], timeZone: string) {
   const groups = new Map<string, { key: string; label: string; slots: ScheduleSlot[] }>();
   for (const slot of slots) {
     const key = dayKey(new Date(slot.start), timeZone);
-    const label = new Intl.DateTimeFormat("en-AU", { timeZone, weekday: "short", day: "numeric", month: "short" }).format(new Date(slot.start));
+    const label = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", day: "numeric", month: "short" }).format(new Date(slot.start));
     const group = groups.get(key) ?? { key, label, slots: [] };
     group.slots.push(slot);
     groups.set(key, group);
@@ -593,9 +593,9 @@ function groupDays(slots: ScheduleSlot[], timeZone: string) {
 }
 
 function formatTime(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-AU", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
 function formatWhen(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-AU", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }

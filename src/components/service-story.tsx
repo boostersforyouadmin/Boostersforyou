@@ -7,7 +7,7 @@ export function ServiceStory({ game, service }: { game: CatalogueGame; service: 
         <h2 className="text-xl font-extrabold">How it works</h2>
         <ol className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
           <li>1. Set the {service.name.toLowerCase()} options for {game.name} and check the example price.</li>
-          <li>2. Add it to the cart. Bryce confirms a real figure before anyone plays.</li>
+          <li>2. Add it to the cart. The Boostersforyou team confirms a real figure before anyone plays.</li>
           <li>3. Choose piloted, duo, or coaching when the job allows it. Change the password after a piloted order.</li>
         </ol>
       </section>
@@ -26,7 +26,7 @@ export function ServiceStory({ game, service }: { game: CatalogueGame; service: 
       <section>
         <h2 className="text-xl font-extrabold">Why choose us</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Boostersforyou is Bryce Cairney’s desk in Australia. Players are checked before they take work, sessions can appear offline where the game allows it, and an order that has not started can be cancelled. No order counts are published here because we will not invent them.
+          Boostersforyou is run by the Boostersforyou team. Players are checked before they take work, sessions can appear offline where the game allows it, and an order that has not started can be cancelled. No order counts are published here because we will not invent them.
         </p>
       </section>
       <section>

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <PlaceholderNote>
           Placeholder notice for the layout. Replace it with a policy that
           matches how enquiries, logins, and payments are actually handled,
-          including the Australian Privacy Principles where they apply.
+          including applicable privacy and consumer laws.
         </PlaceholderNote>
       </div>
       <div className="mt-8 space-y-6 text-sm leading-7 text-muted-foreground">
@@ -31,8 +31,8 @@ export default function PrivacyPage() {
           for a copy or a deletion. Do not leave this placeholder up.
         </p>
         <p>
-          Bryce Cairney, Australia, is the person responsible for this desk.
-          No public inbox is connected on this demo.
+          The Boostersforyou team is responsible for this desk.
+          No public inbox is connected on this demo. Contact stays on this site.
         </p>
       </div>
     </article>

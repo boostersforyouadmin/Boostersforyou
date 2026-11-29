@@ -1,6 +1,6 @@
 # Boostersforyou
 
-Marketing site for Boostersforyou, Bryce Cairney’s Australian game boosting desk. Prices are sample figures in AUD. Reviews are labelled example placeholders. The quote form never leaves the browser.
+Marketing site for Boostersforyou, run by the Boostersforyou team. Prices are sample figures, shown in USD by default. Reviews are labelled example placeholders. The quote form never leaves the browser.
 
 ## Preview
 

@@ -26,11 +26,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://43123-651-us4.agent.cvm.dev"),
   title: {
-    default: "Boostersforyou — Australian game boosting",
+    default: "Boostersforyou — game boosting",
     template: "%s · Boostersforyou",
   },
   description:
-    "Australian boosting desk run by Bryce Cairney. Rank climbs, placements, win boosts, and coaching. Example prices and reviews on this site are placeholders.",
+    "Game boosting from the Boostersforyou team. Rank climbs, placements, win boosts, and coaching. Example prices and reviews on this site are placeholders.",
   icons: {
     icon: [
       { url: "/brand/badge.svg", type: "image/svg+xml" },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Boostersforyou",
-    description: "Australian game boosting and example account listings.",
+    description: "Game boosting and example account listings.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Boostersforyou" }],
   },
 };
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en-AU"
+      lang="en"
       className={`${outfit.variable} ${geistMono.variable} dark h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">

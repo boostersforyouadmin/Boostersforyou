@@ -15,8 +15,8 @@ export function Pricing() {
         </SectionHeading>
         <div className="mt-8">
           <PlaceholderNote>
-            Every amount on this page is a placeholder. Bryce confirms the real
-            price before any work starts. GST treatment will be stated
+            Every amount on this page is a placeholder. The Boostersforyou team confirms the real
+            price before any work starts. Applicable taxes will be stated
             on that quote. Nothing here is an offer you can accept.
           </PlaceholderNote>
         </div>

@@ -28,7 +28,7 @@ export default function BecomeSellerPage() {
       setError(body.error ?? "Could not send the application.");
       return;
     }
-    setMessage("Application sent. It stays pending until Bryce approves it.");
+    setMessage("Application sent. It stays pending until the Boostersforyou team approves it.");
   }
 
   return (

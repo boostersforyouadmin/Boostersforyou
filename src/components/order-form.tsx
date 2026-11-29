@@ -37,7 +37,7 @@ export function OrderForm({
   const [service, setService] = useState("");
   const [currentRank, setCurrentRank] = useState("");
   const [goal, setGoal] = useState("");
-  const [server, setServer] = useState("OCE");
+  const [server, setServer] = useState("NA");
   const [mode, setMode] = useState("");
   const [notes, setNotes] = useState("");
   const [consent, setConsent] = useState(false);
@@ -111,7 +111,7 @@ export function OrderForm({
             </h2>
             <p className="mt-4 text-base leading-7 text-muted-foreground">
               Checkout is not connected, and this page has no inbox. Your
-              details were not stored and were not emailed to Bryce. When a
+              details were not stored and were not emailed to the Boostersforyou team. When a
               real enquiry path exists, you will get a written quote
               before anyone queues.
             </p>

@@ -14,14 +14,12 @@ export default function CurrencyPage() {
   return (
     <>
       <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-2">
-        <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Person to person</p>
+        <SectionTabs active="currency" />
+        <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Person to person</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Currency</h1>
         <p className="mt-3 max-w-xl text-sm text-muted-foreground">
           Approved sellers list their own prices. Payment is held until you confirm delivery.
         </p>
-        <div className="mt-5">
-          <SectionTabs active="currency" />
-        </div>
       </section>
       <section className="mx-auto w-full max-w-7xl px-4 pb-24">
         <div className="mt-4 flex flex-wrap gap-2">

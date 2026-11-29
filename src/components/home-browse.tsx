@@ -13,10 +13,11 @@ export function HomeBrowse() {
   return (
     <>
       <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-2">
+        <SectionTabs active={accounts ? "accounts" : "boosting"} />
         {accounts ? (
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Ready to play</p>
+          <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Ready to play</p>
         ) : (
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Choose your game</p>
+          <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Choose your game</p>
         )}
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           {accounts ? (
@@ -32,9 +33,6 @@ export function HomeBrowse() {
         {accounts ? null : (
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">Prices on this site are examples.</p>
         )}
-        <div className="mt-5">
-          <SectionTabs active={accounts ? "accounts" : "boosting"} />
-        </div>
       </section>
       {accounts ? (
         <AccountGameGrid />

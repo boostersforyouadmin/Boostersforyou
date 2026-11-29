@@ -6,6 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 
 import { games } from "@/lib/games";
+import { realArt } from "@/lib/real-art";
 
 export function ServiceCarousel() {
   const scroller = useRef<HTMLDivElement>(null);
@@ -60,8 +61,8 @@ export function ServiceCarousel() {
               <span className="block border border-primary p-1 transition group-hover:border-[#f3e0a4]">
                 <span className="relative block aspect-[3/4] overflow-hidden border border-primary/70">
                   <Image
-                    src={`/art/${game.slug}.jpg`}
-                    alt={`Original abstract artwork for ${game.name}. Replace with licensed key art.`}
+                    src={realArt(game.slug).hero?.path ?? `/art/${game.slug}.jpg`}
+                    alt=""
                     fill
                     sizes="(max-width: 640px) 42vw, 18vw"
                     className="object-cover transition duration-500 group-hover:scale-105"

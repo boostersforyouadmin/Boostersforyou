@@ -1,0 +1,987 @@
+{
+  "games": {
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "hero": {
+        "path": "/art/real/world-of-warcraft-hero.jpg",
+        "url": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+        "note": "Official World of Warcraft Midnight wallpaper (3480x2160 / delivered 3840x2160) linked from the official Blizzard news article 'World of Warcraft Midnight Revealed'."
+      },
+      "logo": {
+        "path": "/art/real/world-of-warcraft-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt72f16e066f85e164/blt50bb85e2fded08e7/638855153b13b1106f74ec64/wow-logo.webp",
+        "note": "Official World of Warcraft logo from Blizzard Contentstack CDN (converted from webp to trimmed PNG). Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "wow-mists-of-pandaria": {
+      "name": "WoW Mists of Pandaria",
+      "hero": {
+        "path": "/art/real/wow-mists-of-pandaria-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+        "note": "Official Mists of Pandaria Classic key art from the World of Warcraft Classic hub. Page: https://worldofwarcraft.blizzard.com/en-us/classic/"
+      },
+      "logo": {
+        "path": "/art/real/wow-mists-of-pandaria-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt18ffd520906ba5e0/6a89224a2c0580a337273b2c/classic-mop-logo.png",
+        "note": "Official Mists of Pandaria Classic logo from the World of Warcraft Classic hub.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "wow-tbc-anniversary": {
+      "name": "WoW TBC Anniversary",
+      "hero": {
+        "path": "/art/real/wow-tbc-anniversary-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+        "note": "Official Burning Crusade Classic key art from the World of Warcraft Classic hub. Page: https://worldofwarcraft.blizzard.com/en-us/classic/"
+      },
+      "logo": {
+        "path": "/art/real/wow-tbc-anniversary-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte4c0e27d03065f99/6a8921ab1deff340d1438f68/classic-bcc-logo.png",
+        "note": "Official Burning Crusade Classic logo from the World of Warcraft Classic hub.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "wow-classic-fresh": {
+      "name": "WoW Classic Fresh",
+      "hero": null,
+      "logo": null,
+      "wordmark": true,
+      "logoInArt": false,
+      "logoNote": "The official Classic hub publishes one Classic key art, used for WoW Classic Era. It does not publish a distinct Fresh image, so this card keeps the existing cover and a white wordmark.",
+      "fallback": "The official Classic hub publishes one Classic key art, used for WoW Classic Era. It does not publish a distinct Fresh image, so this card keeps the existing cover and a white wordmark."
+    },
+    "wow-classic-era": {
+      "name": "WoW Classic Era",
+      "hero": {
+        "path": "/art/real/wow-classic-era-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+        "note": "Official WoW Classic key art from the World of Warcraft Classic hub. Page: https://worldofwarcraft.blizzard.com/en-us/classic/"
+      },
+      "logo": {
+        "path": "/art/real/wow-classic-era-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt4393bf5a7c485d27/6a8e0ea02437eda295d4864e/classic-logo.png",
+        "note": "Official WoW Classic logo from the World of Warcraft Classic hub.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "wow-classic-hardcore": {
+      "name": "WoW Classic Hardcore",
+      "hero": {
+        "path": "/art/real/wow-classic-hardcore-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+        "note": "Official Classic Hardcore key art from the World of Warcraft Classic hub. Page: https://worldofwarcraft.blizzard.com/en-us/classic/"
+      },
+      "logo": {
+        "path": "/art/real/wow-classic-hardcore-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltf61d215530427ffe/6a8922a59b942e41bff74114/classic-hardcore-logo.png",
+        "note": "Official Classic Hardcore logo from the World of Warcraft Classic hub. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "season-of-discovery": {
+      "name": "Season of Discovery",
+      "hero": {
+        "path": "/art/real/season-of-discovery-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+        "note": "Official Season of Discovery key art from the World of Warcraft Classic hub. Page: https://worldofwarcraft.blizzard.com/en-us/classic/"
+      },
+      "logo": {
+        "path": "/art/real/season-of-discovery-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt251c9f26eed10f58/6a8922023ad3928cae6f8ce6/classic-sod-logo.png",
+        "note": "Official Season of Discovery logo from the World of Warcraft Classic hub.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "final-fantasy-xiv": {
+      "name": "Final Fantasy XIV",
+      "hero": {
+        "path": "/art/real/final-fantasy-xiv-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/39210/library_hero_2x.jpg",
+        "note": "Official Steam library assets for FINAL FANTASY XIV Online, app 39210."
+      },
+      "logo": {
+        "path": "/art/real/final-fantasy-xiv-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/39210/logo.png",
+        "note": "Official Steam library assets for FINAL FANTASY XIV Online, app 39210.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "elder-scrolls-online": {
+      "name": "The Elder Scrolls Online",
+      "hero": {
+        "path": "/art/real/elder-scrolls-online-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/306130/library_hero_2x.jpg",
+        "note": "Official Steam library assets for The Elder Scrolls Online, app 306130."
+      },
+      "logo": {
+        "path": "/art/real/elder-scrolls-online-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/306130/logo.png",
+        "note": "Official Steam library assets for The Elder Scrolls Online, app 306130.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "guild-wars-2": {
+      "name": "Guild Wars 2",
+      "hero": {
+        "path": "/art/real/guild-wars-2-hero.jpg",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1284210/page_bg_raw.jpg",
+        "note": "Official Steam store background for Guild Wars 2, app 1284210. The library hero file was a blank grayscale image."
+      },
+      "logo": {
+        "path": "/art/real/guild-wars-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1284210/logo.png",
+        "note": "Official Steam library assets for Guild Wars 2, app 1284210. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "lost-ark": {
+      "name": "Lost Ark",
+      "hero": {
+        "path": "/art/real/lost-ark-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1599340/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Lost Ark, app 1599340."
+      },
+      "logo": {
+        "path": "/art/real/lost-ark-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1599340/logo.png",
+        "note": "Official Steam library assets for Lost Ark, app 1599340. Dark official logo recolored to white so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "new-world": {
+      "name": "New World",
+      "hero": {
+        "path": "/art/real/new-world-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1063730/library_hero_2x.jpg",
+        "note": "Official Steam library assets for New World: Aeternum, app 1063730."
+      },
+      "logo": {
+        "path": "/art/real/new-world-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1063730/logo.png",
+        "note": "Official Steam library assets for New World: Aeternum, app 1063730.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "albion-online": {
+      "name": "Albion Online",
+      "hero": {
+        "path": "/art/real/albion-online-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/761890/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Albion Online, app 761890."
+      },
+      "logo": {
+        "path": "/art/real/albion-online-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/761890/logo.png",
+        "note": "Official Steam library assets for Albion Online, app 761890.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "old-school-runescape": {
+      "name": "Old School RuneScape",
+      "hero": {
+        "path": "/art/real/old-school-runescape-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1343370/library_hero.jpg",
+        "note": "Official Steam library assets for Old School RuneScape, app 1343370."
+      },
+      "logo": {
+        "path": "/art/real/old-school-runescape-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1343370/logo.png",
+        "note": "Official Steam library assets for Old School RuneScape, app 1343370.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "where-winds-meet": {
+      "name": "Where Winds Meet",
+      "hero": {
+        "path": "/art/real/where-winds-meet-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3564740/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Where Winds Meet, app 3564740."
+      },
+      "logo": {
+        "path": "/art/real/where-winds-meet-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3564740/logo.png",
+        "note": "Official Steam library assets for Where Winds Meet, app 3564740.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "dune-awakening": {
+      "name": "Dune: Awakening",
+      "hero": {
+        "path": "/art/real/dune-awakening-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172710/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Dune: Awakening, app 1172710."
+      },
+      "logo": {
+        "path": "/art/real/dune-awakening-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172710/logo.png",
+        "note": "Official Steam library assets for Dune: Awakening, app 1172710.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "fellowship": {
+      "name": "Fellowship",
+      "hero": {
+        "path": "/art/real/fellowship-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2352620/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Fellowship (Chief Rebel), app 2352620."
+      },
+      "logo": {
+        "path": "/art/real/fellowship-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2352620/logo.png",
+        "note": "Official Steam library assets for Fellowship (Chief Rebel), app 2352620.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "diablo-iv": {
+      "name": "Diablo IV",
+      "hero": {
+        "path": "/art/real/diablo-iv-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2344520/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Diablo IV, app 2344520."
+      },
+      "logo": {
+        "path": "/art/real/diablo-iv-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2344520/logo.png",
+        "note": "Official Steam library logo for Diablo IV, app 2344520. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "diablo-iii": {
+      "name": "Diablo III",
+      "hero": {
+        "path": "/art/real/diablo-iii-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+        "note": "Official Diablo III share image from diablo3.blizzard.com. Page: https://diablo3.blizzard.com/en-us/"
+      },
+      "logo": {
+        "path": "/art/real/diablo-iii-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blteb1e5bc4ea9b1fa6/696338e4549186e3f750dd7d/logo_(1).webp",
+        "note": "Official Diablo III logo from diablo3.blizzard.com. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "diablo-ii-resurrected": {
+      "name": "Diablo II: Resurrected",
+      "hero": {
+        "path": "/art/real/diablo-ii-resurrected-hero.jpg",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2536520/221061a6fab4d787dfa936d6f6b38b448b074a63/capsule_616x353.jpg",
+        "note": "Official Steam capsule for Diablo II: Resurrected \u2013 Infernal Edition, app 2536520. The base game has no separate library hero, and this capsule already includes the logo."
+      },
+      "logo": null,
+      "wordmark": false,
+      "logoNote": "The official capsule already contains the Diablo II logo, so a second logo is not overlaid.",
+      "logoInArt": true
+    },
+    "diablo-immortal": {
+      "name": "Diablo Immortal",
+      "hero": {
+        "path": "/art/real/diablo-immortal-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+        "note": "Official Diablo Immortal key art from diabloimmortal.blizzard.com. The artwork already includes the logo. Page: https://diabloimmortal.blizzard.com/en-us/"
+      },
+      "logo": null,
+      "wordmark": false,
+      "logoNote": "Separate logo exists but the key art already carries it, so it is not overlaid a second time.",
+      "logoInArt": true
+    },
+    "path-of-exile": {
+      "name": "Path of Exile",
+      "hero": {
+        "path": "/art/real/path-of-exile-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/238960/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Path of Exile, app 238960."
+      },
+      "logo": {
+        "path": "/art/real/path-of-exile-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/238960/logo.png",
+        "note": "Official Steam library logo for Path of Exile, app 238960. Includes the seasonal Settlers of Kalguur banner as served by the store.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "path-of-exile-2": {
+      "name": "Path of Exile 2",
+      "hero": {
+        "path": "/art/real/path-of-exile-2-hero.jpg",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2694490/93edc6a1815c760dfbb6d93b6a0d8d0e19372180/page_bg_raw.jpg",
+        "note": "Official Steam store background for Path of Exile 2, app 2694490. The library hero on the CDN is a dark placeholder."
+      },
+      "logo": {
+        "path": "/art/real/path-of-exile-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/logo.png",
+        "note": "Official Steam library assets for Path of Exile 2, app 2694490. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "last-epoch": {
+      "name": "Last Epoch",
+      "hero": {
+        "path": "/art/real/last-epoch-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/899770/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Last Epoch, app 899770."
+      },
+      "logo": {
+        "path": "/art/real/last-epoch-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/899770/logo.png",
+        "note": "Official Steam library assets for Last Epoch, app 899770. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "borderlands-4": {
+      "name": "Borderlands 4",
+      "hero": {
+        "path": "/art/real/borderlands-4-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1285190/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Borderlands 4, app 1285190."
+      },
+      "logo": {
+        "path": "/art/real/borderlands-4-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1285190/logo.png",
+        "note": "Official Steam library assets for Borderlands 4, app 1285190.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "elden-ring-nightreign": {
+      "name": "Elden Ring Nightreign",
+      "hero": {
+        "path": "/art/real/elden-ring-nightreign-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2622380/library_hero_2x.jpg",
+        "note": "Official Steam library assets for ELDEN RING NIGHTREIGN, app 2622380."
+      },
+      "logo": {
+        "path": "/art/real/elden-ring-nightreign-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2622380/logo.png",
+        "note": "Official Steam library assets for ELDEN RING NIGHTREIGN, app 2622380.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "valorant": {
+      "name": "Valorant",
+      "hero": {
+        "path": "/art/real/valorant-hero.jpg",
+        "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+        "note": "Official Valorant wide key art (3440x1020) from the playvalorant.com homepage, Riot CMS."
+      },
+      "logo": {
+        "path": "/art/real/valorant-logo.png",
+        "url": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7b76209193f1bfe190d3ae6ef8728328870be9c3-736x138.png",
+        "note": "Official VALORANT wordmark from the playvalorant.com homepage, Riot CMS.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "league-of-legends": {
+      "name": "League of Legends",
+      "hero": {
+        "path": "/art/real/league-of-legends-hero.jpg",
+        "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+        "note": "Official Jinx classic splash art from Riot Data Dragon (official League of Legends CDN)."
+      },
+      "logo": {
+        "path": "/art/real/league-of-legends-logo.png",
+        "url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news/e5e422d3f01fde527f48ef6ed0ab49edd54aba01.zip",
+        "note": "Official LoL_Logo_Flat_WHITE.png from LoL_Logo_Black_White.zip on the official League of Legends downloads / logo assets page.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "counter-strike-2": {
+      "name": "Counter-Strike 2",
+      "hero": {
+        "path": "/art/real/counter-strike-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Counter-Strike 2, app 730."
+      },
+      "logo": {
+        "path": "/art/real/counter-strike-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/logo.png",
+        "note": "Official Steam library logo for Counter-Strike 2, app 730. A recolored copy (dark wordmark lightened to white for charcoal cards) is at logos/counter-strike-2-recolor.png; same source. Placed file is the supplied white recolor of that logo.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "dota-2": {
+      "name": "Dota 2",
+      "hero": {
+        "path": "/art/real/dota-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/570/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Dota 2, app 570."
+      },
+      "logo": {
+        "path": "/art/real/dota-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/570/logo.png",
+        "note": "Official Steam library assets for Dota 2, app 570.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "apex-legends": {
+      "name": "Apex Legends",
+      "hero": {
+        "path": "/art/real/apex-legends-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Apex Legends, app 1172470."
+      },
+      "logo": {
+        "path": "/art/real/apex-legends-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/logo.png",
+        "note": "Official Steam library logo for Apex Legends, app 1172470.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "call-of-duty": {
+      "name": "Call of Duty",
+      "hero": {
+        "path": "/art/real/call-of-duty-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1938090/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for Call of Duty HQ, app 1938090 (used as the current official Call of Duty store key art)."
+      },
+      "logo": {
+        "path": "/art/real/call-of-duty-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1938090/logo.png",
+        "note": "Official Steam library logo for Call of Duty HQ, app 1938090.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "overwatch-2": {
+      "name": "Overwatch 2",
+      "hero": {
+        "path": "/art/real/overwatch-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2357570/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Overwatch (the current Overwatch 2 store app), app 2357570."
+      },
+      "logo": {
+        "path": "/art/real/overwatch-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2357570/logo.png",
+        "note": "Official Steam library assets for Overwatch (the current Overwatch 2 store app), app 2357570.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "marvel-rivals": {
+      "name": "Marvel Rivals",
+      "hero": {
+        "path": "/art/real/marvel-rivals-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2767030/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Marvel Rivals, app 2767030."
+      },
+      "logo": {
+        "path": "/art/real/marvel-rivals-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2767030/logo.png",
+        "note": "Official Steam library assets for Marvel Rivals, app 2767030.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "rainbow-six-siege": {
+      "name": "Rainbow Six Siege",
+      "hero": {
+        "path": "/art/real/rainbow-six-siege-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Tom Clancy's Rainbow Six Siege, app 359550."
+      },
+      "logo": {
+        "path": "/art/real/rainbow-six-siege-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/logo.png",
+        "note": "Official Steam library assets for Tom Clancy's Rainbow Six Siege, app 359550.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "the-finals": {
+      "name": "The Finals",
+      "hero": {
+        "path": "/art/real/the-finals-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2073850/library_hero_2x.jpg",
+        "note": "Official Steam library assets for THE FINALS, app 2073850."
+      },
+      "logo": {
+        "path": "/art/real/the-finals-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2073850/logo.png",
+        "note": "Official Steam library assets for THE FINALS, app 2073850.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "fragpunk": {
+      "name": "FragPunk",
+      "hero": {
+        "path": "/art/real/fragpunk-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2943650/library_hero_2x.jpg",
+        "note": "Official Steam library assets for FragPunk, app 2943650."
+      },
+      "logo": {
+        "path": "/art/real/fragpunk-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2943650/logo.png",
+        "note": "Official Steam library assets for FragPunk, app 2943650.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "deadlock": {
+      "name": "Deadlock",
+      "hero": {
+        "path": "/art/real/deadlock-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1422450/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Deadlock, app 1422450."
+      },
+      "logo": {
+        "path": "/art/real/deadlock-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1422450/logo.png",
+        "note": "Official Steam library assets for Deadlock, app 1422450.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "battlefield-6": {
+      "name": "Battlefield 6",
+      "hero": {
+        "path": "/art/real/battlefield-6-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2807960/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Battlefield 6, app 2807960. The CDN logo.png is a flat grey placeholder, so the card uses a white wordmark."
+      },
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "The CDN logo.png is a flat grey placeholder, so the card uses a white wordmark.",
+      "logoInArt": false
+    },
+    "delta-force": {
+      "name": "Delta Force",
+      "hero": {
+        "path": "/art/real/delta-force-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2507950/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Delta Force, app 2507950."
+      },
+      "logo": {
+        "path": "/art/real/delta-force-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2507950/logo.png",
+        "note": "Official Steam library assets for Delta Force, app 2507950.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "escape-from-tarkov": {
+      "name": "Escape from Tarkov",
+      "hero": {
+        "path": "/art/real/escape-from-tarkov-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3932890/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Escape from Tarkov, app 3932890. No library logo is published on the CDN, so the card uses a white wordmark."
+      },
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "No library logo is published on the CDN, so the card uses a white wordmark.",
+      "logoInArt": false
+    },
+    "arena-breakout-infinite": {
+      "name": "Arena Breakout: Infinite",
+      "hero": {
+        "path": "/art/real/arena-breakout-infinite-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2073620/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Arena Breakout: Infinite, app 2073620."
+      },
+      "logo": {
+        "path": "/art/real/arena-breakout-infinite-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2073620/logo.png",
+        "note": "Official Steam library assets for Arena Breakout: Infinite, app 2073620.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "arc-raiders": {
+      "name": "ARC Raiders",
+      "hero": {
+        "path": "/art/real/arc-raiders-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/library_hero_2x.jpg",
+        "note": "Official Steam library assets for ARC Raiders, app 1808500."
+      },
+      "logo": {
+        "path": "/art/real/arc-raiders-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/logo.png",
+        "note": "Official Steam library assets for ARC Raiders, app 1808500. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "wardogs": {
+      "name": "WARDOGS",
+      "hero": {
+        "path": "/art/real/wardogs-hero.jpg",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1867240/7b4a95b88c2ff93bed6f930ec1c5a66e73156b24/ss_7b4a95b88c2ff93bed6f930ec1c5a66e73156b24.1920x1080.jpg",
+        "note": "Official Steam store screenshot for WARDOGS, app 1867240. No library hero or logo is published on the CDN."
+      },
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "No separate official logo file. Card uses a white wordmark.",
+      "logoInArt": false
+    },
+    "active-matter": {
+      "name": "Active Matter",
+      "hero": {
+        "path": "/art/real/active-matter-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2887580/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Active Matter, app 2887580."
+      },
+      "logo": {
+        "path": "/art/real/active-matter-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2887580/logo.png",
+        "note": "Official Steam library assets for Active Matter, app 2887580. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "destiny-2": {
+      "name": "Destiny 2",
+      "hero": {
+        "path": "/art/real/destiny-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Destiny 2, app 1085660."
+      },
+      "logo": {
+        "path": "/art/real/destiny-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/logo.png",
+        "note": "Official Steam library assets for Destiny 2, app 1085660.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "destiny-rising": {
+      "name": "Destiny Rising",
+      "hero": {
+        "path": "/art/real/destiny-rising-hero.jpg",
+        "url": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+        "note": "Official Destiny: Rising share image from playdestinyrising.com. The artwork already includes the logo. Page: https://www.playdestinyrising.com/"
+      },
+      "logo": null,
+      "wordmark": false,
+      "logoNote": "The official share image already includes the Destiny Rising logo.",
+      "logoInArt": true
+    },
+    "the-division-2": {
+      "name": "The Division 2",
+      "hero": {
+        "path": "/art/real/the-division-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2221490/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Tom Clancy\u2019s The Division 2, app 2221490."
+      },
+      "logo": {
+        "path": "/art/real/the-division-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2221490/logo.png",
+        "note": "Official Steam library assets for Tom Clancy\u2019s The Division 2, app 2221490.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "the-first-descendant": {
+      "name": "The First Descendant",
+      "hero": {
+        "path": "/art/real/the-first-descendant-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2074920/library_hero_2x.jpg",
+        "note": "Official Steam library assets for The First Descendant, app 2074920."
+      },
+      "logo": {
+        "path": "/art/real/the-first-descendant-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2074920/logo.png",
+        "note": "Official Steam library assets for The First Descendant, app 2074920.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "helldivers-2": {
+      "name": "Helldivers 2",
+      "hero": {
+        "path": "/art/real/helldivers-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/library_hero_2x.jpg",
+        "note": "Official Steam library assets for HELLDIVERS 2, app 553850."
+      },
+      "logo": {
+        "path": "/art/real/helldivers-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/logo.png",
+        "note": "Official Steam library assets for HELLDIVERS 2, app 553850.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "warhammer-space-marine-2": {
+      "name": "Warhammer 40,000: Space Marine 2",
+      "hero": {
+        "path": "/art/real/warhammer-space-marine-2-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/library_hero.jpg",
+        "note": "Official Steam library assets for Warhammer 40,000: Space Marine 2, app 2183900."
+      },
+      "logo": {
+        "path": "/art/real/warhammer-space-marine-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/logo.png",
+        "note": "Official Steam library assets for Warhammer 40,000: Space Marine 2, app 2183900.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "monster-hunter-wilds": {
+      "name": "Monster Hunter Wilds",
+      "hero": {
+        "path": "/art/real/monster-hunter-wilds-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Monster Hunter Wilds, app 2246340."
+      },
+      "logo": {
+        "path": "/art/real/monster-hunter-wilds-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/logo.png",
+        "note": "Official Steam library assets for Monster Hunter Wilds, app 2246340. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "sea-of-thieves": {
+      "name": "Sea of Thieves",
+      "hero": {
+        "path": "/art/real/sea-of-thieves-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172620/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Sea of Thieves: 2026 Edition, app 1172620."
+      },
+      "logo": {
+        "path": "/art/real/sea-of-thieves-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172620/logo.png",
+        "note": "Official Steam library assets for Sea of Thieves: 2026 Edition, app 1172620. Dark official logo brightened so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "genshin-impact": {
+      "name": "Genshin Impact",
+      "hero": {
+        "path": "/art/real/genshin-impact-hero.jpg",
+        "url": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
+        "note": "Official Genshin Impact share image from genshin.hoyoverse.com. Page: https://genshin.hoyoverse.com/en/home"
+      },
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "No separate transparent official logo was available on the public homepage, so the card uses a white wordmark."
+    },
+    "honkai-star-rail": {
+      "name": "Honkai: Star Rail",
+      "hero": null,
+      "logo": null,
+      "wordmark": true,
+      "logoInArt": false,
+      "logoNote": "The public Honkai: Star Rail homepage is a client-rendered shell with no image URL, and the game is not on Steam. Card keeps the existing cover and a white wordmark.",
+      "fallback": "The public Honkai: Star Rail homepage is a client-rendered shell with no image URL, and the game is not on Steam. Card keeps the existing cover and a white wordmark."
+    },
+    "arknights-endfield": {
+      "name": "Arknights: Endfield",
+      "hero": {
+        "path": "/art/real/arknights-endfield-hero.jpg",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4732690/8706edd47de4d7fa8d99e7265e3905448b718397/page_bg_raw.jpg",
+        "note": "Official Steam store background for Arknights: Endfield, app 4732690. No library hero or logo is published on the CDN."
+      },
+      "logo": null,
+      "wordmark": true,
+      "logoNote": "No separate official logo file. Card uses a white wordmark.",
+      "logoInArt": false
+    },
+    "ea-sports-fc": {
+      "name": "EA Sports FC",
+      "hero": {
+        "path": "/art/real/ea-sports-fc-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2669320/library_hero_2x.jpg",
+        "note": "Official Steam library hero (2x) for EA SPORTS FC 25, app 2669320. Used because the FC 26 (3405690) library hero is a placeholder grid, and an earlier guessed app id was Path of Exile 2."
+      },
+      "logo": {
+        "path": "/art/real/ea-sports-fc-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2669320/logo.png",
+        "note": "Official Steam library logo for EA SPORTS FC 25, app 2669320. FC 26 (3405690) has no library logo on the Steam CDN.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "world-of-tanks": {
+      "name": "World of Tanks",
+      "hero": {
+        "path": "/art/real/world-of-tanks-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1407200/library_hero_2x.jpg",
+        "note": "Official Steam library assets for World of Tanks, app 1407200."
+      },
+      "logo": {
+        "path": "/art/real/world-of-tanks-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1407200/logo.png",
+        "note": "Official Steam library assets for World of Tanks, app 1407200.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "warcraft-rumble": {
+      "name": "Warcraft Rumble",
+      "hero": {
+        "path": "/art/real/warcraft-rumble-hero.jpg",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
+        "note": "Official Warcraft Rumble key art from warcraftrumble.blizzard.com. The artwork already includes the logo. Page: https://warcraftrumble.blizzard.com/en-us/"
+      },
+      "logo": null,
+      "wordmark": false,
+      "logoNote": "The official key art already centers the Warcraft Rumble logo.",
+      "logoInArt": true
+    },
+    "marathon": {
+      "name": "Marathon",
+      "hero": {
+        "path": "/art/real/marathon-hero.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3065800/library_hero_2x.jpg",
+        "note": "Official Steam library assets for Marathon, app 3065800."
+      },
+      "logo": {
+        "path": "/art/real/marathon-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3065800/logo.png",
+        "note": "Official Steam library assets for Marathon, app 3065800. Dark official logo recolored to white so it reads on charcoal.",
+        "overlay": true,
+        "treatment": "lightened"
+      },
+      "wordmark": false,
+      "logoNote": null
+    },
+    "highguard": {
+      "name": "Highguard",
+      "hero": null,
+      "logo": null,
+      "wordmark": true,
+      "logoInArt": false,
+      "logoNote": "Steam store search did not return Highguard, and playhighguard.com responded 404 from this environment. Card keeps the existing cover and a white wordmark.",
+      "fallback": "Steam store search did not return Highguard, and playhighguard.com responded 404 from this environment. Card keeps the existing cover and a white wordmark."
+    },
+    "pioner": {
+      "name": "Pioner",
+      "hero": null,
+      "logo": null,
+      "wordmark": true,
+      "logoInArt": false,
+      "logoNote": "pionergame.com did not complete a TLS handshake from this environment, and Steam has no Pioner app. Card keeps the existing cover and a white wordmark.",
+      "fallback": "pionergame.com did not complete a TLS handshake from this environment, and Steam has no Pioner app. Card keeps the existing cover and a white wordmark."
+    }
+  },
+  "archiveNotPlaced": {
+    "fortnite": {
+      "note": "The supplied archive included official Fortnite key art and a logo. Fortnite is not one of the 62 catalogue games, so those files were not placed.",
+      "heroUrl": "https://cdn2.unrealengine.com/en-fn-og-42-10-c1sx-egs-launcher-blade-2560x1440-2560x1440-319ff81b274e.jpg",
+      "logoUrl": "https://cdn2.unrealengine.com/24br-s24-egs-launcher-logo-350x100-350x100-b63249f937d9.png"
+    }
+  }
+}

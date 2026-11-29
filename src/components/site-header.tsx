@@ -1,0 +1,198 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Menu, ShoppingBag, UserRound, X } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { AccountMenu } from "@/components/account-menu";
+import { BrandLogo } from "@/components/brand-logo";
+import { CurrencySelect } from "@/components/currency-select";
+import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+
+const links = [
+  { href: "/games", label: "Games" },
+  { href: "/currency", label: "Currency" },
+  { href: "/accounts", label: "Accounts" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/reviews", label: "Reviews" },
+  { href: "/contact", label: "Contact" },
+  { href: "/cart", label: "Cart" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+];
+
+export function SiteHeader() {
+  const { count } = useCart();
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open && !accountOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open, accountOpen]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0f1115]/75 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4">
+        <Link href="/" aria-label="Boostersforyou" className="flex min-w-0 shrink items-center">
+          <BrandLogo variant="short" className="h-8 w-auto sm:hidden" />
+          <BrandLogo variant="lockup" className="hidden h-8 w-auto sm:block" />
+        </Link>
+        <Suspense fallback={null}>
+          <HeaderLinks />
+        </Suspense>
+        <div className="relative z-10 ml-1 flex shrink-0 items-center gap-1">
+          <CurrencySelect />
+          <Link
+            href="/cart"
+            aria-label={count ? `Cart, ${count} items` : "Cart"}
+            className="relative grid size-11 place-items-center rounded-xl text-white"
+          >
+            <ShoppingBag className="size-5" />
+            {count > 0 ? (
+              <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-[#22d3ee] px-1 text-[0.65rem] font-bold text-[#041316]">
+                {count}
+              </span>
+            ) : null}
+            </Link>
+          {user ? (
+            <button
+              type="button"
+              aria-label="Open account menu"
+              aria-expanded={accountOpen}
+              aria-controls="account-menu"
+              onClick={() => {
+                setOpen(false);
+                setAccountOpen(true);
+              }}
+              className="grid size-11 place-items-center rounded-xl bg-[#134e4a] text-[#22d3ee]"
+            >
+              <UserRound className="pointer-events-none size-5" />
+            </button>
+          ) : (
+            <Link href="/sign-in" aria-label="Sign in" className="grid size-11 place-items-center rounded-xl text-white">
+              <UserRound className="size-5" />
+            </Link>
+          )}
+          {accountOpen
+            ? createPortal(
+                <div className="fixed inset-0 z-[80]">
+                  <button type="button" aria-label="Close account menu" className="absolute inset-0 bg-black/50" onClick={() => setAccountOpen(false)} />
+                  <div
+                    id="account-menu"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Account"
+                    className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,20rem)] flex-col border-l border-white/10 bg-[#0f1115] p-4 shadow-2xl"
+                  >
+                    <AccountMenu onNavigate={() => setAccountOpen(false)} />
+                  </div>
+                </div>,
+                document.body,
+              )
+            : null}
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => {
+              setAccountOpen(false);
+              setOpen(true);
+            }}
+            className="grid size-11 place-items-center rounded-xl text-white"
+          >
+            <Menu className="pointer-events-none size-5" />
+          </button>
+          {open
+            ? createPortal(
+            <div className="fixed inset-0 z-[80]">
+              <button
+                type="button"
+                aria-label="Close menu"
+                className="absolute inset-0 bg-black/40"
+                onClick={() => setOpen(false)}
+              />
+              <div
+                id="site-menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu"
+                className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,24rem)] flex-col border-l border-white/10 bg-[#171a21] shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-border p-4">
+                  <div>
+                    <BrandLogo variant="lockup" alt="Boostersforyou" className="h-8 w-auto" />
+                    <p className="mt-2 text-sm text-muted-foreground">Bryce Cairney · Australia</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setOpen(false)}
+                    className="grid size-10 place-items-center rounded-xl border border-border"
+                  >
+                    <X className="pointer-events-none size-5" />
+                  </button>
+                </div>
+                <nav className="flex flex-col p-2" aria-label="Primary">
+                  {links.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="rounded-xl px-3 py-3 text-base font-medium hover:bg-white/5"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>,
+            document.body,
+          )
+            : null}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function HeaderLinks() {
+  const pathname = usePathname();
+  const tab = useSearchParams().get("tab");
+  const accounts = pathname.startsWith("/accounts") || (pathname === "/" && tab === "accounts");
+  const currency = pathname.startsWith("/currency");
+  const games = !accounts && !currency && (pathname === "/" || pathname.startsWith("/games"));
+  const item = (active: boolean) => `text-sm font-semibold ${active ? "text-[#22d3ee]" : "text-[#c5ced6]"}`;
+
+  return (
+    <nav className="ml-auto flex shrink-0 items-center gap-4 pr-2" aria-label="Sections">
+      <Link href="/" className={`hidden sm:inline ${item(games)}`}>
+        Games
+      </Link>
+      <Link href="/currency" className={`hidden sm:inline ${item(currency)}`}>
+        Currency
+      </Link>
+      <Link href="/accounts" className={item(accounts)}>
+        Accounts
+      </Link>
+    </nav>
+  );
+}

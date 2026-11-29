@@ -1,0 +1,27 @@
+import Link from "next/link";
+
+const tabs = [
+  { key: "boosting", href: "/", label: "Boosting" },
+  { key: "accounts", href: "/?tab=accounts", label: "Accounts" },
+  { key: "currency", href: "/currency", label: "Currency" },
+] as const;
+
+export function SectionTabs({ active }: { active: (typeof tabs)[number]["key"] }) {
+  return (
+    <div className="grid max-w-lg grid-cols-3 rounded-xl bg-[#171a21] p-1" role="navigation" aria-label="Browse">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.key}
+          href={tab.href}
+          scroll={tab.key === "accounts" ? false : undefined}
+          className={`flex h-11 items-center justify-center rounded-lg text-sm font-semibold ${
+            active === tab.key ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"
+          }`}
+          aria-current={active === tab.key ? "page" : undefined}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </div>
+  );
+}

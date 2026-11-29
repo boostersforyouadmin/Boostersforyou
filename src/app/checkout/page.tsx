@@ -1,0 +1,130 @@
+"use client";
+
+import { useState } from "react";
+
+import Link from "next/link";
+
+import { DiscordInvite } from "@/components/discord-invite";
+import { Price } from "@/components/price";
+import { useCart } from "@/lib/cart";
+import { useCurrency } from "@/lib/currency-context";
+import { createOrderId, recordCheckoutOrders } from "@/lib/orders";
+
+export default function CheckoutPage() {
+  const { items, subtotal, clear } = useCart();
+  const { currency } = useCurrency();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [discord, setDiscord] = useState("");
+  const [done, setDone] = useState(false);
+  const [savedTotal, setSavedTotal] = useState(0);
+  const [orderId, setOrderId] = useState("");
+  const [error, setError] = useState("");
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (items.length === 0) {
+      setError("Add a service before checkout.");
+      return;
+    }
+    if (name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Enter your name and a valid email.");
+      return;
+    }
+    const nextOrderId = createOrderId();
+    const placed = items.map((item) => ({
+      gameName: item.gameName,
+      serviceName: item.serviceName,
+      summary: item.summary,
+      region: item.region,
+      queue: item.queue,
+      addons: item.addons,
+      current: item.current,
+      desired: item.desired,
+      amount: item.amount,
+      exampleAud: item.exampleAud,
+      schedule: item.schedule,
+    }));
+    const totalAud = subtotal;
+    setError("");
+    setSavedTotal(totalAud);
+    setOrderId(nextOrderId);
+    recordCheckoutOrders(items, nextOrderId);
+    clear();
+    setDone(true);
+    void fetch("/api/orders/notify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        orderId: nextOrderId,
+        customerName: name.trim(),
+        customerEmail: email.trim(),
+        items: placed,
+        totalAud,
+        currency,
+      }),
+    }).catch(() => {
+      // Checkout already finished. The server logs a missing webhook or a failed post.
+    });
+  }
+
+  if (done) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Confirmation</p>
+        <h1 className="mt-2 text-3xl font-extrabold">Order {orderId}</h1>
+        <p className="mt-3 text-muted-foreground">
+          Payments are not live, so nothing was charged. {name ? `${name}, your` : "Your"} example total was <Price aud={savedTotal} />. A copy of this order is saved in this browser.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={`/account/orders?order=${orderId}`} className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-semibold text-[#041316]">
+            View order
+          </Link>
+          <DiscordInvite />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <form onSubmit={submit} className="rounded-3xl border border-border bg-[#171a21] p-5 shadow-sm" noValidate>
+        <p className="rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Payments coming soon. This form does not take a card.</p>
+        <h1 className="mt-4 text-2xl font-extrabold">Checkout</h1>
+        {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
+        <label className="mt-4 block text-sm font-medium" htmlFor="name">Name</label>
+        <input id="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
+        <label className="mt-4 block text-sm font-medium" htmlFor="email">Email</label>
+        <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
+        <label className="mt-4 block text-sm font-medium" htmlFor="discord">Discord</label>
+        <input id="discord" value={discord} onChange={(event) => setDiscord(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" placeholder="Optional" />
+        <button type="submit" className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316]">
+          Place example order
+        </button>
+      </form>
+      <aside className="rounded-3xl border border-border bg-[#171a21] p-5 shadow-sm">
+        <h2 className="font-bold">Order summary</h2>
+        {items.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">No items yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-3 text-sm">
+            {items.map((item) => (
+              <li key={item.id} className="flex justify-between gap-3">
+                <span>
+                  {item.gameName} {item.serviceName}
+                  <span className="block text-xs text-muted-foreground">{item.summary}</span>
+                </span>
+                <span><Price aud={item.exampleAud} /></span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-4 flex justify-between border-t border-border pt-3 font-bold">
+          <span>Total</span>
+          <span><Price aud={subtotal} /></span>
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">Example total. Placeholder, not a charge.</p>
+      </aside>
+    </div>
+  );
+}

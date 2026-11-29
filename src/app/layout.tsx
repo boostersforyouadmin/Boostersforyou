@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+
+import { BottomNav } from "@/components/bottom-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { AuthProvider } from "@/lib/auth";
+import { CartProvider } from "@/lib/cart";
+import { CurrencyProvider } from "@/lib/currency-context";
+
+import "./globals.css";
+
+const outfit = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://43123-651-us4.agent.cvm.dev"),
+  title: {
+    default: "Boostersforyou — Australian game boosting",
+    template: "%s · Boostersforyou",
+  },
+  description:
+    "Australian boosting desk run by Bryce Cairney. Rank climbs, placements, win boosts, and coaching. Example prices and reviews on this site are placeholders.",
+  icons: {
+    icon: [
+      { url: "/brand/badge.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    title: "Boostersforyou",
+    description: "Australian game boosting and example account listings.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Boostersforyou" }],
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en-AU"
+      className={`${outfit.variable} ${geistMono.variable} dark h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+        <CurrencyProvider>
+          <AuthProvider>
+            <CartProvider>
+              <SiteHeader />
+              <main id="content" className="flex-1 pb-28 md:pb-0">
+                {children}
+              </main>
+              <SiteFooter />
+              <Suspense fallback={null}>
+                <BottomNav />
+              </Suspense>
+            </CartProvider>
+          </AuthProvider>
+        </CurrencyProvider>
+      </body>
+    </html>
+  );
+}

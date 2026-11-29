@@ -1,0 +1,2613 @@
+{
+  "note": "Service images are official Steam store screenshots or official art already on the site. No competitor sites and no generated art.",
+  "services": [
+    {
+      "game": "world-of-warcraft",
+      "service": "currency",
+      "path": "/art/world-of-warcraft/currency.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "world-of-warcraft",
+      "service": "levelling",
+      "path": "/art/world-of-warcraft/levelling.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "world-of-warcraft",
+      "service": "dungeons",
+      "path": "/art/world-of-warcraft/dungeons.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "world-of-warcraft",
+      "service": "raids",
+      "path": "/art/world-of-warcraft/raids.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "world-of-warcraft",
+      "service": "pvp",
+      "path": "/art/world-of-warcraft/pvp.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "world-of-warcraft",
+      "service": "coaching",
+      "path": "/art/world-of-warcraft/coaching.webp",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/E2BID9DJZPAY1755799667347.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "currency",
+      "path": "/art/wow-mists-of-pandaria/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "levelling",
+      "path": "/art/wow-mists-of-pandaria/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "dungeons",
+      "path": "/art/wow-mists-of-pandaria/dungeons.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "raids",
+      "path": "/art/wow-mists-of-pandaria/raids.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "pvp",
+      "path": "/art/wow-mists-of-pandaria/pvp.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-mists-of-pandaria",
+      "service": "coaching",
+      "path": "/art/wow-mists-of-pandaria/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta9c3baa4bc31dfd9/6a86c0667ec8fea6920002f9/classic-mop-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "currency",
+      "path": "/art/wow-tbc-anniversary/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "levelling",
+      "path": "/art/wow-tbc-anniversary/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "dungeons",
+      "path": "/art/wow-tbc-anniversary/dungeons.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "raids",
+      "path": "/art/wow-tbc-anniversary/raids.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "pvp",
+      "path": "/art/wow-tbc-anniversary/pvp.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-tbc-anniversary",
+      "service": "coaching",
+      "path": "/art/wow-tbc-anniversary/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt9637c72b4c27eb66/6a86c058c751e17dc40c4de7/classic-bcc-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "currency",
+      "path": "/art/wow-classic-fresh/currency.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "levelling",
+      "path": "/art/wow-classic-fresh/levelling.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "dungeons",
+      "path": "/art/wow-classic-fresh/dungeons.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "raids",
+      "path": "/art/wow-classic-fresh/raids.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "pvp",
+      "path": "/art/wow-classic-fresh/pvp.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-fresh",
+      "service": "coaching",
+      "path": "/art/wow-classic-fresh/coaching.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "currency",
+      "path": "/art/wow-classic-era/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "levelling",
+      "path": "/art/wow-classic-era/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "dungeons",
+      "path": "/art/wow-classic-era/dungeons.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "raids",
+      "path": "/art/wow-classic-era/raids.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "pvp",
+      "path": "/art/wow-classic-era/pvp.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-era",
+      "service": "coaching",
+      "path": "/art/wow-classic-era/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltd7f3db63b41b3f73/6a86c0659b942ed84ef740cf/classic-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "currency",
+      "path": "/art/wow-classic-hardcore/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "levelling",
+      "path": "/art/wow-classic-hardcore/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "dungeons",
+      "path": "/art/wow-classic-hardcore/dungeons.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "raids",
+      "path": "/art/wow-classic-hardcore/raids.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "pvp",
+      "path": "/art/wow-classic-hardcore/pvp.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "wow-classic-hardcore",
+      "service": "coaching",
+      "path": "/art/wow-classic-hardcore/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltfd5ba4f497ee0326/6a86b17c32e602ffd4c0d989/classic-hardcore-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "currency",
+      "path": "/art/season-of-discovery/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "levelling",
+      "path": "/art/season-of-discovery/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "dungeons",
+      "path": "/art/season-of-discovery/dungeons.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "raids",
+      "path": "/art/season-of-discovery/raids.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "pvp",
+      "path": "/art/season-of-discovery/pvp.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "season-of-discovery",
+      "service": "coaching",
+      "path": "/art/season-of-discovery/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte598e7adea0ac141/6a86c0669b942ebd63f740d3/classic-sod-bg.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "currency",
+      "path": "/art/final-fantasy-xiv/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_79bd130929eb3d0ca61c6fa54a8d42340142bca1.1920x1080.jpg?t=1795777259",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "levelling",
+      "path": "/art/final-fantasy-xiv/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_7773904df857e65cc557a72d2026bafd5d1e1095.1920x1080.jpg?t=1795777259",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "dungeons",
+      "path": "/art/final-fantasy-xiv/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_2899439a93eb6a2997d79c9cc90ff4a647d0cd43.1920x1080.jpg?t=1795777259",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "raids",
+      "path": "/art/final-fantasy-xiv/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_2899439a93eb6a2997d79c9cc90ff4a647d0cd43.1920x1080.jpg?t=1795777259",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a large raid boss."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "pvp",
+      "path": "/art/final-fantasy-xiv/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_d9c35de6f0fcce01750553bbdeb5e2957ffa2f4a.1920x1080.jpg?t=1795777259",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "final-fantasy-xiv",
+      "service": "coaching",
+      "path": "/art/final-fantasy-xiv/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/ss_6352fee02a5abef9ef9eca5dddc68a7a67be86c9.1920x1080.jpg?t=1795777259",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "currency",
+      "path": "/art/elder-scrolls-online/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_def2f4813a04b9ab7e8683e4dd9cfdd5326bdb2d.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "levelling",
+      "path": "/art/elder-scrolls-online/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_c21f3be1e15e5fcd0244c6857acd22d37b04d161.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "dungeons",
+      "path": "/art/elder-scrolls-online/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_ae00343059f2751a9bd1385383bc065d6d72a8df.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "raids",
+      "path": "/art/elder-scrolls-online/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_2b797e150cbb9ad7eec9d9089e79df4adc21e797.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "pvp",
+      "path": "/art/elder-scrolls-online/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_5d7230643e643f1d1e87320f93edf109f91c2d6c.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elder-scrolls-online",
+      "service": "coaching",
+      "path": "/art/elder-scrolls-online/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/306130/ss_8782eebb5fc397cf245c7c366e898bf2ae26b1a0.1920x1080.jpg?t=1792607369",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "currency",
+      "path": "/art/guild-wars-2/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_16d02d96e95fa4d5de34934d21d6860e30b6522f.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "levelling",
+      "path": "/art/guild-wars-2/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_b2cf5ab5ad9c3a301dc618c350187b4582f28d42.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "dungeons",
+      "path": "/art/guild-wars-2/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_4b7455bd82c363c7c39136159b35966fe65b3b20.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "raids",
+      "path": "/art/guild-wars-2/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_7f65b15609337bc9572dca6e8d8581b68eda5cc9.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "pvp",
+      "path": "/art/guild-wars-2/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_b3618fdfd2b0ba2769d99f07b65501647a329265.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "guild-wars-2",
+      "service": "coaching",
+      "path": "/art/guild-wars-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/ss_487289be9f799b16e5793dd6df746e5e05e409a0.1920x1080.jpg?t=1791907845",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "lost-ark",
+      "service": "currency",
+      "path": "/art/lost-ark/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_59b4b089b53a3459797ce9b0f21d6e4ff85f15c6.1920x1080.jpg?t=1763571534",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "lost-ark",
+      "service": "levelling",
+      "path": "/art/lost-ark/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_c4789527b9087517504af18aeec0e2df769a54db.1920x1080.jpg?t=1763571534",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "lost-ark",
+      "service": "dungeons",
+      "path": "/art/lost-ark/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_489519a55f1fcef124413a36232598017429a8d2.1920x1080.jpg?t=1763571534",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "lost-ark",
+      "service": "raids",
+      "path": "/art/lost-ark/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_489519a55f1fcef124413a36232598017429a8d2.1920x1080.jpg?t=1763571534",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a raid boss fight."
+    },
+    {
+      "game": "lost-ark",
+      "service": "pvp",
+      "path": "/art/lost-ark/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_fd839dd6657095e6e61c45bcaea0fabbf1434096.1920x1080.jpg?t=1763571534",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "lost-ark",
+      "service": "coaching",
+      "path": "/art/lost-ark/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/ss_10fb9cd7c9be78e1ca7822a433003f28d8a14926.1920x1080.jpg?t=1763571534",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "new-world",
+      "service": "currency",
+      "path": "/art/new-world/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/d9969e93cd43bcaff0acbf95e5095da83c5b6178/ss_d9969e93cd43bcaff0acbf95e5095da83c5b6178.1920x1080.jpg?t=1768500124",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "new-world",
+      "service": "levelling",
+      "path": "/art/new-world/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/273e1a7ed5086a23aa9fbe953d427efe674cc0bd/ss_273e1a7ed5086a23aa9fbe953d427efe674cc0bd.1920x1080.jpg?t=1768500124",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of open-world travel."
+    },
+    {
+      "game": "new-world",
+      "service": "dungeons",
+      "path": "/art/new-world/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/273e1a7ed5086a23aa9fbe953d427efe674cc0bd/ss_273e1a7ed5086a23aa9fbe953d427efe674cc0bd.1920x1080.jpg?t=1768500124",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "new-world",
+      "service": "raids",
+      "path": "/art/new-world/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/d2e9eeed4fdbd0e3a3e837f8cfaa0f9edbfc587f/ss_d2e9eeed4fdbd0e3a3e837f8cfaa0f9edbfc587f.1920x1080.jpg?t=1768500124",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "new-world",
+      "service": "pvp",
+      "path": "/art/new-world/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/386e7e49ad0e8d0b6622f1637646c767ed0c57b8/ss_386e7e49ad0e8d0b6622f1637646c767ed0c57b8.1920x1080.jpg?t=1768500124",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "new-world",
+      "service": "coaching",
+      "path": "/art/new-world/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1063730/d2e9eeed4fdbd0e3a3e837f8cfaa0f9edbfc587f/ss_d2e9eeed4fdbd0e3a3e837f8cfaa0f9edbfc587f.1920x1080.jpg?t=1768500124",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "currency",
+      "path": "/art/albion-online/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/07c31bd80e88ab7ff4d40344e815a55e5c166c32/ss_07c31bd80e88ab7ff4d40344e815a55e5c166c32.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "levelling",
+      "path": "/art/albion-online/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/ca7673d48a3bffbb570985442ddb84271313a71c/ss_ca7673d48a3bffbb570985442ddb84271313a71c.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "dungeons",
+      "path": "/art/albion-online/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/dc3a07a2a4f90284e0114af3082bc4e85893b88f/ss_dc3a07a2a4f90284e0114af3082bc4e85893b88f.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "raids",
+      "path": "/art/albion-online/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/b2e8001cc44c176c4bf47aa9ca81b9bd41c0a041/ss_b2e8001cc44c176c4bf47aa9ca81b9bd41c0a041.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "pvp",
+      "path": "/art/albion-online/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/2689c5eae33eeaebab89d0b24f3052246ce74414/ss_2689c5eae33eeaebab89d0b24f3052246ce74414.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "albion-online",
+      "service": "coaching",
+      "path": "/art/albion-online/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/761890/be0ac74b44edd040db366d5578f80d0223857b03/ss_be0ac74b44edd040db366d5578f80d0223857b03.1920x1080.jpg?t=1788194761",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "currency",
+      "path": "/art/old-school-runescape/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_0f3215fb407d53364b4e6d7a35f573c051b343c6.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "levelling",
+      "path": "/art/old-school-runescape/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_fda26b6573726e03e87fe6f67080e59e7d126ee6.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "dungeons",
+      "path": "/art/old-school-runescape/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_ac85572b2f56a10c2e6f57424aaa493a0f2de654.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "raids",
+      "path": "/art/old-school-runescape/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_fab277591d7bc78c3f1839fbe4e79b02a506add9.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "pvp",
+      "path": "/art/old-school-runescape/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_de325a09eb1b96f9602907e1821f5d77cb0006cd.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "old-school-runescape",
+      "service": "coaching",
+      "path": "/art/old-school-runescape/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/ss_5424ec6b0a82428a3cc35d5363f163e8f59a9c8f.1920x1080.jpg?t=1790764747",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "currency",
+      "path": "/art/where-winds-meet/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/4198704b3e41eda2f9612c39517269f74e69eb13/ss_4198704b3e41eda2f9612c39517269f74e69eb13.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "levelling",
+      "path": "/art/where-winds-meet/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/362ddede1c0a57815c9a039419fc34591e6116c8/ss_362ddede1c0a57815c9a039419fc34591e6116c8.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "dungeons",
+      "path": "/art/where-winds-meet/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/3f771ed23e56899d5a91c5ef5a23e4515d73b75d/ss_3f771ed23e56899d5a91c5ef5a23e4515d73b75d.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "raids",
+      "path": "/art/where-winds-meet/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/af0df561886ac8311c5ade34000f5cca518a7568/ss_af0df561886ac8311c5ade34000f5cca518a7568.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "pvp",
+      "path": "/art/where-winds-meet/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/5b5b84d7cc24367a4ed50cb35a249eba4ea04c2e/ss_5b5b84d7cc24367a4ed50cb35a249eba4ea04c2e.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "where-winds-meet",
+      "service": "coaching",
+      "path": "/art/where-winds-meet/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3564740/77da61d152813ca6a9c1d6817dc1ece9d446f962/ss_77da61d152813ca6a9c1d6817dc1ece9d446f962.1920x1080.jpg?t=1794552485",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "currency",
+      "path": "/art/dune-awakening/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/7884f1a28a95790981c22375997b2c08288ec8da/ss_7884f1a28a95790981c22375997b2c08288ec8da.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "levelling",
+      "path": "/art/dune-awakening/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/45924e55eb2d04831e1e47f96949d6b673790fe4/ss_45924e55eb2d04831e1e47f96949d6b673790fe4.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "dungeons",
+      "path": "/art/dune-awakening/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/ae8340a47868d75e3d29ee6038eb4159ee13dd5c/ss_ae8340a47868d75e3d29ee6038eb4159ee13dd5c.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "raids",
+      "path": "/art/dune-awakening/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/c4f058fb805eefa9f07f1cb3a695a9534ba1920a/ss_c4f058fb805eefa9f07f1cb3a695a9534ba1920a.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "pvp",
+      "path": "/art/dune-awakening/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/ss_8616aceb30a8b01979c16a5aea46f9ef587f7ff3.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dune-awakening",
+      "service": "coaching",
+      "path": "/art/dune-awakening/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172710/ea0c516831519ca1e3d47329ef9874d45a156cfa/ss_ea0c516831519ca1e3d47329ef9874d45a156cfa.1920x1080.jpg?t=1795717323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "currency",
+      "path": "/art/fellowship/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/38e2be4b9c20d77c45078fb9f0a1bdebbfcf89f8/ss_38e2be4b9c20d77c45078fb9f0a1bdebbfcf89f8.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "levelling",
+      "path": "/art/fellowship/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/3ed261c82f86fc215300ba5d2b4ece4fa3a04ebf/ss_3ed261c82f86fc215300ba5d2b4ece4fa3a04ebf.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "dungeons",
+      "path": "/art/fellowship/dungeons.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/e131f52fa91d822e80812f39a18321b211b35aa0/ss_e131f52fa91d822e80812f39a18321b211b35aa0.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "raids",
+      "path": "/art/fellowship/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/6823ec07cae8a3cd3001944bc1ab4809d42e3bf8/ss_6823ec07cae8a3cd3001944bc1ab4809d42e3bf8.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "pvp",
+      "path": "/art/fellowship/pvp.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/29196ade2232407f588d31207d5a41701af0365f/ss_29196ade2232407f588d31207d5a41701af0365f.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fellowship",
+      "service": "coaching",
+      "path": "/art/fellowship/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2352620/93a44b2e7605ef95c88e30c77070fb3f43373eca/ss_93a44b2e7605ef95c88e30c77070fb3f43373eca.1920x1080.jpg?t=1792792004",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "levelling",
+      "path": "/art/diablo-iv/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/38d64c37bf2e84bbec5138cf114529eada712ebc/ss_38d64c37bf2e84bbec5138cf114529eada712ebc.1920x1080.jpg?t=1789491624",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "endgame",
+      "path": "/art/diablo-iv/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/24952fc1c8779c9a7a555c01489c76f9814f70a7/ss_24952fc1c8779c9a7a555c01489c76f9814f70a7.1920x1080.jpg?t=1789491624",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of endgame combat."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "gear",
+      "path": "/art/diablo-iv/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/11d4a9be127719b22681d823b83b0c6b4798bf1f/ss_11d4a9be127719b22681d823b83b0c6b4798bf1f.1920x1080.jpg?t=1789491624",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "currency",
+      "path": "/art/diablo-iv/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/11d4a9be127719b22681d823b83b0c6b4798bf1f/ss_11d4a9be127719b22681d823b83b0c6b4798bf1f.1920x1080.jpg?t=1789491624",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "season",
+      "path": "/art/diablo-iv/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/38d64c37bf2e84bbec5138cf114529eada712ebc/ss_38d64c37bf2e84bbec5138cf114529eada712ebc.1920x1080.jpg?t=1789491624",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iv",
+      "service": "coaching",
+      "path": "/art/diablo-iv/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/ee4b4e1ba9c8a07f40aff563c7c43fd04477d60c/ss_ee4b4e1ba9c8a07f40aff563c7c43fd04477d60c.1920x1080.jpg?t=1789491624",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "levelling",
+      "path": "/art/diablo-iii/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "endgame",
+      "path": "/art/diablo-iii/endgame.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "gear",
+      "path": "/art/diablo-iii/gear.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "currency",
+      "path": "/art/diablo-iii/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "season",
+      "path": "/art/diablo-iii/season.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-iii",
+      "service": "coaching",
+      "path": "/art/diablo-iii/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blte3178c04d93773f1/67ce27f440e6651e27e17582/og_image.webp",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "levelling",
+      "path": "/art/diablo-ii-resurrected/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/11e577e5f73937d6cf9db3fbeecdd8fea75b3cbb/ss_11e577e5f73937d6cf9db3fbeecdd8fea75b3cbb.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "endgame",
+      "path": "/art/diablo-ii-resurrected/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/3c2de7da286e32b55999e3728cf6de2e8bdcc322/ss_3c2de7da286e32b55999e3728cf6de2e8bdcc322.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "gear",
+      "path": "/art/diablo-ii-resurrected/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/114113ca508fa31c70f88fda849c5a466f5fd6b1/ss_114113ca508fa31c70f88fda849c5a466f5fd6b1.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "currency",
+      "path": "/art/diablo-ii-resurrected/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/114113ca508fa31c70f88fda849c5a466f5fd6b1/ss_114113ca508fa31c70f88fda849c5a466f5fd6b1.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "season",
+      "path": "/art/diablo-ii-resurrected/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/11e577e5f73937d6cf9db3fbeecdd8fea75b3cbb/ss_11e577e5f73937d6cf9db3fbeecdd8fea75b3cbb.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-ii-resurrected",
+      "service": "coaching",
+      "path": "/art/diablo-ii-resurrected/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2536520/611391ce5c794cc562aabde7d1105d0be15257f3/ss_611391ce5c794cc562aabde7d1105d0be15257f3.1920x1080.jpg?t=1774399170",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "levelling",
+      "path": "/art/diablo-immortal/levelling.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "endgame",
+      "path": "/art/diablo-immortal/endgame.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "gear",
+      "path": "/art/diablo-immortal/gear.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "currency",
+      "path": "/art/diablo-immortal/currency.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "season",
+      "path": "/art/diablo-immortal/season.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "diablo-immortal",
+      "service": "coaching",
+      "path": "/art/diablo-immortal/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "levelling",
+      "path": "/art/path-of-exile/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/6d65ee65891d3e467ee0318a75db3591329d6ef5/ss_6d65ee65891d3e467ee0318a75db3591329d6ef5.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "endgame",
+      "path": "/art/path-of-exile/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/4f0ea905ed1ab9716d3c5fa7ac80848f5adf8862/ss_4f0ea905ed1ab9716d3c5fa7ac80848f5adf8862.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "gear",
+      "path": "/art/path-of-exile/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/4f45ee2719860c2b070403c7a9c95fb5f3128826/ss_4f45ee2719860c2b070403c7a9c95fb5f3128826.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "currency",
+      "path": "/art/path-of-exile/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/4f45ee2719860c2b070403c7a9c95fb5f3128826/ss_4f45ee2719860c2b070403c7a9c95fb5f3128826.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "season",
+      "path": "/art/path-of-exile/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/6d65ee65891d3e467ee0318a75db3591329d6ef5/ss_6d65ee65891d3e467ee0318a75db3591329d6ef5.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile",
+      "service": "coaching",
+      "path": "/art/path-of-exile/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/4b4df511d6212f5e0a63a8c771dd737185eba2c5/ss_4b4df511d6212f5e0a63a8c771dd737185eba2c5.1920x1080.jpg?t=1794430224",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "levelling",
+      "path": "/art/path-of-exile-2/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/f4676d0b868f78aef63d15833a1d96afc76dc8d2/ss_f4676d0b868f78aef63d15833a1d96afc76dc8d2.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "endgame",
+      "path": "/art/path-of-exile-2/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/29a8f70e50291aa9fab22a51ec8334f3eedeb267/ss_29a8f70e50291aa9fab22a51ec8334f3eedeb267.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "gear",
+      "path": "/art/path-of-exile-2/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/07c21f3e884059d85bc2ed0213d71cd99a5499b5/ss_07c21f3e884059d85bc2ed0213d71cd99a5499b5.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "currency",
+      "path": "/art/path-of-exile-2/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/07c21f3e884059d85bc2ed0213d71cd99a5499b5/ss_07c21f3e884059d85bc2ed0213d71cd99a5499b5.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "season",
+      "path": "/art/path-of-exile-2/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/f4676d0b868f78aef63d15833a1d96afc76dc8d2/ss_f4676d0b868f78aef63d15833a1d96afc76dc8d2.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "path-of-exile-2",
+      "service": "coaching",
+      "path": "/art/path-of-exile-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/e8d9749bf7885a38c2db8c4ba64e55fd376b4715/ss_e8d9749bf7885a38c2db8c4ba64e55fd376b4715.1920x1080.jpg?t=1795039854",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "levelling",
+      "path": "/art/last-epoch/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/ss_82f015b200420398447bef8a1bbb75cd8951ed5c.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "endgame",
+      "path": "/art/last-epoch/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/36dfb279173da522836c6444dc70d5a232d5d8bb/ss_36dfb279173da522836c6444dc70d5a232d5d8bb.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "gear",
+      "path": "/art/last-epoch/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/b429c579742dcc789265f16e8c8ec78f10ad3ef6/ss_b429c579742dcc789265f16e8c8ec78f10ad3ef6.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "currency",
+      "path": "/art/last-epoch/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/b429c579742dcc789265f16e8c8ec78f10ad3ef6/ss_b429c579742dcc789265f16e8c8ec78f10ad3ef6.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "season",
+      "path": "/art/last-epoch/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/ss_82f015b200420398447bef8a1bbb75cd8951ed5c.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "last-epoch",
+      "service": "coaching",
+      "path": "/art/last-epoch/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/ss_e51b2a99932a05cc5e97da15080b358835c66343.1920x1080.jpg?t=1792426633",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "levelling",
+      "path": "/art/borderlands-4/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/fd5e457944165fe16d80bed69726ab66fe9b5e29/ss_fd5e457944165fe16d80bed69726ab66fe9b5e29.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "endgame",
+      "path": "/art/borderlands-4/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/9e2b137a204b18b38ad65966b334e164338f1188/ss_9e2b137a204b18b38ad65966b334e164338f1188.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "gear",
+      "path": "/art/borderlands-4/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/8fceeab16cf2ee08708eda429b21c6923da440e7/ss_8fceeab16cf2ee08708eda429b21c6923da440e7.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "currency",
+      "path": "/art/borderlands-4/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/8fceeab16cf2ee08708eda429b21c6923da440e7/ss_8fceeab16cf2ee08708eda429b21c6923da440e7.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "season",
+      "path": "/art/borderlands-4/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/fd5e457944165fe16d80bed69726ab66fe9b5e29/ss_fd5e457944165fe16d80bed69726ab66fe9b5e29.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "borderlands-4",
+      "service": "coaching",
+      "path": "/art/borderlands-4/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1285190/6ba305da89282ad488e2574d9826da8d9f19cc65/ss_6ba305da89282ad488e2574d9826da8d9f19cc65.1920x1080.jpg?t=1795638417",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "levelling",
+      "path": "/art/elden-ring-nightreign/levelling.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_b3ed8ab522f5965e46bc7c090cad9d018f937ae2.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "endgame",
+      "path": "/art/elden-ring-nightreign/endgame.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_0b9594934db8a1457c915e200f9d0d9b447a3df4.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "gear",
+      "path": "/art/elden-ring-nightreign/gear.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_edfd360b92d6f9b983b759fd837e664b86cd9563.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "currency",
+      "path": "/art/elden-ring-nightreign/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_edfd360b92d6f9b983b759fd837e664b86cd9563.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "season",
+      "path": "/art/elden-ring-nightreign/season.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_b3ed8ab522f5965e46bc7c090cad9d018f937ae2.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "elden-ring-nightreign",
+      "service": "coaching",
+      "path": "/art/elden-ring-nightreign/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_7a6e385e299b4848943daf2c6bc8218c16cd9497.1920x1080.jpg?t=1791488960",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "valorant",
+      "service": "rank-boost",
+      "path": "/art/valorant/rank-boost.webp",
+      "source": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "valorant",
+      "service": "placement-matches",
+      "path": "/art/valorant/placement-matches.webp",
+      "source": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "valorant",
+      "service": "win-boost",
+      "path": "/art/valorant/win-boost.webp",
+      "source": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "valorant",
+      "service": "unlocks",
+      "path": "/art/valorant/unlocks.webp",
+      "source": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "valorant",
+      "service": "coaching",
+      "path": "/art/valorant/coaching.webp",
+      "source": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/9167b57d3c081d04e75abe28387d87a27bb83953-3440x1020.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "league-of-legends",
+      "service": "rank-boost",
+      "path": "/art/league-of-legends/rank-boost.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "league-of-legends",
+      "service": "placement-matches",
+      "path": "/art/league-of-legends/placement-matches.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "league-of-legends",
+      "service": "win-boost",
+      "path": "/art/league-of-legends/win-boost.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "league-of-legends",
+      "service": "unlocks",
+      "path": "/art/league-of-legends/unlocks.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "league-of-legends",
+      "service": "coaching",
+      "path": "/art/league-of-legends/coaching.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "counter-strike-2",
+      "service": "rank-boost",
+      "path": "/art/counter-strike-2/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0/ss_9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0.1920x1080.jpg?t=1793054556",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a competitive gunfight."
+    },
+    {
+      "game": "counter-strike-2",
+      "service": "placement-matches",
+      "path": "/art/counter-strike-2/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0/ss_9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0.1920x1080.jpg?t=1793054556",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a competitive gunfight."
+    },
+    {
+      "game": "counter-strike-2",
+      "service": "win-boost",
+      "path": "/art/counter-strike-2/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0/ss_9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0.1920x1080.jpg?t=1793054556",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a competitive gunfight."
+    },
+    {
+      "game": "counter-strike-2",
+      "service": "unlocks",
+      "path": "/art/counter-strike-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_76f6730dbb911650ba1f41c8e5b4bac638b5beea.1920x1080.jpg?t=1793054556",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "counter-strike-2",
+      "service": "coaching",
+      "path": "/art/counter-strike-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_76f6730dbb911650ba1f41c8e5b4bac638b5beea.1920x1080.jpg?t=1793054556",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dota-2",
+      "service": "rank-boost",
+      "path": "/art/dota-2/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_c9118375a2400278590f29a3537769c986ef6e39.1920x1080.jpg?t=1791407503",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dota-2",
+      "service": "placement-matches",
+      "path": "/art/dota-2/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_c9118375a2400278590f29a3537769c986ef6e39.1920x1080.jpg?t=1791407503",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dota-2",
+      "service": "win-boost",
+      "path": "/art/dota-2/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_c9118375a2400278590f29a3537769c986ef6e39.1920x1080.jpg?t=1791407503",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dota-2",
+      "service": "unlocks",
+      "path": "/art/dota-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_b33a65678dc71cc98df4890e22a89601ee56a918.1920x1080.jpg?t=1791407503",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "dota-2",
+      "service": "coaching",
+      "path": "/art/dota-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_b33a65678dc71cc98df4890e22a89601ee56a918.1920x1080.jpg?t=1791407503",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "apex-legends",
+      "service": "rank-boost",
+      "path": "/art/apex-legends/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/f591a8185a61079f0d43ef2a59002f00ef496ffd/ss_f591a8185a61079f0d43ef2a59002f00ef496ffd.1920x1080.jpg?t=1794958367",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "apex-legends",
+      "service": "placement-matches",
+      "path": "/art/apex-legends/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/f591a8185a61079f0d43ef2a59002f00ef496ffd/ss_f591a8185a61079f0d43ef2a59002f00ef496ffd.1920x1080.jpg?t=1794958367",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "apex-legends",
+      "service": "win-boost",
+      "path": "/art/apex-legends/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/f591a8185a61079f0d43ef2a59002f00ef496ffd/ss_f591a8185a61079f0d43ef2a59002f00ef496ffd.1920x1080.jpg?t=1794958367",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "apex-legends",
+      "service": "unlocks",
+      "path": "/art/apex-legends/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/61bab081f3fdc1373da42fa962497ed2ea760890/ss_61bab081f3fdc1373da42fa962497ed2ea760890.1920x1080.jpg?t=1794958367",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "apex-legends",
+      "service": "coaching",
+      "path": "/art/apex-legends/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/61bab081f3fdc1373da42fa962497ed2ea760890/ss_61bab081f3fdc1373da42fa962497ed2ea760890.1920x1080.jpg?t=1794958367",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "call-of-duty",
+      "service": "rank-boost",
+      "path": "/art/call-of-duty/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/10d6a60711209aa8019cedab4667532af49f5d2a/ss_10d6a60711209aa8019cedab4667532af49f5d2a.1920x1080.jpg?t=1794591176",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "call-of-duty",
+      "service": "placement-matches",
+      "path": "/art/call-of-duty/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/10d6a60711209aa8019cedab4667532af49f5d2a/ss_10d6a60711209aa8019cedab4667532af49f5d2a.1920x1080.jpg?t=1794591176",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "call-of-duty",
+      "service": "win-boost",
+      "path": "/art/call-of-duty/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/10d6a60711209aa8019cedab4667532af49f5d2a/ss_10d6a60711209aa8019cedab4667532af49f5d2a.1920x1080.jpg?t=1794591176",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "call-of-duty",
+      "service": "unlocks",
+      "path": "/art/call-of-duty/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/3b091c0e1911b3b070baa3ae40471a9ec4a98ab7/ss_3b091c0e1911b3b070baa3ae40471a9ec4a98ab7.1920x1080.jpg?t=1794591176",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "call-of-duty",
+      "service": "coaching",
+      "path": "/art/call-of-duty/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/3b091c0e1911b3b070baa3ae40471a9ec4a98ab7/ss_3b091c0e1911b3b070baa3ae40471a9ec4a98ab7.1920x1080.jpg?t=1794591176",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "overwatch-2",
+      "service": "rank-boost",
+      "path": "/art/overwatch-2/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/2830b5babd473e7e76fa522d4c1858386d3acfb1/ss_2830b5babd473e7e76fa522d4c1858386d3acfb1.1920x1080.jpg?t=1793732501",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "overwatch-2",
+      "service": "placement-matches",
+      "path": "/art/overwatch-2/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/2830b5babd473e7e76fa522d4c1858386d3acfb1/ss_2830b5babd473e7e76fa522d4c1858386d3acfb1.1920x1080.jpg?t=1793732501",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "overwatch-2",
+      "service": "win-boost",
+      "path": "/art/overwatch-2/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/2830b5babd473e7e76fa522d4c1858386d3acfb1/ss_2830b5babd473e7e76fa522d4c1858386d3acfb1.1920x1080.jpg?t=1793732501",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "overwatch-2",
+      "service": "unlocks",
+      "path": "/art/overwatch-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/ec6de0364a1014e97ab05a7cad9f187be0bd494e/ss_ec6de0364a1014e97ab05a7cad9f187be0bd494e.1920x1080.jpg?t=1793732501",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "overwatch-2",
+      "service": "coaching",
+      "path": "/art/overwatch-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/ec6de0364a1014e97ab05a7cad9f187be0bd494e/ss_ec6de0364a1014e97ab05a7cad9f187be0bd494e.1920x1080.jpg?t=1793732501",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marvel-rivals",
+      "service": "rank-boost",
+      "path": "/art/marvel-rivals/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/5536c2488eac9c2e478e12ba98cdc252ff328b6e/ss_5536c2488eac9c2e478e12ba98cdc252ff328b6e.1920x1080.jpg?t=1795685356",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marvel-rivals",
+      "service": "placement-matches",
+      "path": "/art/marvel-rivals/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/5536c2488eac9c2e478e12ba98cdc252ff328b6e/ss_5536c2488eac9c2e478e12ba98cdc252ff328b6e.1920x1080.jpg?t=1795685356",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marvel-rivals",
+      "service": "win-boost",
+      "path": "/art/marvel-rivals/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/5536c2488eac9c2e478e12ba98cdc252ff328b6e/ss_5536c2488eac9c2e478e12ba98cdc252ff328b6e.1920x1080.jpg?t=1795685356",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marvel-rivals",
+      "service": "unlocks",
+      "path": "/art/marvel-rivals/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/6c0420edcebe1ebfcf4a66bd4611e8a9100ae7f7/ss_6c0420edcebe1ebfcf4a66bd4611e8a9100ae7f7.1920x1080.jpg?t=1795685356",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marvel-rivals",
+      "service": "coaching",
+      "path": "/art/marvel-rivals/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/6c0420edcebe1ebfcf4a66bd4611e8a9100ae7f7/ss_6c0420edcebe1ebfcf4a66bd4611e8a9100ae7f7.1920x1080.jpg?t=1795685356",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "rainbow-six-siege",
+      "service": "rank-boost",
+      "path": "/art/rainbow-six-siege/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/00fb4ac1f236cfd2e364ebfecb599a30b72560fe/ss_00fb4ac1f236cfd2e364ebfecb599a30b72560fe.1920x1080.jpg?t=1792001976",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "rainbow-six-siege",
+      "service": "placement-matches",
+      "path": "/art/rainbow-six-siege/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/00fb4ac1f236cfd2e364ebfecb599a30b72560fe/ss_00fb4ac1f236cfd2e364ebfecb599a30b72560fe.1920x1080.jpg?t=1792001976",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "rainbow-six-siege",
+      "service": "win-boost",
+      "path": "/art/rainbow-six-siege/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/00fb4ac1f236cfd2e364ebfecb599a30b72560fe/ss_00fb4ac1f236cfd2e364ebfecb599a30b72560fe.1920x1080.jpg?t=1792001976",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "rainbow-six-siege",
+      "service": "unlocks",
+      "path": "/art/rainbow-six-siege/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/122463fa746a1b4f3839d01beead0f9a43ce9e47/ss_122463fa746a1b4f3839d01beead0f9a43ce9e47.1920x1080.jpg?t=1792001976",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "rainbow-six-siege",
+      "service": "coaching",
+      "path": "/art/rainbow-six-siege/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/122463fa746a1b4f3839d01beead0f9a43ce9e47/ss_122463fa746a1b4f3839d01beead0f9a43ce9e47.1920x1080.jpg?t=1792001976",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-finals",
+      "service": "rank-boost",
+      "path": "/art/the-finals/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/a68fbbac0318c9fa01330f564b83a14feafcbf44/ss_a68fbbac0318c9fa01330f564b83a14feafcbf44.1920x1080.jpg?t=1794480042",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-finals",
+      "service": "placement-matches",
+      "path": "/art/the-finals/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/a68fbbac0318c9fa01330f564b83a14feafcbf44/ss_a68fbbac0318c9fa01330f564b83a14feafcbf44.1920x1080.jpg?t=1794480042",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-finals",
+      "service": "win-boost",
+      "path": "/art/the-finals/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/a68fbbac0318c9fa01330f564b83a14feafcbf44/ss_a68fbbac0318c9fa01330f564b83a14feafcbf44.1920x1080.jpg?t=1794480042",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-finals",
+      "service": "unlocks",
+      "path": "/art/the-finals/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/39ca1734f5c96ca9ce9ca26010a77d7bb9dd3b1e/ss_39ca1734f5c96ca9ce9ca26010a77d7bb9dd3b1e.1920x1080.jpg?t=1794480042",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-finals",
+      "service": "coaching",
+      "path": "/art/the-finals/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/39ca1734f5c96ca9ce9ca26010a77d7bb9dd3b1e/ss_39ca1734f5c96ca9ce9ca26010a77d7bb9dd3b1e.1920x1080.jpg?t=1794480042",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fragpunk",
+      "service": "rank-boost",
+      "path": "/art/fragpunk/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2943650/57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c/ss_57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c.1920x1080.jpg?t=1793870334",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fragpunk",
+      "service": "placement-matches",
+      "path": "/art/fragpunk/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2943650/57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c/ss_57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c.1920x1080.jpg?t=1793870334",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fragpunk",
+      "service": "win-boost",
+      "path": "/art/fragpunk/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2943650/57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c/ss_57b09aa0c78903a2fabba09eaf2a0c125cf6fa7c.1920x1080.jpg?t=1793870334",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fragpunk",
+      "service": "unlocks",
+      "path": "/art/fragpunk/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2943650/a77e3270bc2721d36938fd8163e86d95ed361c81/ss_a77e3270bc2721d36938fd8163e86d95ed361c81.1920x1080.jpg?t=1793870334",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "fragpunk",
+      "service": "coaching",
+      "path": "/art/fragpunk/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2943650/a77e3270bc2721d36938fd8163e86d95ed361c81/ss_a77e3270bc2721d36938fd8163e86d95ed361c81.1920x1080.jpg?t=1793870334",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "deadlock",
+      "service": "rank-boost",
+      "path": "/art/deadlock/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/52159118573367c304c43fc9ed85588c0c518a19/ss_52159118573367c304c43fc9ed85588c0c518a19.1920x1080.jpg?t=1790716179",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "deadlock",
+      "service": "placement-matches",
+      "path": "/art/deadlock/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/52159118573367c304c43fc9ed85588c0c518a19/ss_52159118573367c304c43fc9ed85588c0c518a19.1920x1080.jpg?t=1790716179",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "deadlock",
+      "service": "win-boost",
+      "path": "/art/deadlock/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/52159118573367c304c43fc9ed85588c0c518a19/ss_52159118573367c304c43fc9ed85588c0c518a19.1920x1080.jpg?t=1790716179",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "deadlock",
+      "service": "unlocks",
+      "path": "/art/deadlock/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/fa25560cf85debe669f5d4acd76cf81b0943019b/ss_fa25560cf85debe669f5d4acd76cf81b0943019b.1920x1080.jpg?t=1790716179",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "deadlock",
+      "service": "coaching",
+      "path": "/art/deadlock/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/fa25560cf85debe669f5d4acd76cf81b0943019b/ss_fa25560cf85debe669f5d4acd76cf81b0943019b.1920x1080.jpg?t=1790716179",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "battlefield-6",
+      "service": "rank-boost",
+      "path": "/art/battlefield-6/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/d69643ab5d17598bca263d19ac40ad244360541f/ss_d69643ab5d17598bca263d19ac40ad244360541f.1920x1080.jpg?t=1794834044",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "battlefield-6",
+      "service": "placement-matches",
+      "path": "/art/battlefield-6/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/d69643ab5d17598bca263d19ac40ad244360541f/ss_d69643ab5d17598bca263d19ac40ad244360541f.1920x1080.jpg?t=1794834044",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "battlefield-6",
+      "service": "win-boost",
+      "path": "/art/battlefield-6/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/d69643ab5d17598bca263d19ac40ad244360541f/ss_d69643ab5d17598bca263d19ac40ad244360541f.1920x1080.jpg?t=1794834044",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "battlefield-6",
+      "service": "unlocks",
+      "path": "/art/battlefield-6/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/77dfbb04be38fd599aeba306f4d989d864dba114/ss_77dfbb04be38fd599aeba306f4d989d864dba114.1920x1080.jpg?t=1794834044",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "battlefield-6",
+      "service": "coaching",
+      "path": "/art/battlefield-6/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/77dfbb04be38fd599aeba306f4d989d864dba114/ss_77dfbb04be38fd599aeba306f4d989d864dba114.1920x1080.jpg?t=1794834044",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "delta-force",
+      "service": "rank-boost",
+      "path": "/art/delta-force/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/e15e94c9249e20898e624ee8557419b53a63a984/ss_e15e94c9249e20898e624ee8557419b53a63a984.1920x1080.jpg?t=1795759725",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "delta-force",
+      "service": "placement-matches",
+      "path": "/art/delta-force/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/e15e94c9249e20898e624ee8557419b53a63a984/ss_e15e94c9249e20898e624ee8557419b53a63a984.1920x1080.jpg?t=1795759725",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "delta-force",
+      "service": "win-boost",
+      "path": "/art/delta-force/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/e15e94c9249e20898e624ee8557419b53a63a984/ss_e15e94c9249e20898e624ee8557419b53a63a984.1920x1080.jpg?t=1795759725",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "delta-force",
+      "service": "unlocks",
+      "path": "/art/delta-force/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/6e6783dfed5715c4ac1166dfc12efdf70d6a05ad/ss_6e6783dfed5715c4ac1166dfc12efdf70d6a05ad.1920x1080.jpg?t=1795759725",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "delta-force",
+      "service": "coaching",
+      "path": "/art/delta-force/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/6e6783dfed5715c4ac1166dfc12efdf70d6a05ad/ss_6e6783dfed5715c4ac1166dfc12efdf70d6a05ad.1920x1080.jpg?t=1795759725",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "escape-from-tarkov",
+      "service": "quests",
+      "path": "/art/escape-from-tarkov/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/acfacde1c2a9dfd7f892f2cbe6e03814136f639e/ss_acfacde1c2a9dfd7f892f2cbe6e03814136f639e.1920x1080.jpg?t=1794590253",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "escape-from-tarkov",
+      "service": "reputation",
+      "path": "/art/escape-from-tarkov/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/f29f026332bb8a50d71ebbaf9befc8db534d3fe0/ss_f29f026332bb8a50d71ebbaf9befc8db534d3fe0.1920x1080.jpg?t=1794590253",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "escape-from-tarkov",
+      "service": "loot-runs",
+      "path": "/art/escape-from-tarkov/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/f29f026332bb8a50d71ebbaf9befc8db534d3fe0/ss_f29f026332bb8a50d71ebbaf9befc8db534d3fe0.1920x1080.jpg?t=1794590253",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "escape-from-tarkov",
+      "service": "currency",
+      "path": "/art/escape-from-tarkov/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/f29f026332bb8a50d71ebbaf9befc8db534d3fe0/ss_f29f026332bb8a50d71ebbaf9befc8db534d3fe0.1920x1080.jpg?t=1794590253",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "escape-from-tarkov",
+      "service": "coaching",
+      "path": "/art/escape-from-tarkov/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/ce314785e286d041262d8c1f67551886bc897580/ss_ce314785e286d041262d8c1f67551886bc897580.1920x1080.jpg?t=1794590253",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arena-breakout-infinite",
+      "service": "quests",
+      "path": "/art/arena-breakout-infinite/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/aaa2241d936afa09764ee8091f216aeeb385e500/ss_aaa2241d936afa09764ee8091f216aeeb385e500.1920x1080.jpg?t=1791983571",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arena-breakout-infinite",
+      "service": "reputation",
+      "path": "/art/arena-breakout-infinite/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/52c4c8be39ce0f25a46d30546ffa224c47a905b6/ss_52c4c8be39ce0f25a46d30546ffa224c47a905b6.1920x1080.jpg?t=1791983571",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arena-breakout-infinite",
+      "service": "loot-runs",
+      "path": "/art/arena-breakout-infinite/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/52c4c8be39ce0f25a46d30546ffa224c47a905b6/ss_52c4c8be39ce0f25a46d30546ffa224c47a905b6.1920x1080.jpg?t=1791983571",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arena-breakout-infinite",
+      "service": "currency",
+      "path": "/art/arena-breakout-infinite/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/52c4c8be39ce0f25a46d30546ffa224c47a905b6/ss_52c4c8be39ce0f25a46d30546ffa224c47a905b6.1920x1080.jpg?t=1791983571",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arena-breakout-infinite",
+      "service": "coaching",
+      "path": "/art/arena-breakout-infinite/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/52ab1c8049b6cebe87aab569ee967ad6d74315a2/ss_52ab1c8049b6cebe87aab569ee967ad6d74315a2.1920x1080.jpg?t=1791983571",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arc-raiders",
+      "service": "quests",
+      "path": "/art/arc-raiders/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/cb49dfbcd7175c86e297b35ffc54cf779708f0ae/ss_cb49dfbcd7175c86e297b35ffc54cf779708f0ae.1920x1080.jpg?t=1795511323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arc-raiders",
+      "service": "reputation",
+      "path": "/art/arc-raiders/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/0b1fa1294fa269633112be2c3d8758df42baebe1/ss_0b1fa1294fa269633112be2c3d8758df42baebe1.1920x1080.jpg?t=1795511323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arc-raiders",
+      "service": "loot-runs",
+      "path": "/art/arc-raiders/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/0b1fa1294fa269633112be2c3d8758df42baebe1/ss_0b1fa1294fa269633112be2c3d8758df42baebe1.1920x1080.jpg?t=1795511323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arc-raiders",
+      "service": "currency",
+      "path": "/art/arc-raiders/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/0b1fa1294fa269633112be2c3d8758df42baebe1/ss_0b1fa1294fa269633112be2c3d8758df42baebe1.1920x1080.jpg?t=1795511323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arc-raiders",
+      "service": "coaching",
+      "path": "/art/arc-raiders/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/c411b8fa5b7bc12943e73a4818edb98c3c7c2fae/ss_c411b8fa5b7bc12943e73a4818edb98c3c7c2fae.1920x1080.jpg?t=1795511323",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "wardogs",
+      "service": "quests",
+      "path": "/art/wardogs/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1867240/6246278cc981346b645bb9638e3d5c3674a3d69f/ss_6246278cc981346b645bb9638e3d5c3674a3d69f.1920x1080.jpg?t=1794488577",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "wardogs",
+      "service": "reputation",
+      "path": "/art/wardogs/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1867240/69773ecf3030e541fb1012feed3413a8f7d3f321/ss_69773ecf3030e541fb1012feed3413a8f7d3f321.1920x1080.jpg?t=1794488577",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "wardogs",
+      "service": "loot-runs",
+      "path": "/art/wardogs/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1867240/69773ecf3030e541fb1012feed3413a8f7d3f321/ss_69773ecf3030e541fb1012feed3413a8f7d3f321.1920x1080.jpg?t=1794488577",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "wardogs",
+      "service": "currency",
+      "path": "/art/wardogs/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1867240/69773ecf3030e541fb1012feed3413a8f7d3f321/ss_69773ecf3030e541fb1012feed3413a8f7d3f321.1920x1080.jpg?t=1794488577",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "wardogs",
+      "service": "coaching",
+      "path": "/art/wardogs/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1867240/e2b163a2a2679533f65cf408b30e3d8966bd81f5/ss_e2b163a2a2679533f65cf408b30e3d8966bd81f5.1920x1080.jpg?t=1794488577",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "active-matter",
+      "service": "quests",
+      "path": "/art/active-matter/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2887580/f7993b1b3a5cb74cc75c1b22a410e37a3024a141/ss_f7993b1b3a5cb74cc75c1b22a410e37a3024a141.1920x1080.jpg?t=1794474177",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "active-matter",
+      "service": "reputation",
+      "path": "/art/active-matter/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2887580/a09517aff651b3db05d80658df410d9e6ebcf37e/ss_a09517aff651b3db05d80658df410d9e6ebcf37e.1920x1080.jpg?t=1794474177",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "active-matter",
+      "service": "loot-runs",
+      "path": "/art/active-matter/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2887580/a09517aff651b3db05d80658df410d9e6ebcf37e/ss_a09517aff651b3db05d80658df410d9e6ebcf37e.1920x1080.jpg?t=1794474177",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "active-matter",
+      "service": "currency",
+      "path": "/art/active-matter/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2887580/a09517aff651b3db05d80658df410d9e6ebcf37e/ss_a09517aff651b3db05d80658df410d9e6ebcf37e.1920x1080.jpg?t=1794474177",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "active-matter",
+      "service": "coaching",
+      "path": "/art/active-matter/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2887580/fc703b811e39f7b5bee97c1be6a2c2679331a83b/ss_fc703b811e39f7b5bee97c1be6a2c2679331a83b.1920x1080.jpg?t=1794474177",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-2",
+      "service": "raids",
+      "path": "/art/destiny-2/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/d7038cee22b9de60003e7bbc07d65069ad6044ab/ss_d7038cee22b9de60003e7bbc07d65069ad6044ab.1920x1080.jpg?t=1781815889",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-2",
+      "service": "power",
+      "path": "/art/destiny-2/power.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/d7038cee22b9de60003e7bbc07d65069ad6044ab/ss_d7038cee22b9de60003e7bbc07d65069ad6044ab.1920x1080.jpg?t=1781815889",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-2",
+      "service": "unlocks",
+      "path": "/art/destiny-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/d01f2b8da7c45f28011349fe023ffad3cedfa7a1/ss_d01f2b8da7c45f28011349fe023ffad3cedfa7a1.1920x1080.jpg?t=1781815889",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-2",
+      "service": "weekly",
+      "path": "/art/destiny-2/weekly.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/2349f3a573a24b1b655c6572cac875dc5b2a614b/ss_2349f3a573a24b1b655c6572cac875dc5b2a614b.1920x1080.jpg?t=1781815889",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-2",
+      "service": "coaching",
+      "path": "/art/destiny-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/d01f2b8da7c45f28011349fe023ffad3cedfa7a1/ss_d01f2b8da7c45f28011349fe023ffad3cedfa7a1.1920x1080.jpg?t=1781815889",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "destiny-rising",
+      "service": "raids",
+      "path": "/art/destiny-rising/raids.webp",
+      "source": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "destiny-rising",
+      "service": "power",
+      "path": "/art/destiny-rising/power.webp",
+      "source": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "destiny-rising",
+      "service": "unlocks",
+      "path": "/art/destiny-rising/unlocks.webp",
+      "source": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "destiny-rising",
+      "service": "weekly",
+      "path": "/art/destiny-rising/weekly.webp",
+      "source": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "destiny-rising",
+      "service": "coaching",
+      "path": "/art/destiny-rising/coaching.webp",
+      "source": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "the-division-2",
+      "service": "raids",
+      "path": "/art/the-division-2/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2221490/6f05e8a12c31edef7658d6f382ea348131c5ca26/ss_6f05e8a12c31edef7658d6f382ea348131c5ca26.1920x1080.jpg?t=1795680204",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-division-2",
+      "service": "power",
+      "path": "/art/the-division-2/power.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2221490/6f05e8a12c31edef7658d6f382ea348131c5ca26/ss_6f05e8a12c31edef7658d6f382ea348131c5ca26.1920x1080.jpg?t=1795680204",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-division-2",
+      "service": "unlocks",
+      "path": "/art/the-division-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2221490/b344c21b491393c628e55ec1da83abd3224fe8a5/ss_b344c21b491393c628e55ec1da83abd3224fe8a5.1920x1080.jpg?t=1795680204",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-division-2",
+      "service": "weekly",
+      "path": "/art/the-division-2/weekly.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2221490/143534912ee8a4e699684d5d716e287a4739b682/ss_143534912ee8a4e699684d5d716e287a4739b682.1920x1080.jpg?t=1795680204",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-division-2",
+      "service": "coaching",
+      "path": "/art/the-division-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2221490/b344c21b491393c628e55ec1da83abd3224fe8a5/ss_b344c21b491393c628e55ec1da83abd3224fe8a5.1920x1080.jpg?t=1795680204",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-first-descendant",
+      "service": "raids",
+      "path": "/art/the-first-descendant/raids.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_72b515ee7afdcd2d95b142ee1a706fd71d74552d.1920x1080.jpg?t=1794892609",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-first-descendant",
+      "service": "power",
+      "path": "/art/the-first-descendant/power.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_72b515ee7afdcd2d95b142ee1a706fd71d74552d.1920x1080.jpg?t=1794892609",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-first-descendant",
+      "service": "unlocks",
+      "path": "/art/the-first-descendant/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_b3313c29ad748d1bd4e67fb13d8e09e4ccb090c7.1920x1080.jpg?t=1794892609",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-first-descendant",
+      "service": "weekly",
+      "path": "/art/the-first-descendant/weekly.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_4e38598cbb671cd1e90da0eaf5f2b8f315d1d513.1920x1080.jpg?t=1794892609",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "the-first-descendant",
+      "service": "coaching",
+      "path": "/art/the-first-descendant/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_b3313c29ad748d1bd4e67fb13d8e09e4ccb090c7.1920x1080.jpg?t=1794892609",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "helldivers-2",
+      "service": "missions",
+      "path": "/art/helldivers-2/missions.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/aed08979e15f54798f287dd8820fb5838476b5fa/ss_aed08979e15f54798f287dd8820fb5838476b5fa.1920x1080.jpg?t=1793395133",
+      "fit": "specific",
+      "note": "Official Steam store screenshot of a mission encounter."
+    },
+    {
+      "game": "helldivers-2",
+      "service": "difficulty",
+      "path": "/art/helldivers-2/difficulty.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/71ef7c65fcf63ff974ce42150190c0420c66c72b/ss_71ef7c65fcf63ff974ce42150190c0420c66c72b.1920x1080.jpg?t=1793395133",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "helldivers-2",
+      "service": "unlocks",
+      "path": "/art/helldivers-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_8949ed7dd24a02d5ea13b08fc5c04fab400dc4bd.1920x1080.jpg?t=1793395133",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "helldivers-2",
+      "service": "coaching",
+      "path": "/art/helldivers-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_8949ed7dd24a02d5ea13b08fc5c04fab400dc4bd.1920x1080.jpg?t=1793395133",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "warhammer-space-marine-2",
+      "service": "missions",
+      "path": "/art/warhammer-space-marine-2/missions.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2183900/ss_ee88e4cc463b7b25b0ec03930a9e58e5fba2afdf.1920x1080.jpg?t=1795711428",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "warhammer-space-marine-2",
+      "service": "difficulty",
+      "path": "/art/warhammer-space-marine-2/difficulty.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2183900/ss_ee88e4cc463b7b25b0ec03930a9e58e5fba2afdf.1920x1080.jpg?t=1795711428",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "warhammer-space-marine-2",
+      "service": "unlocks",
+      "path": "/art/warhammer-space-marine-2/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2183900/ss_4751069d565b92fadeb6bfd507cef64cf6c70cd1.1920x1080.jpg?t=1795711428",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "warhammer-space-marine-2",
+      "service": "coaching",
+      "path": "/art/warhammer-space-marine-2/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2183900/ss_4751069d565b92fadeb6bfd507cef64cf6c70cd1.1920x1080.jpg?t=1795711428",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "monster-hunter-wilds",
+      "service": "missions",
+      "path": "/art/monster-hunter-wilds/missions.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/ss_9245c1ede8c3fc2cd65e4890a74a01ef50b726da.1920x1080.jpg?t=1787549555",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "monster-hunter-wilds",
+      "service": "difficulty",
+      "path": "/art/monster-hunter-wilds/difficulty.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/ss_9245c1ede8c3fc2cd65e4890a74a01ef50b726da.1920x1080.jpg?t=1787549555",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "monster-hunter-wilds",
+      "service": "unlocks",
+      "path": "/art/monster-hunter-wilds/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/ss_c1dd8c8af4e0fd3bb233888b4155d94f7988debd.1920x1080.jpg?t=1787549555",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "monster-hunter-wilds",
+      "service": "coaching",
+      "path": "/art/monster-hunter-wilds/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/ss_c1dd8c8af4e0fd3bb233888b4155d94f7988debd.1920x1080.jpg?t=1787549555",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "sea-of-thieves",
+      "service": "missions",
+      "path": "/art/sea-of-thieves/missions.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/275d2128c1f2c285341b2915c8d2b6d1a9a2ee4c/ss_275d2128c1f2c285341b2915c8d2b6d1a9a2ee4c.1920x1080.jpg?t=1793617680",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "sea-of-thieves",
+      "service": "difficulty",
+      "path": "/art/sea-of-thieves/difficulty.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/275d2128c1f2c285341b2915c8d2b6d1a9a2ee4c/ss_275d2128c1f2c285341b2915c8d2b6d1a9a2ee4c.1920x1080.jpg?t=1793617680",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "sea-of-thieves",
+      "service": "unlocks",
+      "path": "/art/sea-of-thieves/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/ss_1d1989435afbc1ff8d8ec4d61283e41a30208337.1920x1080.jpg?t=1793617680",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "sea-of-thieves",
+      "service": "coaching",
+      "path": "/art/sea-of-thieves/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/ss_1d1989435afbc1ff8d8ec4d61283e41a30208337.1920x1080.jpg?t=1793617680",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "genshin-impact",
+      "service": "account-level",
+      "path": "/art/genshin-impact/account-level.webp",
+      "source": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "genshin-impact",
+      "service": "resources",
+      "path": "/art/genshin-impact/resources.webp",
+      "source": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "genshin-impact",
+      "service": "characters",
+      "path": "/art/genshin-impact/characters.webp",
+      "source": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "genshin-impact",
+      "service": "coaching",
+      "path": "/art/genshin-impact/coaching.webp",
+      "source": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "honkai-star-rail",
+      "service": "account-level",
+      "path": "/art/honkai-star-rail/account-level.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "honkai-star-rail",
+      "service": "resources",
+      "path": "/art/honkai-star-rail/resources.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "honkai-star-rail",
+      "service": "characters",
+      "path": "/art/honkai-star-rail/characters.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "honkai-star-rail",
+      "service": "coaching",
+      "path": "/art/honkai-star-rail/coaching.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "arknights-endfield",
+      "service": "account-level",
+      "path": "/art/arknights-endfield/account-level.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4732690/9e92da4f51c09cc22b92190716eed5fc002bcd5c/ss_9e92da4f51c09cc22b92190716eed5fc002bcd5c.1920x1080.jpg?t=1795558796",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arknights-endfield",
+      "service": "resources",
+      "path": "/art/arknights-endfield/resources.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4732690/3de84251290990aa2dc47c299e192256c5c806a3/ss_3de84251290990aa2dc47c299e192256c5c806a3.1920x1080.jpg?t=1795558796",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arknights-endfield",
+      "service": "characters",
+      "path": "/art/arknights-endfield/characters.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4732690/17f2e12f4d4b40421737effd91483a704a826e98/ss_17f2e12f4d4b40421737effd91483a704a826e98.1920x1080.jpg?t=1795558796",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "arknights-endfield",
+      "service": "coaching",
+      "path": "/art/arknights-endfield/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4732690/17f2e12f4d4b40421737effd91483a704a826e98/ss_17f2e12f4d4b40421737effd91483a704a826e98.1920x1080.jpg?t=1795558796",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "ea-sports-fc",
+      "service": "division",
+      "path": "/art/ea-sports-fc/division.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/ss_c8460408705b54e37228cc320a2da1c19e4dc12f.1920x1080.jpg?t=1788548615",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "ea-sports-fc",
+      "service": "weekend",
+      "path": "/art/ea-sports-fc/weekend.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/ss_c8460408705b54e37228cc320a2da1c19e4dc12f.1920x1080.jpg?t=1788548615",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "ea-sports-fc",
+      "service": "coins",
+      "path": "/art/ea-sports-fc/coins.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/ss_ded26e23554cb4d0612b8f531304f8f486eafcf4.1920x1080.jpg?t=1788548615",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "ea-sports-fc",
+      "service": "coaching",
+      "path": "/art/ea-sports-fc/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/ss_709f8a775654b083b7faf991522f657dda2a14a9.1920x1080.jpg?t=1788548615",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "world-of-tanks",
+      "service": "rank-boost",
+      "path": "/art/world-of-tanks/rank-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/7c98888f8d86121065667decfc705d239dd5aaec/ss_7c98888f8d86121065667decfc705d239dd5aaec.1920x1080.jpg?t=1795004013",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "world-of-tanks",
+      "service": "placement-matches",
+      "path": "/art/world-of-tanks/placement-matches.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/7c98888f8d86121065667decfc705d239dd5aaec/ss_7c98888f8d86121065667decfc705d239dd5aaec.1920x1080.jpg?t=1795004013",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "world-of-tanks",
+      "service": "win-boost",
+      "path": "/art/world-of-tanks/win-boost.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/7c98888f8d86121065667decfc705d239dd5aaec/ss_7c98888f8d86121065667decfc705d239dd5aaec.1920x1080.jpg?t=1795004013",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "world-of-tanks",
+      "service": "unlocks",
+      "path": "/art/world-of-tanks/unlocks.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_576b3fdaf75c5cf3971c42b1d90f5decba9abaa5.1920x1080.jpg?t=1795004013",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "world-of-tanks",
+      "service": "coaching",
+      "path": "/art/world-of-tanks/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_576b3fdaf75c5cf3971c42b1d90f5decba9abaa5.1920x1080.jpg?t=1795004013",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "warcraft-rumble",
+      "service": "rank-boost",
+      "path": "/art/warcraft-rumble/rank-boost.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "warcraft-rumble",
+      "service": "collection",
+      "path": "/art/warcraft-rumble/collection.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "warcraft-rumble",
+      "service": "coaching",
+      "path": "/art/warcraft-rumble/coaching.webp",
+      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
+      "fit": "general",
+      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
+    },
+    {
+      "game": "marathon",
+      "service": "quests",
+      "path": "/art/marathon/quests.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065800/2c6cd7296eea42d71cf6ca061adf3853393b3a13/ss_2c6cd7296eea42d71cf6ca061adf3853393b3a13.1920x1080.jpg?t=1795213517",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marathon",
+      "service": "reputation",
+      "path": "/art/marathon/reputation.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065800/56d5dedc360ba2744057f5d58f577e40bcd1ac65/ss_56d5dedc360ba2744057f5d58f577e40bcd1ac65.1920x1080.jpg?t=1795213517",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marathon",
+      "service": "loot-runs",
+      "path": "/art/marathon/loot-runs.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065800/56d5dedc360ba2744057f5d58f577e40bcd1ac65/ss_56d5dedc360ba2744057f5d58f577e40bcd1ac65.1920x1080.jpg?t=1795213517",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marathon",
+      "service": "currency",
+      "path": "/art/marathon/currency.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065800/56d5dedc360ba2744057f5d58f577e40bcd1ac65/ss_56d5dedc360ba2744057f5d58f577e40bcd1ac65.1920x1080.jpg?t=1795213517",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "marathon",
+      "service": "coaching",
+      "path": "/art/marathon/coaching.webp",
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065800/1a2035410e3637918229a6664d2835d036b71176/ss_1a2035410e3637918229a6664d2835d036b71176.1920x1080.jpg?t=1795213517",
+      "fit": "general",
+      "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
+    },
+    {
+      "game": "highguard",
+      "service": "rank-boost",
+      "path": "/art/highguard/rank-boost.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "highguard",
+      "service": "placement-matches",
+      "path": "/art/highguard/placement-matches.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "highguard",
+      "service": "win-boost",
+      "path": "/art/highguard/win-boost.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "highguard",
+      "service": "unlocks",
+      "path": "/art/highguard/unlocks.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "highguard",
+      "service": "coaching",
+      "path": "/art/highguard/coaching.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "pioner",
+      "service": "quests",
+      "path": "/art/pioner/quests.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "pioner",
+      "service": "reputation",
+      "path": "/art/pioner/reputation.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "pioner",
+      "service": "loot-runs",
+      "path": "/art/pioner/loot-runs.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "pioner",
+      "service": "currency",
+      "path": "/art/pioner/currency.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    },
+    {
+      "game": "pioner",
+      "service": "coaching",
+      "path": "/art/pioner/coaching.webp",
+      "source": "",
+      "fit": "general",
+      "note": "Official cover art for this game. No in-game screenshot set was available, so the cover is used instead of the old illustrated picture."
+    }
+  ]
+}

@@ -59,29 +59,15 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>
               <Link href="/terms" className="hover:text-foreground">
-                Terms placeholder
+                Terms of Service
               </Link>
             </li>
             <li>
               <Link href="/privacy" className="hover:text-foreground">
-                Privacy placeholder
+                Privacy Policy
               </Link>
             </li>
           </ul>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            No public inbox is connected yet. Use the quote form. It stays in
-            your browser.
-          </p>
-        </div>
-      </div>
-      <div className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
-          <p>© 2026 Boostersforyou.</p>
-          <p className="max-w-xl sm:text-right">
-            Game names are trademarks of their owners. Boostersforyou is not
-            affiliated with or endorsed by those publishers. Boosting can
-            breach a game’s terms.
-          </p>
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl border-t border-white/10 px-5 py-10">
@@ -100,6 +86,16 @@ export function SiteFooter() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pt-6 pb-28 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between md:pb-6">
+          <p>© 2026 Boostersforyou.</p>
+          <p className="max-w-xl sm:text-right">
+            Game names are trademarks of their owners. Boostersforyou is not
+            affiliated with or endorsed by those publishers. Boosting can
+            breach a game’s terms.
+          </p>
+        </div>
       </div>
     </footer>
   );

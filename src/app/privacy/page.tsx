@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import { PlaceholderNote } from "@/components/placeholder-note";
 
 export const metadata: Metadata = {
-  title: "Privacy placeholder",
-  description: "Placeholder privacy notice for Boostersforyou. Not a finished policy.",
+  title: "Privacy Policy",
+  description: "Privacy Policy for Boostersforyou.",
 };
 
 export default function PrivacyPage() {
   return (
     <article className="mx-auto w-full max-w-3xl px-5 py-16">
       <p className="font-mono text-[0.68rem] tracking-[0.18em] text-primary uppercase">Legal</p>
-      <h1 className="mt-3 font-heading text-4xl font-medium tracking-tight">Privacy</h1>
+      <h1 className="mt-3 font-heading text-4xl font-medium tracking-tight">Privacy Policy</h1>
       <div className="mt-6">
         <PlaceholderNote>
           Placeholder notice for the layout. Replace it with a policy that

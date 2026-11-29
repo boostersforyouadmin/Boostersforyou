@@ -136,13 +136,11 @@
   }
 
   .game-card-art {
-    filter: brightness(0.45);
-    transition: filter 300ms ease, transform 300ms ease;
+    transition: transform 300ms ease;
   }
 
   .group:hover .game-card-art,
   .group:focus-visible .game-card-art {
-    filter: brightness(0.9);
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 }

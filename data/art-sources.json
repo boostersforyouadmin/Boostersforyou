@@ -54,10 +54,16 @@
     "wow-classic-fresh": {
       "name": "WoW Classic Fresh",
       "hero": null,
-      "logo": null,
-      "wordmark": true,
+      "logo": {
+        "path": "/art/real/wow-classic-fresh-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt4393bf5a7c485d27/6a8e0ea02437eda295d4864e/classic-logo.png",
+        "note": "Official WoW Classic logo from the Classic hub, shared with WoW Classic Fresh.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
       "logoInArt": false,
-      "logoNote": "The official Classic hub publishes one Classic key art, used for WoW Classic Era. It does not publish a distinct Fresh image, so this card keeps the existing cover and a white wordmark.",
+      "logoNote": null,
       "fallback": "The official Classic hub publishes one Classic key art, used for WoW Classic Era. It does not publish a distinct Fresh image, so this card keeps the existing cover and a white wordmark."
     },
     "wow-classic-era": {
@@ -322,22 +328,34 @@
         "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2536520/221061a6fab4d787dfa936d6f6b38b448b074a63/capsule_616x353.jpg",
         "note": "Official Steam capsule for Diablo II: Resurrected \u2013 Infernal Edition, app 2536520. The base game has no separate library hero, and this capsule already includes the logo."
       },
-      "logo": null,
+      "logo": {
+        "path": "/art/real/diablo-ii-resurrected-logo.png",
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2536520/221061a6fab4d787dfa936d6f6b38b448b074a63/capsule_616x353.jpg",
+        "note": "Diablo II: Resurrected wordmark cut from the official Steam capsule so it can sit centered, instead of stuck on the left of the key art.",
+        "overlay": true,
+        "treatment": "official"
+      },
       "wordmark": false,
-      "logoNote": "The official capsule already contains the Diablo II logo, so a second logo is not overlaid.",
-      "logoInArt": true
+      "logoNote": null,
+      "logoInArt": false
     },
     "diablo-immortal": {
       "name": "Diablo Immortal",
       "hero": {
         "path": "/art/real/diablo-immortal-hero.jpg",
         "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
-        "note": "Official Diablo Immortal key art from diabloimmortal.blizzard.com. The artwork already includes the logo. Page: https://diabloimmortal.blizzard.com/en-us/"
+        "note": "Official Diablo Immortal key art, cropped onto the warlock so the wordmark can be centered on its own."
       },
-      "logo": null,
+      "logo": {
+        "path": "/art/real/diablo-immortal-logo.png",
+        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt47deaa9e2be4b752/6a1f4beaeb54a6907d694fb8/DI_Warlock_OG-Image@2x_enUS.jpg",
+        "note": "Diablo Immortal wordmark cut from the official key art so it sits centered, instead of locked to the left of the illustration.",
+        "overlay": true,
+        "treatment": "official"
+      },
       "wordmark": false,
-      "logoNote": "Separate logo exists but the key art already carries it, so it is not overlaid a second time.",
-      "logoInArt": true
+      "logoNote": null,
+      "logoInArt": false
     },
     "path-of-exile": {
       "name": "Path of Exile",
@@ -361,12 +379,18 @@
       "hero": {
         "path": "/art/real/path-of-exile-2-hero.jpg",
         "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header_2x.jpg",
-        "note": "Official Steam header key art at 920x430, with the crest and the hooded exile. Replaces the soft, empty library background."
+        "note": "Official Steam header for Path of Exile 2, cropped to the exile so the crest can be centered as its own logo."
       },
-      "logo": null,
+      "logo": {
+        "path": "/art/real/path-of-exile-2-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/logo.png",
+        "note": "Official Steam library logo for Path of Exile 2, app 2694490. Black plate removed so the crest sits centered.",
+        "overlay": true,
+        "treatment": "official"
+      },
       "wordmark": false,
-      "logoInArt": true,
-      "logoNote": "The key art already includes a sharp crest, so a second logo is not overlaid."
+      "logoInArt": false,
+      "logoNote": null
     },
     "last-epoch": {
       "name": "Last Epoch",
@@ -630,9 +654,15 @@
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/2807960/library_hero_2x.jpg",
         "note": "Official Steam library assets for Battlefield 6, app 2807960. The CDN logo.png is a flat grey placeholder, so the card uses a white wordmark."
       },
-      "logo": null,
-      "wordmark": true,
-      "logoNote": "The CDN logo.png is a flat grey placeholder, so the card uses a white wordmark.",
+      "logo": {
+        "path": "/art/real/battlefield-6-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Battlefield_6_logo.svg",
+        "note": "Official Battlefield 6 wordmark extracted from the EA battlefield page (Wikimedia SVG of the EA mark), recolored white so it reads on the cover.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null,
       "logoInArt": false
     },
     "delta-force": {
@@ -688,9 +718,15 @@
         "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/library_hero_2x.jpg",
         "note": "Official Steam library assets for ARC Raiders, app 1808500."
       },
-      "logo": null,
-      "wordmark": true,
-      "logoNote": "The Steam library logo is an opaque key-art banner. Overlaying it paints a light box on the cover, so the card uses the library hero and a white wordmark.",
+      "logo": {
+        "path": "/art/real/arc-raiders-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:ARC_Raiders_2021_vector_logo.svg",
+        "note": "Official ARC Raiders wordmark with the four-colour mark. Black ink recolored white; the stripes stay.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null,
       "logoInArt": false
     },
     "wardogs": {
@@ -743,13 +779,19 @@
       "name": "Destiny Rising",
       "hero": {
         "path": "/art/real/destiny-rising-hero.jpg",
-        "url": "https://www.playdestinyrising.com/pc/gw/20250815173827/data/share2.jpg",
-        "note": "Official Destiny: Rising share image from playdestinyrising.com. The artwork already includes the logo. Page: https://www.playdestinyrising.com/"
+        "url": "https://destiny.wiki.gallery/images/d/d1/DestinyRising.jpg",
+        "note": "Official Destiny: Rising key art, cropped to the character group so the wordmark can sit centered on the tile. Page: https://www.playdestinyrising.com/"
       },
-      "logo": null,
+      "logo": {
+        "path": "/art/real/destiny-rising-logo.png",
+        "url": "https://destiny.wiki.gallery/images/a/a0/Destiny_Rising_Logo.png",
+        "note": "Official Destiny: Rising wordmark. Black plate removed so the white letters and orbit sit centered at full opacity.",
+        "overlay": true,
+        "treatment": "official"
+      },
       "wordmark": false,
-      "logoNote": "The official share image already includes the Destiny Rising logo.",
-      "logoInArt": true
+      "logoNote": null,
+      "logoInArt": false
     },
     "the-division-2": {
       "name": "The Division 2",
@@ -860,9 +902,16 @@
         "url": "https://upload-static.hoyoverse.com/hk4e/upload/fb/common.jpg",
         "note": "Official Genshin Impact share image from genshin.hoyoverse.com. Page: https://genshin.hoyoverse.com/en/home"
       },
-      "logo": null,
-      "wordmark": true,
-      "logoNote": "No separate transparent official logo was available on the public homepage, so the card uses a white wordmark."
+      "logo": {
+        "path": "/art/real/genshin-impact-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Genshin_Impact_wordmark.svg",
+        "note": "Official Genshin Impact wordmark, recolored white so it reads on the cover.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null,
+      "logoInArt": false
     },
     "honkai-star-rail": {
       "name": "Honkai: Star Rail",
@@ -880,9 +929,15 @@
         "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4732690/8706edd47de4d7fa8d99e7265e3905448b718397/page_bg_raw.jpg",
         "note": "Official Steam store background for Arknights: Endfield, app 4732690. No library hero or logo is published on the CDN."
       },
-      "logo": null,
-      "wordmark": true,
-      "logoNote": "No separate official logo file. Card uses a white wordmark.",
+      "logo": {
+        "path": "/art/real/arknights-endfield-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Arknights_Endfield_logo.svg",
+        "note": "Official Arknights: Endfield wordmark, recolored white.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoNote": null,
       "logoInArt": false
     },
     "ea-sports-fc": {
@@ -965,6 +1020,150 @@
       "logoInArt": false,
       "logoNote": "pionergame.com did not complete a TLS handshake from this environment, and Steam has no Pioner app. Card keeps the existing cover and a white wordmark.",
       "fallback": "pionergame.com did not complete a TLS handshake from this environment, and Steam has no Pioner app. Card keeps the existing cover and a white wordmark."
+    },
+    "fortnite": {
+      "name": "Fortnite",
+      "hero": {
+        "path": "/art/fortnite.jpg",
+        "url": "https://cdn2.unrealengine.com/en-fn-og-42-10-c1sx-egs-launcher-blade-2560x1440-2560x1440-319ff81b274e.jpg",
+        "note": "Official Epic Games Fortnite key art, cropped to the squad so the white title plate is not the cover."
+      },
+      "logo": {
+        "path": "/art/real/fortnite-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Fortnite_logo_2.svg",
+        "note": "Official Fortnite wordmark (Epic Games), Wikimedia vector traced from the Epic logo, recolored white.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "pubg-mobile": {
+      "name": "PUBG Mobile",
+      "hero": {
+        "path": "/art/pubg-mobile.jpg",
+        "url": "",
+        "note": "Existing catalogue cover."
+      },
+      "logo": {
+        "path": "/art/real/pubg-mobile-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.svg",
+        "note": "Official PUBG Mobile wordmark from the Krafton brand asset, recolored white.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "gears-of-war-e-day": {
+      "name": "Gears of War: E-Day",
+      "hero": {
+        "path": "/art/gears-of-war-e-day.jpg",
+        "url": "",
+        "note": "Existing catalogue cover."
+      },
+      "logo": {
+        "path": "/art/real/gears-of-war-e-day-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/3010850/logo_2x.png",
+        "note": "Official Steam library logo for Gears of War: E-Day, app 3010850.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "pubg": {
+      "name": "PUBG: Battlegrounds",
+      "hero": {
+        "path": "/art/pubg.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/578080/library_hero_2x.jpg",
+        "note": "Official Steam library hero for PUBG: Battlegrounds, app 578080."
+      },
+      "logo": {
+        "path": "/art/real/pubg-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/578080/logo.png",
+        "note": "Official Steam library logo for PUBG: Battlegrounds, app 578080.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "torchlight-infinite": {
+      "name": "Torchlight: Infinite",
+      "hero": {
+        "path": "/art/torchlight-infinite.jpg",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1974050/library_hero_2x.jpg",
+        "note": "Official Steam library hero for Torchlight: Infinite, app 1974050."
+      },
+      "logo": {
+        "path": "/art/real/torchlight-infinite-logo.png",
+        "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1974050/logo.png",
+        "note": "Official Steam library logo for Torchlight: Infinite, app 1974050.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "warframe": {
+      "name": "Warframe",
+      "hero": {
+        "path": "/art/warframe.jpg",
+        "url": "",
+        "note": "Existing catalogue cover."
+      },
+      "logo": {
+        "path": "/art/real/warframe-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:WarframeLogo.png",
+        "note": "Official Warframe lotus wordmark. Black plate removed and the dark wordmark lifted so it reads on the cover.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "nba-2k": {
+      "name": "NBA 2K",
+      "hero": {
+        "path": "/art/nba-2k.jpg",
+        "url": "",
+        "note": "Existing catalogue cover."
+      },
+      "logo": {
+        "path": "/art/real/nba-2k-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:NBA_2K_logo_white_(SGDB_65098).png",
+        "note": "Official NBA 2K wordmark in white.",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
+    },
+    "gta-6": {
+      "name": "GTA 6",
+      "hero": {
+        "path": "/art/gta-6.jpg",
+        "url": "",
+        "note": "Existing catalogue cover."
+      },
+      "logo": {
+        "path": "/art/real/gta-6-logo.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Grand_Theft_Auto_VI_logo.svg",
+        "note": "Official Grand Theft Auto VI logo (Rockstar wordmark on the VI monogram).",
+        "overlay": true,
+        "treatment": "official"
+      },
+      "wordmark": false,
+      "logoInArt": false,
+      "logoNote": null
     }
   },
   "archiveNotPlaced": {

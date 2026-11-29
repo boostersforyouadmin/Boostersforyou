@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { Suspense } from "react";
 
 import { BottomNav } from "@/components/bottom-nav";
+import { CrispSection } from "@/components/crisp-chat";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
+import { crispWebsiteId } from "@/lib/crisp";
 import { CurrencyProvider } from "@/lib/currency-context";
 
 import "./globals.css";
@@ -56,6 +59,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const crispId = crispWebsiteId();
+
   return (
     <html
       lang="en"
@@ -78,10 +83,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SiteFooter />
               <Suspense fallback={null}>
                 <BottomNav />
+                {crispId ? <CrispSection /> : null}
               </Suspense>
             </CartProvider>
           </AuthProvider>
         </CurrencyProvider>
+        {crispId ? (
+          <>
+            <Script id="crisp-init" strategy="beforeInteractive">
+              {`window.$crisp=[];window.CRISP_WEBSITE_ID=${JSON.stringify(crispId)};window.$crisp.push(["config","color:theme",["cyan"]]);window.$crisp.push(["config","color:mode",["dark"]]);`}
+            </Script>
+            <Script src="https://client.crisp.chat/l.js" strategy="afterInteractive" />
+          </>
+        ) : null}
       </body>
     </html>
   );

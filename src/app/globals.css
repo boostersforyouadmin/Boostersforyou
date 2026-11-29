@@ -144,3 +144,10 @@
     transform: scale(1.04);
   }
 }
+
+/* Closed Crisp launcher only. The open mobile chat is full screen (data-full-view=true). */
+@media (max-width: 767px) {
+  .crisp-client #crisp-chatbox[data-full-view="false"] [data-maximized="false"] {
+    bottom: 88px !important;
+  }
+}

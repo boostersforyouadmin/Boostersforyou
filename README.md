@@ -26,6 +26,33 @@ Seller applications, listings, and orders use Postgres when `DATABASE_URL` or `P
 
 Approved sellers list their own prices under `/currency`. Buyers see those listings, cheapest first. Payment is a labelled test mode in `src/lib/payments.ts`: the site records a hold and a release, and does not charge a card. Stripe Connect can replace those two functions later, using `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET`. The site fee is 5%, or 3% for a seller with 100+ completed sales and a 98%+ positive rating (`SELLER_COMMISSION` in `src/lib/marketplace-config.ts`). Buyers do not see the fee.
 
+## Live chat (Crisp)
+
+The site loads `https://client.crisp.chat/l.js` on every page once a website ID is set. Set `NEXT_PUBLIC_CRISP_WEBSITE_ID` (see `.env.example`), or paste the ID into `CRISP_WEBSITE_ID_PLACEHOLDER` in `src/lib/crisp.ts`. If both are empty, no chat is rendered.
+
+The launcher uses Crisp’s `cyan` theme, the closest preset to the site teal `#22d3ee`, in dark mode, and sits bottom-right. On screens under 768px the closed button is lifted above the mobile bottom nav. The open mobile chat stays full screen. The session segment is `boosting`, `accounts`, `currency`, or `coaching` on those sections.
+
+Do not put a person’s name on the chat. In Crisp, set the website name that appears in the chat header to **Boostersforyou Support**.
+
+### What to set in the Crisp dashboard
+
+1. Copy the website ID from **Settings → Workspace Settings → Setup & Integrations** (the `CRISP_WEBSITE_ID` in the chatbox snippet) into `NEXT_PUBLIC_CRISP_WEBSITE_ID` or `CRISP_WEBSITE_ID_PLACEHOLDER`.
+2. **Settings → Chatbox → Appearance → Welcome message.** Set it to: `Hi. Send a message and the Boostersforyou team will reply here.`
+3. Leave the chatbox on the right. Do not add a mobile bottom offset in **Settings → Chatbox → Customization → Position offsets**. The site already lifts the closed launcher. A custom color of `#22d3ee` under **Customization → Custom colors** is optional and only applies on plans that include it; the site still sets the `cyan` theme.
+4. Leave **Hide the chatbox if all operators are away** off (**Settings → Chatbox Settings → Chatbox Behavior**), or the button disappears when nobody is online. Online and offline follow whether an operator is available in the Crisp app.
+5. Install the Crisp phone app and sign in there to reply.
+
+Quick replies are not set in code. Crisp only shows them from a dashboard trigger, and a trigger that also sends a message can hide them.
+
+1. Open **AI Agent → Automate → Message Triggers**.
+2. Click **New Trigger**. Name it `Site quick replies`. Identifier: `site-quick-replies`.
+3. Add one action: **Change quick replies**. Do not add **Show a message** on this trigger.
+4. Add these four replies, in this order: `Order status`, `Boosting question`, `Become a seller`, `Something else`.
+5. Event: **On pages**, matching the site (`https://boostersforyou.com/**` and the same pattern for any preview host), or **After delay** of `0` seconds if the page matcher is awkward. Platforms: desktop and mobile.
+6. Enable the trigger and save. Open the chat before a conversation has started; the chips show then, not after a thread is already open.
+
+To ask for an email only while support is offline, use **AI Agent → Automate → Workflow Builder**: start when a user sends a message, branch on **Support is Available** = offline, and ask for an email on that branch. Leave it optional.
+
 ## Games
 
 Valorant, League of Legends, Counter-Strike 2, Marvel Rivals, Dota 2, Apex Legends, Call of Duty, World of Warcraft, Destiny 2, and Overwatch 2. Each title has its own page under `/games`.

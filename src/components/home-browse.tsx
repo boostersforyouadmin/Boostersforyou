@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AccountGameGrid } from "@/components/account-game-grid";
 import { GameCatalogue } from "@/components/game-catalogue";
 import { HomeTrust } from "@/components/home-trust";
+import { SectionCtas } from "@/components/section-ctas";
 import { SectionSearch } from "@/components/section-search";
 import { SectionTabs } from "@/components/section-tabs";
 
@@ -37,6 +38,21 @@ export function HomeBrowse() {
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">Prices on this site are examples.</p>
         )}
         <SectionSearch value={query} onChange={setQuery} />
+        {accounts ? (
+          <SectionCtas
+            applyHref="/currency/become-a-seller"
+            applyLabel="Become a seller"
+            dashboardHref="/currency/sell"
+            dashboardLabel="Seller dashboard"
+          />
+        ) : (
+          <SectionCtas
+            applyHref="/become-a-booster"
+            applyLabel="Become a booster"
+            dashboardHref="/booster"
+            dashboardLabel="Booster dashboard"
+          />
+        )}
       </section>
       {accounts ? (
         <AccountGameGrid query={query} />

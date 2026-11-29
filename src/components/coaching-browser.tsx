@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { SectionCtas } from "@/components/section-ctas";
 import { SectionSearch } from "@/components/section-search";
 import { coachingGames } from "@/lib/coaching";
 
@@ -15,10 +16,12 @@ export function CoachingBrowser() {
   return (
     <>
       <SectionSearch value={query} onChange={setQuery} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href="/coaching/apply" className="inline-flex h-11 items-center rounded-xl border border-[#22d3ee]/70 px-4 text-sm font-bold text-[#22d3ee]">Apply to coach</Link>
-        <Link href="/coaching/desk" className="inline-flex h-11 items-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Coach dashboard</Link>
-      </div>
+      <SectionCtas
+        applyHref="/coaching/apply"
+        applyLabel="Become a coach"
+        dashboardHref="/coaching/desk"
+        dashboardLabel="Coach dashboard"
+      />
       {games.length === 0 ? <p className="mt-6 text-sm text-[#c5ced6]">No games match that search.</p> : null}
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {games.map((game) => (

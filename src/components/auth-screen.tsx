@@ -34,7 +34,9 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
 
   function finish() {
-    router.push("/account/orders");
+    const next = new URLSearchParams(window.location.search).get("next");
+    const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account/orders";
+    router.push(safe);
   }
 
   function submit(event: React.FormEvent) {

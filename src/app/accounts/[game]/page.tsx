@@ -43,7 +43,7 @@ export default async function GameAccountsPage({ params }: GameAccountsPageProps
         <div className="absolute inset-0 flex flex-col justify-end p-5">
           <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{match.name} accounts</h1>
           <p className="mt-1 text-sm text-[#d5dee6]">
-            {match.count} example listings · {regions}
+            {match.count} accounts · {regions}
           </p>
         </div>
       </div>

@@ -41,8 +41,7 @@ export default async function ListingPage({ params }: ListingPageProps) {
       <div className="relative mt-4 h-48 overflow-hidden rounded-3xl">
         <Image src={`/art/real/${listing.gameSlug}-hero.jpg`} alt="" fill sizes="768px" className="object-cover brightness-50" />
       </div>
-      <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Example listing</p>
-      <h1 className="mt-1 text-3xl font-extrabold text-white">{listing.rank}</h1>
+      <h1 className="mt-5 text-3xl font-extrabold text-white">{listing.rank}</h1>
       <p className="mt-2 text-[#c5ced6]">{listing.gameName}</p>
       <p className="mt-3 text-sm text-white">{listingLine(listing)}</p>
       <p className="mt-3 text-sm leading-6 text-[#c5ced6]">{listing.blurb}</p>

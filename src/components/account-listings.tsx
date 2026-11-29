@@ -49,8 +49,7 @@ export function AccountListings({ listings }: { listings: AccountListing[] }) {
           <option value="low">Price: low to high</option>
         </select>
       </div>
-      <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Example listings</p>
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-5 space-y-3">
         {visible.map((listing) => (
           <li key={listing.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
             <div className="flex items-start justify-between gap-3">
@@ -81,7 +80,7 @@ export function AccountListings({ listings }: { listings: AccountListing[] }) {
           </li>
         ))}
       </ul>
-      {visible.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">No example listings match those filters.</p> : null}
+      {visible.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">No listings match those filters.</p> : null}
     </>
   );
 }

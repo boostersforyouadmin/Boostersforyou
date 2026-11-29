@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { GameCatalogue } from "@/components/game-catalogue";
+import { SectionCtas } from "@/components/section-ctas";
 import { SectionSearch } from "@/components/section-search";
 
 export function GamesBrowser() {
@@ -12,6 +13,12 @@ export function GamesBrowser() {
     <>
       <div className="mx-auto w-full max-w-7xl px-4">
         <SectionSearch value={query} onChange={setQuery} />
+        <SectionCtas
+          applyHref="/become-a-booster"
+          applyLabel="Become a booster"
+          dashboardHref="/booster"
+          dashboardLabel="Booster dashboard"
+        />
       </div>
       <GameCatalogue query={query} />
     </>

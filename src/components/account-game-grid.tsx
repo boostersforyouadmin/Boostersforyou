@@ -4,11 +4,13 @@ import Link from "next/link";
 import { Price } from "@/components/price";
 import { accountGames } from "@/lib/accounts";
 
-export function AccountGameGrid() {
-  const games = accountGames();
+export function AccountGameGrid({ query = "" }: { query?: string }) {
+  const needle = query.trim().toLowerCase();
+  const games = accountGames().filter((game) => needle.length === 0 || game.name.toLowerCase().includes(needle));
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pb-16">
       <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Example listings</p>
+      {games.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No games match that search.</p> : null}
       <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {games.map((game) => (
           <li key={game.slug} className="min-w-0">

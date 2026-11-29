@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { AccountGameGrid } from "@/components/account-game-grid";
 import { GameCatalogue } from "@/components/game-catalogue";
 import { HomeTrust } from "@/components/home-trust";
+import { SectionSearch } from "@/components/section-search";
 import { SectionTabs } from "@/components/section-tabs";
 
 export function HomeBrowse() {
   const accounts = useSearchParams().get("tab") === "accounts";
+  const [query, setQuery] = useState("");
 
   return (
     <>
@@ -33,12 +36,13 @@ export function HomeBrowse() {
         {accounts ? null : (
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">Prices on this site are examples.</p>
         )}
+        <SectionSearch value={query} onChange={setQuery} />
       </section>
       {accounts ? (
-        <AccountGameGrid />
+        <AccountGameGrid query={query} />
       ) : (
         <>
-          <GameCatalogue limit={10} />
+          <GameCatalogue limit={10} query={query} />
           <HomeTrust />
         </>
       )}

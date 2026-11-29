@@ -9,17 +9,19 @@ import { games, genres } from "@/lib/catalog";
 export function GameCatalogue({
   limit,
   showAllHref = "/games",
+  query = "",
 }: {
   limit?: number;
   showAllHref?: string;
+  query?: string;
 }) {
-  const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("All");
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return [...games].sort((a, b) => a.name.localeCompare(b.name, "en")).filter((game) => {
       const genreOk = genre === "All" || game.genre === genre;
-      const text = `${game.name} ${game.genre}`.toLowerCase();
+      const services = game.services.map((service) => service.name).join(" ");
+      const text = `${game.name} ${game.genre} ${services}`.toLowerCase();
       return genreOk && (needle.length === 0 || text.includes(needle));
     });
   }, [query, genre]);
@@ -28,16 +30,8 @@ export function GameCatalogue({
   const hidden = list.length - visible.length;
 
   return (
-    <section id="games" className="scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-6">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search games"
-          aria-label="Search games"
-          className="h-11 flex-1 rounded-2xl border border-border bg-[#171a21] px-4 text-sm text-foreground"
-        />
-        <div className="flex gap-2 overflow-x-auto pb-1">
+    <section id="games" className="scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-4">
+      <div className="flex gap-2 overflow-x-auto pb-1">
           {genres().map((item) => (
             <button
               key={item}
@@ -48,7 +42,6 @@ export function GameCatalogue({
               {item}
             </button>
           ))}
-        </div>
       </div>
       {visible.length === 0 ? (
         <p className="mt-8 text-sm text-muted-foreground">No games match that search.</p>

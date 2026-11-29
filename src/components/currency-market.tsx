@@ -30,7 +30,9 @@ function formatAmount(value: number) {
   return String(value);
 }
 
-export function CurrencyGrid({ games }: { games: CurrencyGame[] }) {
+export function CurrencyGrid({ games, query = "" }: { games: CurrencyGame[]; query?: string }) {
+  const needle = query.trim().toLowerCase();
+  const visible = games.filter((game) => needle.length === 0 || `${game.name} ${game.currency}`.toLowerCase().includes(needle));
   const [listings, setListings] = useState<PublicListing[] | null>(null);
 
   useEffect(() => {
@@ -38,8 +40,10 @@ export function CurrencyGrid({ games }: { games: CurrencyGame[] }) {
   }, []);
 
   return (
+    <>
+    {visible.length === 0 ? <p className="mt-6 text-sm text-[#c5ced6]">No games match that search.</p> : null}
     <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-      {games.map((game) => {
+      {visible.map((game) => {
         const offers = (listings ?? []).filter((listing) => listing.gameSlug === game.slug);
         const cheapest = offers.length ? Math.min(...offers.map((listing) => listing.rateUsd)) : null;
         return (
@@ -61,6 +65,7 @@ export function CurrencyGrid({ games }: { games: CurrencyGame[] }) {
         );
       })}
     </ul>
+    </>
   );
 }
 

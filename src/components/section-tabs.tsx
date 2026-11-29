@@ -9,13 +9,13 @@ const tabs = [
 
 export function SectionTabs({ active }: { active: (typeof tabs)[number]["key"] }) {
   return (
-    <div className="grid w-full max-w-lg grid-cols-3 rounded-xl bg-[#171a21] p-1" role="navigation" aria-label="Browse">
+    <div className="grid w-full grid-cols-4 rounded-xl bg-[#171a21] p-1" role="navigation" aria-label="Browse">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}
           scroll={tab.key === "accounts" ? false : undefined}
-          className={`flex h-11 min-w-0 items-center justify-center rounded-lg px-0.5 text-[11px] font-semibold sm:px-1 sm:text-sm ${
+          className={`flex h-10 min-w-0 items-center justify-center rounded-lg px-1 text-[11px] leading-none font-semibold whitespace-nowrap sm:h-11 sm:text-sm ${
             active === tab.key ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"
           }`}
           aria-current={active === tab.key ? "page" : undefined}

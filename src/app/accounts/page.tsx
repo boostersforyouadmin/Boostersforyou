@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AccountGameGrid } from "@/components/account-game-grid";
+import { AccountsBrowser } from "@/components/accounts-browser";
 import { SectionTabs } from "@/components/section-tabs";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function AccountsPage() {
           Buy game <span className="text-[#22d3ee]">accounts</span>
         </h1>
       </section>
-      <AccountGameGrid />
+      <AccountsBrowser />
     </>
   );
 }

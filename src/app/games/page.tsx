@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { GameCatalogue } from "@/components/game-catalogue";
+import { GamesBrowser } from "@/components/games-browser";
 import { SectionTabs } from "@/components/section-tabs";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function GamesPage() {
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white">Games</h1>
         <p className="mt-2 text-sm text-muted-foreground">Prices inside each title are examples.</p>
       </section>
-      <GameCatalogue />
+      <GamesBrowser />
     </>
   );
 }

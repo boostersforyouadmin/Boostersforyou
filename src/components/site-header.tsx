@@ -59,7 +59,7 @@ export function SiteHeader() {
         <Suspense fallback={null}>
           <HeaderLinks />
         </Suspense>
-        <div className="relative z-10 ml-1 flex shrink-0 items-center gap-1">
+        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 md:ml-1">
           <CurrencySelect />
           <Link
             href="/cart"

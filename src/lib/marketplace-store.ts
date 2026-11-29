@@ -7,6 +7,8 @@ import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 
+export type SellerDesk = "currency" | "coaching";
+
 export type SellerApplication = {
   id: string;
   email: string;
@@ -14,9 +16,47 @@ export type SellerApplication = {
   discord: string;
   games: string;
   experience: string;
+  /** Missing values are currency applications saved before coaching existed. */
+  desk?: SellerDesk;
   status: ApplicationStatus;
   createdAt: string;
   reviewedAt?: string;
+};
+
+export type CoachingListing = {
+  id: string;
+  sellerEmail: string;
+  sellerName: string;
+  gameSlug: string;
+  title: string;
+  priceUsd: number;
+  paused: boolean;
+  createdAt: string;
+};
+
+export type CoachingOrder = {
+  id: string;
+  orderId: string;
+  buyerEmail: string;
+  buyerName: string;
+  sellerEmail: string;
+  sellerName: string;
+  listingId: string;
+  gameSlug: string;
+  gameName: string;
+  title: string;
+  totalUsd: number;
+  feeRate: number;
+  feeUsd: number;
+  netUsd: number;
+  status: CurrencyOrderStatus;
+  payment: HeldPayment;
+  createdAt: string;
+  releaseAt: string;
+  sentAt?: string;
+  deliveredAt?: string;
+  releasedAt?: string;
+  disputedAt?: string;
 };
 
 export type SellerListing = {
@@ -100,7 +140,7 @@ export function sellerRecord(store: Store, email: string) {
 
 function settle(store: Store, now = Date.now()) {
   let changed = false;
-  for (const order of store.orders) {
+  for (const order of [...store.orders, ...(store.coachingOrders ?? [])]) {
     if ((order.status === "held" || order.status === "delivering") && Date.parse(order.releaseAt) <= now) {
       order.status = "released";
       order.releasedAt = new Date(now).toISOString();
@@ -109,6 +149,19 @@ function settle(store: Store, now = Date.now()) {
     }
   }
   return changed;
+}
+
+function coachRecord(store: Store, email: string) {
+  const orders = store.coachingOrders ?? [];
+  const released = orders.filter((order) => order.sellerEmail === email && (order.status === "released" || order.status === "delivered"));
+  const disputed = orders.filter((order) => order.sellerEmail === email && order.status === "disputed");
+  const rated = released.length + disputed.length;
+  const positiveRate = rated === 0 ? 0 : released.length / rated;
+  return { completedSales: released.length, positiveRate, topRanked: isTopRanked(released.length, positiveRate) };
+}
+
+function approvedCoach(store: Store, email: string) {
+  return store.applications.find((item) => item.email === email && (item.desk ?? "currency") === "coaching" && item.status === "approved");
 }
 
 export async function listPublicListings(gameSlug?: string) {
@@ -137,11 +190,12 @@ export async function listPublicListings(gameSlug?: string) {
   });
 }
 
-export async function applyToSell(input: { email: string; name: string; discord: string; games: string; experience: string }) {
+export async function applyToSell(input: { email: string; name: string; discord: string; games: string; experience: string; desk?: SellerDesk }) {
   return mutateStore((store) => {
     settle(store);
   const email = input.email.trim().toLowerCase();
-  const existing = store.applications.find((item) => item.email === email && item.status !== "rejected");
+  const desk = input.desk ?? "currency";
+  const existing = store.applications.find((item) => item.email === email && (item.desk ?? "currency") === desk && item.status !== "rejected");
   if (existing) return { ok: false as const, error: existing.status === "approved" ? "You are already approved." : "Your application is already pending." };
   const application: SellerApplication = {
     id: randomUUID(),
@@ -150,6 +204,7 @@ export async function applyToSell(input: { email: string; name: string; discord:
     discord: input.discord.trim(),
     games: input.games.trim(),
     experience: input.experience.trim(),
+    desk,
     status: "pending",
     createdAt: new Date().toISOString(),
   };
@@ -343,5 +398,145 @@ export async function updateOrder(id: string, actorEmail: string, action: "sent"
       if (listing) listing.stock += order.amount;
     }
     return { ok: true as const, order: viewOrder(order, actor) };
+  });
+}
+
+export async function listCoachingListings(gameSlug?: string) {
+  return mutateStore((store) => {
+    settle(store);
+    return (store.coachingListings ?? [])
+      .filter((listing) => !listing.paused && (!gameSlug || listing.gameSlug === gameSlug))
+      .map((listing) => {
+        const stats = coachRecord(store, listing.sellerEmail);
+        return {
+          id: listing.id,
+          coachName: listing.sellerName,
+          gameSlug: listing.gameSlug,
+          title: listing.title,
+          priceUsd: listing.priceUsd,
+          completedSales: stats.completedSales,
+          hasRating: stats.completedSales + (store.coachingOrders ?? []).filter((order) => order.sellerEmail === listing.sellerEmail && order.status === "disputed").length > 0,
+          positiveRate: stats.positiveRate,
+        };
+      })
+      .sort((a, b) => a.priceUsd - b.priceUsd);
+  });
+}
+
+export async function coachingSellerStatus(email: string) {
+  return mutateStore((store) => {
+    settle(store);
+    const normalized = email.trim().toLowerCase();
+    const stats = coachRecord(store, normalized);
+    return {
+      application: store.applications.find((item) => item.email === normalized && (item.desk ?? "currency") === "coaching") ?? null,
+      feeRate: commissionRate(stats.completedSales, stats.positiveRate),
+      stats,
+      listings: (store.coachingListings ?? []).filter((item) => item.sellerEmail === normalized),
+      orders: (store.coachingOrders ?? []).filter((item) => item.sellerEmail === normalized || item.buyerEmail === normalized).map((order) => viewCoachingOrder(order, normalized)),
+    };
+  });
+}
+
+export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number }) {
+  return mutateStore((store) => {
+    settle(store);
+    const sellerEmail = email.trim().toLowerCase();
+    const coach = approvedCoach(store, sellerEmail);
+    if (!coach) return { ok: false as const, error: "Apply and wait for approval before you list coaching." };
+    if (!input.gameSlug || input.title.trim().length < 3 || !(input.priceUsd > 0)) {
+      return { ok: false as const, error: "Add a game, a title, and an hourly price." };
+    }
+    store.coachingListings ??= [];
+    const existing = input.id ? store.coachingListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
+    if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
+    const listing: CoachingListing = {
+      id: existing?.id ?? randomUUID(),
+      sellerEmail,
+      sellerName: coach.name,
+      gameSlug: input.gameSlug,
+      title: input.title.trim(),
+      priceUsd: input.priceUsd,
+      paused: existing?.paused ?? false,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+    };
+    if (existing) Object.assign(existing, listing);
+    else store.coachingListings.push(listing);
+    return { ok: true as const, listing };
+  });
+}
+
+export async function placeCoachingOrder(input: { buyerEmail: string; buyerName: string; listingId: string }) {
+  return mutateStore((store) => {
+    settle(store);
+    const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
+    if (!listing) return { ok: false as const, error: "That session is not available." };
+    const stats = coachRecord(store, listing.sellerEmail);
+    const feeRate = commissionRate(stats.completedSales, stats.positiveRate);
+    const totalUsd = listing.priceUsd;
+    const now = new Date();
+    const order: CoachingOrder = {
+      id: randomUUID(),
+      orderId: orderCode(),
+      buyerEmail: input.buyerEmail.trim().toLowerCase(),
+      buyerName: input.buyerName.trim(),
+      sellerEmail: listing.sellerEmail,
+      sellerName: listing.sellerName,
+      listingId: listing.id,
+      gameSlug: listing.gameSlug,
+      gameName: listing.gameSlug,
+      title: listing.title,
+      totalUsd,
+      feeRate,
+      feeUsd: totalUsd * feeRate,
+      netUsd: totalUsd * (1 - feeRate),
+      status: "held",
+      payment: holdPayment(totalUsd),
+      createdAt: now.toISOString(),
+      releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
+    };
+    store.coachingOrders ??= [];
+    store.coachingOrders.push(order);
+    return { ok: true as const, order: viewCoachingOrder(order, input.buyerEmail) };
+  });
+}
+
+function viewCoachingOrder(order: CoachingOrder, viewerEmail: string) {
+  const viewer = viewerEmail.trim().toLowerCase();
+  const sellerView = viewer === order.sellerEmail || isAdminEmail(viewer);
+  if (sellerView) return order;
+  const { feeRate, feeUsd, netUsd, ...buyer } = order;
+  void feeRate;
+  void feeUsd;
+  void netUsd;
+  return buyer;
+}
+
+export async function updateCoachingOrder(id: string, actorEmail: string, action: "sent" | "confirm" | "dispute") {
+  return mutateStore((store) => {
+    settle(store);
+    const order = (store.coachingOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    if (!order) return { ok: false as const, error: "Order not found." };
+    const actor = actorEmail.trim().toLowerCase();
+    const now = new Date().toISOString();
+    if (action === "sent") {
+      if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the coach can mark this started." };
+      if (order.status !== "held") return { ok: false as const, error: "This session is not waiting to start." };
+      order.status = "delivering";
+      order.sentAt = now;
+    } else if (action === "confirm") {
+      if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm the session." };
+      if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This session cannot be confirmed." };
+      order.status = "delivered";
+      order.deliveredAt = now;
+      order.releasedAt = now;
+      order.payment = releasePayment(order.payment);
+    } else {
+      if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or coach can dispute." };
+      if (order.status === "delivered" || order.status === "released" || order.status === "disputed") return { ok: false as const, error: "This session cannot be disputed." };
+      order.status = "disputed";
+      order.disputedAt = now;
+    }
+    return { ok: true as const, order: viewCoachingOrder(order, actor) };
   });
 }

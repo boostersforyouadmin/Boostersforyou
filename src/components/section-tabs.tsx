@@ -4,6 +4,7 @@ const tabs = [
   { key: "boosting", href: "/", label: "Boosting" },
   { key: "accounts", href: "/?tab=accounts", label: "Accounts" },
   { key: "currency", href: "/currency", label: "Currency" },
+  { key: "coaching", href: "/coaching", label: "Coaching" },
 ] as const;
 
 export function SectionTabs({ active }: { active: (typeof tabs)[number]["key"] }) {
@@ -14,7 +15,7 @@ export function SectionTabs({ active }: { active: (typeof tabs)[number]["key"] }
           key={tab.key}
           href={tab.href}
           scroll={tab.key === "accounts" ? false : undefined}
-          className={`flex h-11 min-w-0 items-center justify-center rounded-lg px-1 text-[13px] font-semibold sm:text-sm ${
+          className={`flex h-11 min-w-0 items-center justify-center rounded-lg px-0.5 text-[11px] font-semibold sm:px-1 sm:text-sm ${
             active === tab.key ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"
           }`}
           aria-current={active === tab.key ? "page" : undefined}

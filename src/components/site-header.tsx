@@ -16,6 +16,7 @@ const links = [
   { href: "/games", label: "Games" },
   { href: "/currency", label: "Currency" },
   { href: "/accounts", label: "Accounts" },
+  { href: "/coaching", label: "Coaching" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/faq", label: "FAQ" },
   { href: "/reviews", label: "Reviews" },
@@ -179,7 +180,8 @@ function HeaderLinks() {
   const tab = useSearchParams().get("tab");
   const accounts = pathname.startsWith("/accounts") || (pathname === "/" && tab === "accounts");
   const currency = pathname.startsWith("/currency");
-  const games = !accounts && !currency && (pathname === "/" || pathname.startsWith("/games"));
+  const coaching = pathname.startsWith("/coaching");
+  const games = !accounts && !currency && !coaching && (pathname === "/" || pathname.startsWith("/games"));
   const item = (active: boolean) => `text-sm font-semibold ${active ? "text-[#22d3ee]" : "text-[#c5ced6]"}`;
 
   return (
@@ -192,6 +194,9 @@ function HeaderLinks() {
       </Link>
       <Link href="/accounts" className={item(accounts)}>
         Accounts
+      </Link>
+      <Link href="/coaching" className={item(coaching)}>
+        Coaching
       </Link>
     </nav>
   );

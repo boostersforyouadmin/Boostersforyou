@@ -11,6 +11,7 @@ type Application = {
   discord: string;
   games: string;
   experience: string;
+  desk?: "currency" | "coaching";
   status: "pending" | "approved" | "rejected";
 };
 
@@ -62,6 +63,7 @@ export default function AdminSellersPage() {
               </div>
               <span className="rounded-full bg-amber-300/15 px-2 py-1 text-xs font-bold text-amber-300">{application.status}</span>
             </div>
+            <p className="mt-3 text-sm text-[#c5ced6]"><strong className="text-white">Desk.</strong> {application.desk ?? "currency"}</p>
             <p className="mt-3 text-sm text-[#c5ced6]"><strong className="text-white">Games and servers.</strong> {application.games}</p>
             <p className="mt-2 text-sm text-[#c5ced6]"><strong className="text-white">Experience.</strong> {application.experience}</p>
             {application.status === "pending" ? (

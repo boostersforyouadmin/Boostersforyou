@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 import { type CurrencyGame } from "@/lib/currency-market";
-import { SELLER_COMMISSION } from "@/lib/marketplace-config";
+import { PayoutPanel } from "@/components/payout-panel";
+import type { PayoutBalance } from "@/lib/payouts";
 
 type Listing = {
   id: string;
@@ -33,9 +34,11 @@ type Order = {
 };
 
 type Dashboard = {
-  application: { status: string } | null;
+  application: { status: string; desk?: string } | null;
   feeRate: number;
+  keepRate?: number;
   stats: { completedSales: number; positiveRate: number; topRanked: boolean };
+  balance?: PayoutBalance;
   listings: Listing[];
   orders: Order[];
 };
@@ -137,17 +140,15 @@ export function SellerDesk({ games }: { games: CurrencyGame[] }) {
       <h1 className="mt-2 text-4xl font-extrabold text-white">My listings</h1>
       {!ready || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to open your seller desk.</p> : null}
+      {data?.application ? <PayoutPanel kind="currency" balance={data.balance} top={data.stats.topRanked} /> : null}
       {data && data.application?.status !== "approved" ? (
         <p className="mt-6 text-sm text-[#c5ced6]">
           {data.application?.status === "pending" ? "Your application is pending." : data.application?.status === "rejected" ? "Your application was rejected." : "You are not an approved seller yet."}{" "}
-          {data.application?.status === "pending" ? null : <Link href="/currency/become-a-seller" className="font-bold text-[#22d3ee]">Apply</Link>}
+          {data.application?.status === "pending" ? null : <Link href="/apply?role=currency" className="font-bold text-[#22d3ee]">Apply</Link>}
         </p>
       ) : null}
-      {data?.application?.status === "approved" ? (
+      {data?.application?.status === "approved" && data.application.desk !== "accounts" ? (
         <>
-          <p className="mt-3 text-sm text-[#c5ced6]">
-            Your fee is {Math.round(data.feeRate * 100)}%. {data.stats.topRanked ? "You are top-ranked." : `Top-ranked sellers (${SELLER_COMMISSION.topRankedMinSales}+ completed sales and ${Math.round(SELLER_COMMISSION.topRankedMinPositive * 100)}%+ positive) pay ${Math.round(SELLER_COMMISSION.topRankedRate * 100)}%.`} Buyers do not see this fee.
-          </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4"><p className="text-xs text-[#8b98a5]">Sales</p><p className="text-2xl font-extrabold"><Price usd={gross} /></p></div>
             <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4"><p className="text-xs text-[#8b98a5]">Site fee</p><p className="text-2xl font-extrabold"><Price usd={fees} /></p></div>

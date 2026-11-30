@@ -17,7 +17,7 @@ export function CoachingBrowser() {
     <>
       <SectionSearch value={query} onChange={setQuery} />
       <SectionCtas
-        applyHref="/coaching/apply"
+        applyHref="/apply?role=coach"
         applyLabel="Become a coach"
         dashboardHref="/coaching/desk"
         dashboardLabel="Coach dashboard"

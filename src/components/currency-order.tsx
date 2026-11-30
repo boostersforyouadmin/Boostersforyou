@@ -89,7 +89,7 @@ export function CurrencyOrder({ id }: { id: string }) {
         <p className="mt-3 text-sm text-[#c5ced6]">{order.payment.label} {paidOut ? "The hold has been released." : `The payment stays held until ${seller ? "the buyer confirms" : "you confirm"} delivery, or it releases automatically at ${new Date(order.releaseAt).toLocaleString()}.`}</p>
         <p className="mt-4 text-4xl font-extrabold"><Price usd={order.totalUsd} /></p>
         {seller && order.feeUsd != null ? (
-          <p className="mt-2 text-sm text-[#c5ced6]">Your fee {Math.round((order.feeRate ?? 0) * 100)}% · <Price usd={order.feeUsd} />. You receive <Price usd={order.netUsd ?? 0} />.</p>
+          <p className="mt-2 text-sm text-[#c5ced6]">You keep {Math.round((1 - (order.feeRate ?? 0)) * 100)}% · site fee <Price usd={order.feeUsd} />. You receive <Price usd={order.netUsd ?? 0} />, pending until 7 days after completion.</p>
         ) : null}
         {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
         {seller && order.status === "held" ? <button type="button" onClick={() => act("sent")} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] font-bold text-[#041316]">Mark as sent</button> : null}

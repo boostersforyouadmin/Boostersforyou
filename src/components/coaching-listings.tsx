@@ -53,7 +53,7 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
       {error ? <p className="mt-4 text-sm text-amber-300">{error}</p> : null}
       {listings === null ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {listings?.length === 0 ? (
-        <p className="mt-6 text-sm text-[#c5ced6]">No coaches yet. <Link href="/coaching/apply" className="font-bold text-[#22d3ee]">Apply to coach</Link>.</p>
+        <p className="mt-6 text-sm text-[#c5ced6]">No coaches yet. <Link href="/apply?role=coach" className="font-bold text-[#22d3ee]">Become a coach</Link>.</p>
       ) : null}
       <ul className="mt-6 space-y-3">
         {listings?.map((listing) => (

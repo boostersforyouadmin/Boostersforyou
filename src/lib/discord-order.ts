@@ -114,6 +114,27 @@ export async function notifyDiscordOrder(order: DiscordOrderPayload) {
   await postDiscord(buildDiscordOrderBody(order), "order");
 }
 
+export async function notifyDiscordStaffApplication(input: { email: string; discord: string; roles: string[]; games: string[]; country: string }) {
+  await postDiscord(
+    {
+      embeds: [
+        {
+          title: "New staff application",
+          color: 0x22d3ee,
+          fields: [
+            { name: "Roles", value: clip(input.roles.join(", ") || "None", 256) },
+            { name: "Discord", value: clip(input.discord, 256) },
+            { name: "Email", value: clip(input.email, 256) },
+            { name: "Country", value: clip(input.country, 256), inline: true },
+            { name: "Games", value: clip(input.games.join(", "), 1024) },
+          ],
+        },
+      ],
+    },
+    "staff application",
+  );
+}
+
 export async function notifyDiscordSellerApplication(input: { name: string; discord: string; games: string }) {
   await postDiscord(
     {

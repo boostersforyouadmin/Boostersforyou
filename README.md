@@ -24,7 +24,7 @@ Seller applications, listings, and orders use Postgres when `DATABASE_URL` or `P
 
 ## Currency marketplace
 
-Approved sellers list their own prices under `/currency`. Buyers see those listings, cheapest first. Payment is a labelled test mode in `src/lib/payments.ts`: the site records a hold and a release, and does not charge a card. Stripe Connect can replace those two functions later, using `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET`. The site fee is 5%, or 3% for a seller with 100+ completed sales and a 98%+ positive rating (`SELLER_COMMISSION` in `src/lib/marketplace-config.ts`). Buyers do not see the fee.
+Approved sellers list their own prices under `/currency`. Buyers see those listings, cheapest first. Payment is a labelled test mode in `src/lib/payments.ts`: the site records a hold and a release, and does not charge a card. Stripe Connect can replace those two functions later, using `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET`. Payout shares live in `PAYOUT` in `src/lib/marketplace-config.ts`. Boosters earn 70% of the site price, or 75% after 100 completed orders and a 98% rating. Coaches keep 90% of the hourly rate they set. Account and currency sellers keep 95%, or 97% after 100 sales and a 98% rating. Buyers do not see these shares. Withdrawals need 5 completed orders and an account that is 7 days old, then run on Mondays, with each order clearing 7 days after completion.
 
 ## Live chat (Crisp)
 

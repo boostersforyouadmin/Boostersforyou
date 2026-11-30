@@ -82,7 +82,7 @@ export function HomeTrust() {
           </p>
         </div>
         <Link
-          href="/become-a-booster"
+          href="/apply?role=booster"
           className="inline-flex h-11 items-center justify-center rounded-lg border border-[#22d3ee] px-4 text-sm font-semibold text-[#22d3ee] sm:shrink-0"
         >
           Become a booster

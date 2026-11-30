@@ -40,14 +40,14 @@ export function HomeBrowse() {
         <SectionSearch value={query} onChange={setQuery} />
         {accounts ? (
           <SectionCtas
-            applyHref="/currency/become-a-seller"
+            applyHref="/apply?role=accounts"
             applyLabel="Become a seller"
             dashboardHref="/currency/sell"
             dashboardLabel="Seller dashboard"
           />
         ) : (
           <SectionCtas
-            applyHref="/become-a-booster"
+            applyHref="/apply?role=booster"
             applyLabel="Become a booster"
             dashboardHref="/booster"
             dashboardLabel="Booster dashboard"

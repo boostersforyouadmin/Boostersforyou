@@ -2,12 +2,51 @@ import { randomUUID } from "node:crypto";
 
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
-import { AUTO_RELEASE_HOURS, commissionRate, isTopRanked } from "@/lib/marketplace-config";
+import { AUTO_RELEASE_HOURS, COACHING_FEE_RATE, boostingKeep, commissionRate, isTopRanked } from "@/lib/marketplace-config";
+import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
 import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 
-export type SellerDesk = "currency" | "coaching";
+export type SellerDesk = "currency" | "coaching" | "boosting" | "accounts";
+
+export type StaffRole = "booster" | "coach" | "accounts" | "currency";
+
+export type StaffApplication = {
+  id: string;
+  email: string;
+  discord: string;
+  country: string;
+  ageConfirmed: true;
+  roles: StaffRole[];
+  games: string[];
+  rankProof: string;
+  screenshotUrl: string;
+  region: string;
+  availability: string;
+  otherSites: string;
+  why: string;
+  status: ApplicationStatus;
+  signedName: string;
+  signedAt: string;
+  signedIp: string;
+  agreementVersion: "v1";
+  createdAt: string;
+  reviewedAt?: string;
+};
+
+export type BoostJob = {
+  id: string;
+  gameName: string;
+  summary: string;
+  priceUsd: number;
+  status: "open" | "claimed" | "completed";
+  payoutUsd?: number;
+  claimedByEmail?: string;
+  claimedAt?: string;
+  completedAt?: string;
+  createdAt: string;
+};
 
 export type SellerApplication = {
   id: string;
@@ -235,27 +274,34 @@ export async function sellerStatus(email: string) {
   return mutateStore((store) => {
     settle(store);
   const normalized = email.trim().toLowerCase();
-  const application = [...store.applications].reverse().find((item) => item.email === normalized);
+  const related = store.applications.filter((item) => item.email === normalized && ((item.desk ?? "currency") === "currency" || item.desk === "accounts"));
+  const application =
+    related.find((item) => item.status === "approved" && (item.desk ?? "currency") === "currency") ??
+    related.find((item) => item.status === "approved") ??
+    related.at(-1) ??
+    null;
   const stats = sellerRecord(store, normalized);
   return {
-    application: application ?? null,
+    application,
     stats,
     feeRate: commissionRate(stats.completedSales, stats.positiveRate),
+    keepRate: 1 - commissionRate(stats.completedSales, stats.positiveRate),
+    balance: balanceFor(store, normalized, "seller"),
     listings: store.listings.filter((listing) => listing.sellerEmail === normalized),
       orders: store.orders.filter((order) => order.sellerEmail === normalized),
     };
   });
 }
 
-function approved(store: Store, email: string) {
-  return store.applications.some((item) => item.email === email && item.status === "approved");
+function approvedCurrencySeller(store: Store, email: string) {
+  return store.applications.some((item) => item.email === email && item.status === "approved" && (item.desk ?? "currency") === "currency");
 }
 
 export async function saveListing(email: string, input: Omit<SellerListing, "id" | "sellerEmail" | "sellerName" | "createdAt" | "paused"> & { id?: string; paused?: boolean }) {
   return mutateStore((store) => {
     settle(store);
   const sellerEmail = email.trim().toLowerCase();
-  if (!approved(store, sellerEmail)) return { ok: false as const, error: "Only an approved seller can list." };
+  if (!approvedCurrencySeller(store, sellerEmail)) return { ok: false as const, error: "Only an approved currency seller can list." };
   const application = store.applications.find((item) => item.email === sellerEmail && item.status === "approved");
   const game = getCurrency(input.gameSlug);
   if (!game) return { ok: false as const, error: "Choose a currency game." };
@@ -430,7 +476,9 @@ export async function coachingSellerStatus(email: string) {
     const stats = coachRecord(store, normalized);
     return {
       application: store.applications.find((item) => item.email === normalized && (item.desk ?? "currency") === "coaching") ?? null,
-      feeRate: commissionRate(stats.completedSales, stats.positiveRate),
+      feeRate: COACHING_FEE_RATE,
+      keepRate: 1 - COACHING_FEE_RATE,
+      balance: balanceFor(store, normalized, "coach"),
       stats,
       listings: (store.coachingListings ?? []).filter((item) => item.sellerEmail === normalized),
       orders: (store.coachingOrders ?? []).filter((item) => item.sellerEmail === normalized || item.buyerEmail === normalized).map((order) => viewCoachingOrder(order, normalized)),
@@ -471,8 +519,7 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
     settle(store);
     const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That session is not available." };
-    const stats = coachRecord(store, listing.sellerEmail);
-    const feeRate = commissionRate(stats.completedSales, stats.positiveRate);
+    const feeRate = COACHING_FEE_RATE;
     const totalUsd = listing.priceUsd;
     const now = new Date();
     const order: CoachingOrder = {
@@ -539,4 +586,144 @@ export async function updateCoachingOrder(id: string, actorEmail: string, action
     }
     return { ok: true as const, order: viewCoachingOrder(order, actor) };
   });
+}
+
+function completedAtOf(order: { deliveredAt?: string; releasedAt?: string; createdAt: string }) {
+  return order.deliveredAt || order.releasedAt || order.createdAt;
+}
+
+function balanceFor(store: Store, email: string, kind: "seller" | "coach" | "booster"): PayoutBalance {
+  const completed: { netUsd: number; completedAt: string }[] = [];
+  if (kind === "seller") {
+    for (const order of store.orders) {
+      if (order.sellerEmail !== email) continue;
+      if (order.status !== "delivered" && order.status !== "released") continue;
+      completed.push({ netUsd: order.netUsd, completedAt: completedAtOf(order) });
+    }
+  }
+  if (kind === "coach") {
+    for (const order of store.coachingOrders ?? []) {
+      if (order.sellerEmail !== email) continue;
+      if (order.status !== "delivered" && order.status !== "released") continue;
+      completed.push({ netUsd: order.netUsd, completedAt: completedAtOf(order) });
+    }
+  }
+  if (kind === "booster") {
+    for (const job of store.boostJobs ?? []) {
+      if (job.claimedByEmail !== email || job.status !== "completed" || !job.completedAt) continue;
+      completed.push({ netUsd: job.payoutUsd ?? 0, completedAt: job.completedAt });
+    }
+  }
+  const stamps = [
+    ...store.applications.filter((item) => item.email === email).map((item) => item.createdAt),
+    ...(store.staffApplications ?? []).filter((item) => item.email === email).map((item) => item.createdAt),
+  ].sort();
+  return payoutBalance({ completed, joinedAt: stamps[0] ?? null });
+}
+
+const boostSeeds = [
+  { gameName: "Valorant", summary: "Gold 2 to Platinum 1", priceUsd: 48 },
+  { gameName: "League of Legends", summary: "Five placement games", priceUsd: 36 },
+  { gameName: "Apex Legends", summary: "Ranked climb, 200 RP", priceUsd: 42 },
+  { gameName: "Counter-Strike 2", summary: "Premier 8,000 to 10,000", priceUsd: 55 },
+];
+
+function ensureBoostJobs(store: Store) {
+  store.boostJobs ??= [];
+  if (store.boostJobs.length > 0) return;
+  const createdAt = new Date().toISOString();
+  for (const seed of boostSeeds) {
+    store.boostJobs.push({ id: randomUUID(), ...seed, status: "open", createdAt });
+  }
+}
+
+function approvedBooster(store: Store, email: string) {
+  return store.applications.some((item) => item.email === email && item.status === "approved" && item.desk === "boosting");
+}
+
+function boosterStats(store: Store, email: string) {
+  const jobs = (store.boostJobs ?? []).filter((job) => job.claimedByEmail === email && job.status === "completed");
+  const completedOrders = jobs.length;
+  const positiveRate = completedOrders === 0 ? 1 : 1;
+  return { completedOrders, positiveRate, keep: boostingKeep(completedOrders, positiveRate) };
+}
+
+export async function boosterDesk(email: string) {
+  return mutateStore((store) => {
+    settle(store);
+    ensureBoostJobs(store);
+    const normalized = email.trim().toLowerCase();
+    const application = store.applications.find((item) => item.email === normalized && item.desk === "boosting") ?? null;
+    const stats = boosterStats(store, normalized);
+    const jobs = (store.boostJobs ?? []).map((job) => ({
+      ...job,
+      offerUsd: job.status === "open" ? Math.round(job.priceUsd * stats.keep * 100) / 100 : job.payoutUsd ?? null,
+    }));
+    return {
+      application,
+      keepRate: stats.keep,
+      balance: balanceFor(store, normalized, "booster"),
+      jobs: application?.status === "approved" ? jobs : jobs.filter((job) => job.status === "open").map((job) => ({ id: job.id, gameName: job.gameName, summary: job.summary, priceUsd: job.priceUsd, status: job.status, offerUsd: job.offerUsd })),
+    };
+  });
+}
+
+export async function claimBoostJob(email: string, id: string) {
+  return mutateStore((store) => {
+    settle(store);
+    ensureBoostJobs(store);
+    const booster = email.trim().toLowerCase();
+    if (!approvedBooster(store, booster)) return { ok: false as const, error: "Apply and wait for approval before you claim an order." };
+    const job = (store.boostJobs ?? []).find((item) => item.id === id);
+    if (!job || job.status !== "open") return { ok: false as const, error: "That order is no longer open." };
+    const stats = boosterStats(store, booster);
+    job.status = "claimed";
+    job.claimedByEmail = booster;
+    job.claimedAt = new Date().toISOString();
+    job.payoutUsd = Math.round(job.priceUsd * stats.keep * 100) / 100;
+    return { ok: true as const, job };
+  });
+}
+
+export async function completeBoostJob(email: string, id: string) {
+  return mutateStore((store) => {
+    const booster = email.trim().toLowerCase();
+    const job = (store.boostJobs ?? []).find((item) => item.id === id && item.claimedByEmail === booster);
+    if (!job || job.status !== "claimed") return { ok: false as const, error: "Claim the order before you mark it complete." };
+    job.status = "completed";
+    job.completedAt = new Date().toISOString();
+    return { ok: true as const, job, balance: balanceFor(store, booster, "booster") };
+  });
+}
+
+const roleDesk: Record<StaffRole, SellerDesk> = {
+  booster: "boosting",
+  coach: "coaching",
+  accounts: "accounts",
+  currency: "currency",
+};
+
+export function grantStaffRoles(store: Store, application: StaffApplication) {
+  const now = new Date().toISOString();
+  for (const role of application.roles) {
+    const desk = roleDesk[role];
+    const existing = store.applications.find((item) => item.email === application.email && item.desk === desk && item.status !== "rejected");
+    if (existing) {
+      existing.status = "approved";
+      existing.reviewedAt = now;
+      continue;
+    }
+    store.applications.push({
+      id: randomUUID(),
+      email: application.email,
+      name: application.signedName,
+      discord: application.discord,
+      games: application.games.join(", "),
+      experience: application.rankProof,
+      desk,
+      status: "approved",
+      createdAt: application.createdAt,
+      reviewedAt: now,
+    });
+  }
 }

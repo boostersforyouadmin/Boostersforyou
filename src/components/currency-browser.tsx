@@ -14,7 +14,7 @@ export function CurrencyBrowser({ games }: { games: CurrencyGame[] }) {
     <>
       <SectionSearch value={query} onChange={setQuery} />
       <SectionCtas
-        applyHref="/currency/become-a-seller"
+        applyHref="/apply?role=currency"
         applyLabel="Become a seller"
         dashboardHref="/currency/sell"
         dashboardLabel="Seller dashboard"

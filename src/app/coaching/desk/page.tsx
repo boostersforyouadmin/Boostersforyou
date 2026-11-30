@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { PayoutPanel } from "@/components/payout-panel";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 import { coachingGames } from "@/lib/coaching";
+import type { PayoutBalance } from "@/lib/payouts";
 
 type Listing = { id: string; gameSlug: string; title: string; priceUsd: number; paused: boolean };
 type Dashboard = {
   application: { status: string } | null;
   feeRate: number;
   stats: { completedSales: number; positiveRate: number; topRanked: boolean };
+  balance?: PayoutBalance;
   listings: Listing[];
 };
 
@@ -55,15 +58,15 @@ export default function CoachDeskPage() {
     <article className="mx-auto w-full max-w-xl px-4 pt-8 pb-24">
       <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Coaching</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Coach dashboard</h1>
-      <p className="mt-3 text-sm text-[#c5ced6]">Only you can see the site fee. It is 5%, or 3% after 100 completed sessions and a 98% confirmation rate.</p>
+      <p className="mt-3 text-sm text-[#c5ced6]">Payout details stay on this desk. Buyers do not see them.</p>
       {!ready || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to manage listings.</p> : null}
+      {data?.application ? <PayoutPanel kind="coaching" balance={data.balance} /> : null}
       {data && data.application?.status !== "approved" ? (
-        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/coaching/apply" className="font-bold text-[#22d3ee]">Apply</Link>.</p>
+        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/apply?role=coach" className="font-bold text-[#22d3ee]">Apply</Link>.</p>
       ) : null}
       {data?.application?.status === "approved" ? (
         <>
-          <p className="mt-4 text-sm text-[#22d3ee]">Your fee is {Math.round(data.feeRate * 100)}%{data.stats.topRanked ? " (top rank)" : ""}.</p>
           <form onSubmit={save} className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4">
             <label className="block text-sm font-semibold text-[#c5ced6]">Game
               <select value={gameSlug} onChange={(event) => setGameSlug(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white">

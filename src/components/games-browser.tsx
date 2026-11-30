@@ -14,7 +14,7 @@ export function GamesBrowser() {
       <div className="mx-auto w-full max-w-7xl px-4">
         <SectionSearch value={query} onChange={setQuery} />
         <SectionCtas
-          applyHref="/become-a-booster"
+          applyHref="/apply?role=booster"
           applyLabel="Become a booster"
           dashboardHref="/booster"
           dashboardLabel="Booster dashboard"

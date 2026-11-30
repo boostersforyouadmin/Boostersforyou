@@ -45,7 +45,6 @@ export async function POST(request: Request) {
     region: typeof body.region === "string" ? body.region : "",
     availability: typeof body.availability === "string" ? body.availability : "",
     otherSites: typeof body.otherSites === "string" ? body.otherSites : "",
-    why: typeof body.why === "string" ? body.why : "",
     agreed: body.agreed === true,
     signedName: typeof body.signedName === "string" ? body.signedName : "",
     signedIp: clientIp(request),

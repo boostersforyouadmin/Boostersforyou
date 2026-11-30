@@ -31,7 +31,6 @@ export function ApplyForm() {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [availability, setAvailability] = useState("");
   const [otherSites, setOtherSites] = useState("");
-  const [why, setWhy] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [signedName, setSignedName] = useState("");
   const [message, setMessage] = useState("");
@@ -71,7 +70,6 @@ export function ApplyForm() {
         region,
         availability,
         otherSites,
-        why,
         agreed,
         signedName,
       }),
@@ -138,9 +136,6 @@ export function ApplyForm() {
       </label>
       <label className="block text-sm font-semibold text-[#c5ced6]">Experience on other sites, optional links
         <textarea value={otherSites} onChange={(event) => setOtherSites(event.target.value)} className="mt-1 min-h-20 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 py-2 text-white" />
-      </label>
-      <label className="block text-sm font-semibold text-[#c5ced6]">Why do you want to join?
-        <textarea value={why} onChange={(event) => setWhy(event.target.value)} className="mt-1 min-h-24 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 py-2 text-white" required />
       </label>
       <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
         <div className="flex items-center justify-between gap-3">

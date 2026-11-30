@@ -25,7 +25,6 @@ export type StaffApplication = {
   region: string;
   availability: string;
   otherSites: string;
-  why: string;
   status: ApplicationStatus;
   signedName: string;
   signedAt: string;

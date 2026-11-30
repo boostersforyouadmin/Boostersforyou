@@ -22,7 +22,6 @@ export type StaffApplicationInput = {
   region: string;
   availability: string;
   otherSites: string;
-  why: string;
   agreed: boolean;
   signedName: string;
   signedIp: string;
@@ -51,6 +50,8 @@ function ensureTable() {
         data jsonb NOT NULL
       )
     `
+      .then(() => sql`ALTER TABLE applications DROP COLUMN IF EXISTS why`)
+      .then(() => sql`UPDATE applications SET data = data - 'why' WHERE data ? 'why'`)
       .then(() => undefined)
       .catch((error: unknown) => {
         tableReady = null;
@@ -79,7 +80,6 @@ export function validateStaffApplication(input: StaffApplicationInput) {
   const country = input.country.trim();
   const region = input.region.trim();
   const rankProof = input.rankProof.trim();
-  const why = input.why.trim();
   const availability = input.availability.trim();
   const signedName = input.signedName.trim().replace(/\s+/g, " ");
   const chosenRoles = [...new Set(input.roles.filter((role): role is StaffRole => roles.includes(role as StaffRole)))];
@@ -93,7 +93,6 @@ export function validateStaffApplication(input: StaffApplicationInput) {
   if (rankProof.length < 8) return { ok: false as const, error: "Add your rank or proof of experience." };
   if (region.length < 2) return { ok: false as const, error: "Add your region or server." };
   if (availability.length < 1) return { ok: false as const, error: "Add how many hours a week you can work." };
-  if (why.length < 8) return { ok: false as const, error: "Say why you want to join." };
   if (!input.agreed) return { ok: false as const, error: "Agree to the contractor agreement." };
   if (signedName.split(" ").length < 2 || signedName.length < 5) return { ok: false as const, error: "Type your full legal name as the signature." };
   const now = new Date().toISOString();
@@ -110,7 +109,6 @@ export function validateStaffApplication(input: StaffApplicationInput) {
     region,
     availability,
     otherSites: input.otherSites.trim(),
-    why,
     status: "pending",
     signedName,
     signedAt: now,

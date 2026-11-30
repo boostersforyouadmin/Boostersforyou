@@ -161,7 +161,7 @@ function OrderGroup({ orderId, orders }: { orderId: string; orders: AccountOrder
             <p className="font-bold text-white">{order.serviceName}</p>
             <p className="text-sm text-[#c5ced6]">{order.gameName}</p>
             <p className="mt-2 text-sm text-white">{order.summary}</p>
-            <p className="mt-1 text-sm text-[#c5ced6]"><Price aud={order.exampleAud} /></p>
+            <p className="mt-1 text-sm text-[#c5ced6]"><Price aud={order.exampleAud} />{(order.tipAud ?? 0) > 0 ? <> · tip <Price aud={order.tipAud ?? 0} /></> : null}</p>
           </li>
         ))}
       </ul>

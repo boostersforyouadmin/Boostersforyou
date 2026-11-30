@@ -75,6 +75,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
   const [listings, setListings] = useState<PublicListing[] | null>(null);
   const [buying, setBuying] = useState<PublicListing | null>(null);
   const [amount, setAmount] = useState(0);
+  const [tip, setTip] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -96,7 +97,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
     const response = await fetch("/api/marketplace", {
       method: "POST",
       headers: { "content-type": "application/json", "x-bfy-email": user.email },
-      body: JSON.stringify({ action: "buy", listingId: buying.id, amount, buyerName: user.name }),
+      body: JSON.stringify({ action: "buy", listingId: buying.id, amount, buyerName: user.name, tipUsd: tip.trim() === "" ? undefined : Number(tip) }),
     });
     const body = await response.json();
     if (!response.ok) {
@@ -176,7 +177,11 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
             Amount
             <input type="number" min={buying.minOrder} value={amount} onChange={(event) => setAmount(Number(event.target.value))} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
           </label>
-          <p className="mt-3 text-2xl font-extrabold"><Price usd={(amount / game.per) * buying.rateUsd} /></p>
+          <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">
+            Optional tip, USD
+            <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
+          </label>
+          <p className="mt-3 text-2xl font-extrabold"><Price usd={(amount / game.per) * buying.rateUsd + (Number(tip) > 0 ? Number(tip) : 0)} /></p>
           {error ? <p className="mt-2 text-sm text-amber-300">{error}</p> : null}
           <button type="submit" className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] font-bold text-[#041316]">Place order</button>
         </form>

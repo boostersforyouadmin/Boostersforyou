@@ -7,6 +7,7 @@ import {
   isAdminEmail,
   listApplications,
   listPublicListings,
+  addCurrencyTip,
   placeCurrencyOrder,
   reviewApplication,
   saveListing,
@@ -96,6 +97,7 @@ export async function POST(request: Request) {
       buyerName: text(body.buyerName) || email,
       listingId: text(body.listingId),
       amount: num(body.amount),
+      tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     const order = result.order;
@@ -108,6 +110,12 @@ export async function POST(request: Request) {
       });
     }
     return Response.json({ order });
+  }
+
+  if (action === "tip") {
+    const result = await addCurrencyTip(text(body.id), email, num(body.tipUsd));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ order: result.order });
   }
 
   if (action === "sent" || action === "confirm" || action === "dispute") {

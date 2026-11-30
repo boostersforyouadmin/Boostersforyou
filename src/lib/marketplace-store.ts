@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
-import { AUTO_RELEASE_HOURS, COACHING_FEE_RATE, boostingKeep, commissionRate, isTopRanked } from "@/lib/marketplace-config";
+import { AUTO_RELEASE_HOURS, COACHING_FEE_RATE, boostingKeep, commissionRate, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
 import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
@@ -41,6 +41,9 @@ export type BoostJob = {
   summary: string;
   priceUsd: number;
   status: "open" | "claimed" | "completed";
+  tipUsd?: number;
+  tippedAt?: string;
+  customerOrderId?: string;
   payoutUsd?: number;
   claimedByEmail?: string;
   claimedAt?: string;
@@ -88,6 +91,8 @@ export type CoachingOrder = {
   feeRate: number;
   feeUsd: number;
   netUsd: number;
+  tipUsd?: number;
+  tippedAt?: string;
   status: CurrencyOrderStatus;
   payment: HeldPayment;
   createdAt: string;
@@ -136,6 +141,8 @@ export type MarketplaceOrder = {
   feeRate: number;
   feeUsd: number;
   netUsd: number;
+  tipUsd?: number;
+  tippedAt?: string;
   status: CurrencyOrderStatus;
   payment: HeldPayment;
   createdAt: string;
@@ -352,7 +359,7 @@ export async function setListingPaused(email: string, id: string, paused: boolea
   });
 }
 
-export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName: string; listingId: string; amount: number }) {
+export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName: string; listingId: string; amount: number; tipUsd?: number }) {
   return mutateStore((store) => {
     settle(store);
   const listing = store.listings.find((item) => item.id === input.listingId && !item.paused);
@@ -362,6 +369,8 @@ export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName:
   if (input.amount < listing.minOrder) return { ok: false as const, error: `Minimum order is ${listing.minOrder}.` };
   if (input.amount > listing.stock) return { ok: false as const, error: "Not enough stock." };
   const totalUsd = (input.amount / game.per) * listing.rateUsd;
+  const tipUsd = cleanTip(input.tipUsd);
+  if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
   const stats = sellerRecord(store, listing.sellerEmail);
   const feeRate = commissionRate(stats.completedSales, stats.positiveRate);
   const now = new Date();
@@ -385,8 +394,10 @@ export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName:
     feeRate,
     feeUsd: totalUsd * feeRate,
     netUsd: totalUsd * (1 - feeRate),
+    tipUsd,
+    tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
     status: "held",
-    payment: holdPayment(totalUsd),
+    payment: holdPayment(totalUsd + tipUsd),
     createdAt: now.toISOString(),
     releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
   };
@@ -514,13 +525,15 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
   });
 }
 
-export async function placeCoachingOrder(input: { buyerEmail: string; buyerName: string; listingId: string }) {
+export async function placeCoachingOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number }) {
   return mutateStore((store) => {
     settle(store);
     const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That session is not available." };
     const feeRate = COACHING_FEE_RATE;
     const totalUsd = listing.priceUsd;
+    const tipUsd = cleanTip(input.tipUsd);
+    if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
     const now = new Date();
     const order: CoachingOrder = {
       id: randomUUID(),
@@ -537,8 +550,10 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
       feeRate,
       feeUsd: totalUsd * feeRate,
       netUsd: totalUsd * (1 - feeRate),
+      tipUsd,
+      tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
       status: "held",
-      payment: holdPayment(totalUsd),
+      payment: holdPayment(totalUsd + tipUsd),
       createdAt: now.toISOString(),
       releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
     };
@@ -592,26 +607,56 @@ function completedAtOf(order: { deliveredAt?: string; releasedAt?: string; creat
   return order.deliveredAt || order.releasedAt || order.createdAt;
 }
 
+function cleanTip(value: number | undefined) {
+  if (value === undefined || value === 0) return 0;
+  if (!Number.isFinite(value) || value < 0 || value > 500) return null;
+  return Math.round(value * 100) / 100;
+}
+
+function rememberTip(order: { status: string; tipUsd?: number; tippedAt?: string; payment: { state: string; amountUsd: number } }, tipUsd: number) {
+  if ((order.tipUsd ?? 0) > 0) return { ok: false as const, error: "A tip was already added." };
+  if (order.status === "disputed") return { ok: false as const, error: "This order is disputed." };
+  const tip = cleanTip(tipUsd);
+  if (tip === null || tip === 0) return { ok: false as const, error: "Enter a tip up to $500." };
+  order.tipUsd = tip;
+  order.tippedAt = new Date().toISOString();
+  if (order.payment.state === "held") order.payment.amountUsd += tip;
+  return { ok: true as const };
+}
+
+function pushOrderEarnings(
+  completed: { netUsd: number; completedAt: string }[],
+  order: { sellerEmail: string; status: string; netUsd: number; tipUsd?: number; tippedAt?: string; deliveredAt?: string; releasedAt?: string; createdAt: string },
+  email: string,
+) {
+  if (order.sellerEmail !== email) return;
+  if (order.status !== "delivered" && order.status !== "released") return;
+  const completedAt = completedAtOf(order);
+  completed.push({ netUsd: order.netUsd, completedAt });
+  const tip = tipPayout(order.tipUsd ?? 0);
+  if (tip > 0) {
+    const tippedAt = order.tippedAt && Date.parse(order.tippedAt) > Date.parse(completedAt) ? order.tippedAt : completedAt;
+    completed.push({ netUsd: tip, completedAt: tippedAt });
+  }
+}
+
 function balanceFor(store: Store, email: string, kind: "seller" | "coach" | "booster"): PayoutBalance {
   const completed: { netUsd: number; completedAt: string }[] = [];
   if (kind === "seller") {
-    for (const order of store.orders) {
-      if (order.sellerEmail !== email) continue;
-      if (order.status !== "delivered" && order.status !== "released") continue;
-      completed.push({ netUsd: order.netUsd, completedAt: completedAtOf(order) });
-    }
+    for (const order of store.orders) pushOrderEarnings(completed, order, email);
   }
   if (kind === "coach") {
-    for (const order of store.coachingOrders ?? []) {
-      if (order.sellerEmail !== email) continue;
-      if (order.status !== "delivered" && order.status !== "released") continue;
-      completed.push({ netUsd: order.netUsd, completedAt: completedAtOf(order) });
-    }
+    for (const order of store.coachingOrders ?? []) pushOrderEarnings(completed, order, email);
   }
   if (kind === "booster") {
     for (const job of store.boostJobs ?? []) {
       if (job.claimedByEmail !== email || job.status !== "completed" || !job.completedAt) continue;
       completed.push({ netUsd: job.payoutUsd ?? 0, completedAt: job.completedAt });
+      const tip = tipPayout(job.tipUsd ?? 0);
+      if (tip > 0) {
+        const tippedAt = job.tippedAt && Date.parse(job.tippedAt) > Date.parse(job.completedAt) ? job.tippedAt : job.completedAt;
+        completed.push({ netUsd: tip, completedAt: tippedAt });
+      }
     }
   }
   const stamps = [
@@ -682,6 +727,53 @@ export async function claimBoostJob(email: string, id: string) {
     job.claimedAt = new Date().toISOString();
     job.payoutUsd = Math.round(job.priceUsd * stats.keep * 100) / 100;
     return { ok: true as const, job };
+  });
+}
+
+export async function openCheckoutBoostJob(input: { orderId: string; gameName: string; summary: string; priceUsd: number; tipUsd?: number }) {
+  return mutateStore((store) => {
+    ensureBoostJobs(store);
+    const existing = (store.boostJobs ?? []).find((job) => job.customerOrderId === input.orderId);
+    if (existing) return { ok: true as const, job: existing };
+    const tipUsd = cleanTip(input.tipUsd);
+    if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
+    if (!(input.priceUsd > 0) || input.summary.trim().length < 2) return { ok: false as const, error: "That order cannot be listed." };
+    const job: BoostJob = {
+      id: randomUUID(),
+      gameName: input.gameName.trim() || "Order",
+      summary: input.summary.trim(),
+      priceUsd: Math.round(input.priceUsd * 100) / 100,
+      tipUsd,
+      tippedAt: tipUsd > 0 ? new Date().toISOString() : undefined,
+      customerOrderId: input.orderId,
+      status: "open",
+      createdAt: new Date().toISOString(),
+    };
+    store.boostJobs ??= [];
+    store.boostJobs.push(job);
+    return { ok: true as const, job };
+  });
+}
+
+export async function addCurrencyTip(id: string, buyerEmail: string, tipUsd: number) {
+  return mutateStore((store) => {
+    const order = store.orders.find((item) => item.id === id || item.orderId === id);
+    if (!order) return { ok: false as const, error: "Order not found." };
+    if (buyerEmail.trim().toLowerCase() !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can add a tip." };
+    const result = rememberTip(order, tipUsd);
+    if (!result.ok) return result;
+    return { ok: true as const, order: viewOrder(order, buyerEmail) };
+  });
+}
+
+export async function addCoachingTip(id: string, buyerEmail: string, tipUsd: number) {
+  return mutateStore((store) => {
+    const order = (store.coachingOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    if (!order) return { ok: false as const, error: "Order not found." };
+    if (buyerEmail.trim().toLowerCase() !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can add a tip." };
+    const result = rememberTip(order, tipUsd);
+    if (!result.ok) return result;
+    return { ok: true as const, order: viewCoachingOrder(order, buyerEmail) };
   });
 }
 

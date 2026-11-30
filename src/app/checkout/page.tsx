@@ -7,6 +7,7 @@ import Link from "next/link";
 import { DiscordInvite } from "@/components/discord-invite";
 import { Price } from "@/components/price";
 import { useCart } from "@/lib/cart";
+import { convertToUsd, unitsPerAud } from "@/lib/currency";
 import { useCurrency } from "@/lib/currency-context";
 import { createOrderId, recordCheckoutOrders } from "@/lib/orders";
 
@@ -20,6 +21,7 @@ export default function CheckoutPage() {
   const [savedTotal, setSavedTotal] = useState(0);
   const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
+  const [tip, setTip] = useState("");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -45,11 +47,33 @@ export default function CheckoutPage() {
       exampleAud: item.exampleAud,
       schedule: item.schedule,
     }));
-    const totalAud = subtotal;
+    const tipAmount = tip.trim() === "" ? 0 : Number(tip);
+    if (!Number.isFinite(tipAmount) || tipAmount < 0) {
+      setError("Enter a tip of zero or more, or leave it blank.");
+      return;
+    }
+    const tipAud = tipAmount / unitsPerAud[currency];
+    const totalAud = subtotal + tipAud;
     setError("");
     setSavedTotal(totalAud);
     setOrderId(nextOrderId);
-    recordCheckoutOrders(items, nextOrderId);
+    recordCheckoutOrders(items, nextOrderId, tipAud);
+    const priceUsd = convertToUsd(subtotal, "AUD");
+    const tipUsd = convertToUsd(tipAud, "AUD");
+    void fetch("/api/boosting", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        action: "checkout",
+        orderId: nextOrderId,
+        gameName: items.length === 1 ? items[0].gameName : "Several games",
+        summary: items.map((item) => `${item.gameName} ${item.serviceName}`).join(", "),
+        priceUsd,
+        tipUsd,
+      }),
+    }).catch(() => {
+      // The local order is already saved. The desk picks it up when this post succeeds.
+    });
     clear();
     setDone(true);
     void fetch("/api/orders/notify", {
@@ -96,6 +120,8 @@ export default function CheckoutPage() {
         <input id="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
         <label className="mt-4 block text-sm font-medium" htmlFor="email">Email</label>
         <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
+        <label className="mt-4 block text-sm font-medium" htmlFor="tip">Optional tip ({currency})</label>
+        <input id="tip" value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
         <label className="mt-4 block text-sm font-medium" htmlFor="discord">Discord</label>
         <input id="discord" value={discord} onChange={(event) => setDiscord(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" placeholder="Optional" />
         <button type="submit" className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316]">
@@ -121,7 +147,7 @@ export default function CheckoutPage() {
         )}
         <p className="mt-4 flex justify-between border-t border-border pt-3 font-bold">
           <span>Total</span>
-          <span><Price aud={subtotal} /></span>
+          <span><Price aud={subtotal + (Number(tip) > 0 ? Number(tip) / unitsPerAud[currency] : 0)} /></span>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">Example total. Placeholder, not a charge.</p>
       </aside>

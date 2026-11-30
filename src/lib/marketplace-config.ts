@@ -22,6 +22,10 @@ export const PAYOUT = {
     topMinSales: 100,
     topMinPositive: 0.98,
   },
+  /** Workers keep every tip. The site does not take a cut. */
+  tips: {
+    keep: 1,
+  },
   withdraw: {
     minCompletedOrders: 5,
     minAccountAgeDays: 7,
@@ -71,4 +75,10 @@ export function boostingKeep(completedOrders: number, positiveRate: number) {
 
 export function currencyKeep(completedSales: number, positiveRate: number) {
   return 1 - commissionRate(completedSales, positiveRate);
+}
+
+/** A tip is paid in full. Zero or a bad amount stays zero. */
+export function tipPayout(amountUsd: number) {
+  if (!(amountUsd > 0) || !Number.isFinite(amountUsd)) return 0;
+  return Math.round(amountUsd * PAYOUT.tips.keep * 100) / 100;
 }

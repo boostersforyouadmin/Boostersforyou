@@ -11,12 +11,18 @@ type Order = {
   title: string;
   status: string;
   totalUsd: number;
+  buyerEmail?: string;
+  sellerEmail?: string;
+  tipUsd?: number;
+  netUsd?: number;
   payment?: { label: string };
 };
 
 export function CoachingOrderView({ id }: { id: string }) {
   const { user } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
+  const [tip, setTip] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const headers: Record<string, string> = {};
@@ -30,7 +36,35 @@ export function CoachingOrderView({ id }: { id: string }) {
       <h1 className="mt-2 text-3xl font-extrabold text-white">{order.title}</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">{order.orderId} · {order.status}</p>
       <p className="mt-4 text-lg font-bold text-white"><Price usd={order.totalUsd} /></p>
+      {(order.tipUsd ?? 0) > 0 ? <p className="mt-2 text-sm text-[#c5ced6]">Tip <Price usd={order.tipUsd ?? 0} /></p> : null}
+      {user && order.sellerEmail === user.email && (order.tipUsd ?? 0) > 0 ? (
+        <p className="mt-1 text-sm text-[#c5ced6]">You keep the tip in full. It clears on the same schedule as the session.</p>
+      ) : null}
       <p className="mt-2 text-sm text-[#c5ced6]">{order.payment?.label ?? "Payment is held until you confirm the session."}</p>
+      {error ? <p className="mt-2 text-sm text-amber-300">{error}</p> : null}
+      {user && order.buyerEmail === user.email && order.status !== "disputed" && !(order.tipUsd && order.tipUsd > 0) ? (
+        <form className="mt-4" onSubmit={(event) => {
+          event.preventDefault();
+          void fetch("/api/coaching", {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-bfy-email": user.email },
+            body: JSON.stringify({ action: "tip", id: order.id, tipUsd: Number(tip) }),
+          }).then(async (response) => {
+            const body = await response.json();
+            if (!response.ok) {
+              setError(body.error ?? "Could not add the tip.");
+              return;
+            }
+            setTip("");
+            setOrder(body.order);
+          });
+        }}>
+          <label className="block text-sm font-semibold text-[#c5ced6]">Optional tip, USD
+            <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
+          </label>
+          <button type="submit" className="mt-2 h-11 rounded-xl border border-[#22d3ee]/60 px-4 text-sm font-bold text-[#22d3ee]">Add tip</button>
+        </form>
+      ) : null}
     </>
   );
 }

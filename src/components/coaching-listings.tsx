@@ -21,6 +21,7 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
   const router = useRouter();
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [error, setError] = useState("");
+  const [tip, setTip] = useState("");
 
   useEffect(() => {
     void fetch(`/api/coaching?game=${slug}`).then((response) => response.json()).then((body) => setListings(body.listings ?? []));
@@ -35,7 +36,7 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
     const response = await fetch("/api/coaching", {
       method: "POST",
       headers: { "content-type": "application/json", "x-bfy-email": user.email },
-      body: JSON.stringify({ action: "book", listingId: listing.id, buyerName: user.name }),
+      body: JSON.stringify({ action: "book", listingId: listing.id, buyerName: user.name, tipUsd: tip.trim() === "" ? undefined : Number(tip) }),
     });
     const body = await response.json();
     if (!response.ok) {
@@ -70,6 +71,9 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
               </div>
               <p className="text-sm font-bold text-white"><Price usd={listing.priceUsd} /> / hour</p>
             </div>
+            <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Optional tip, USD
+              <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
+            </label>
             <button type="button" onClick={() => book(listing)} className="mt-4 h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Book</button>
           </li>
         ))}

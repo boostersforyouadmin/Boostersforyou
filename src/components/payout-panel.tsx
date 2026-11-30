@@ -11,6 +11,7 @@ export function PayoutModels() {
         <li>Boosting: the site sets the price. You earn {keepPercent(PAYOUT.boosting.keep)}%, or {keepPercent(PAYOUT.boosting.topKeep)}% after {PAYOUT.boosting.topMinOrders} completed orders and a {keepPercent(PAYOUT.boosting.topMinPositive)}% rating.</li>
         <li>Coaching: you set the hourly rate and keep {keepPercent(PAYOUT.coaching.keep)}%.</li>
         <li>Accounts and currency: you set the price and keep {keepPercent(PAYOUT.currency.keep)}%, or {keepPercent(PAYOUT.currency.topKeep)}% after {PAYOUT.currency.topMinSales} sales and a {keepPercent(PAYOUT.currency.topMinPositive)}% rating.</li>
+        <li>Tips: you keep {keepPercent(PAYOUT.tips.keep)}%. No fee is taken.</li>
       </ul>
       <p className="mt-2">Withdrawals open after {PAYOUT.withdraw.minCompletedOrders} completed orders and {PAYOUT.withdraw.minAccountAgeDays} days on the account. Each order clears {PAYOUT.withdraw.clearingDays} days after completion. {nextPayoutLabel()} Paying out waits until Stripe is connected.</p>
     </section>
@@ -36,7 +37,7 @@ export function PayoutPanel({
   return (
     <section className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4 text-sm leading-6 text-[#c5ced6]">
       <h2 className="text-lg font-extrabold text-white">Your payout</h2>
-      <p className="mt-2">{share} Buyers do not see this.</p>
+      <p className="mt-2">{share} Tips are yours in full, with no fee, and they clear on the same schedule. Buyers do not see these shares.</p>
       <p className="mt-2">
         Withdrawals open after {PAYOUT.withdraw.minCompletedOrders} completed orders and {PAYOUT.withdraw.minAccountAgeDays} days on the account. Each order clears {PAYOUT.withdraw.clearingDays} days after completion. Payouts then run weekly.
       </p>

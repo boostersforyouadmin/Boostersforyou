@@ -6,6 +6,7 @@ import {
   isAdminEmail,
   listApplications,
   listCoachingListings,
+  addCoachingTip,
   placeCoachingOrder,
   saveCoachingListing,
   updateCoachingOrder,
@@ -77,7 +78,14 @@ export async function POST(request: Request) {
       buyerEmail: email,
       buyerName: text(body.buyerName) || email,
       listingId: text(body.listingId),
+      tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
     });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ order: result.order });
+  }
+
+  if (action === "tip") {
+    const result = await addCoachingTip(text(body.id), email, num(body.tipUsd));
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ order: result.order });
   }

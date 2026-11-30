@@ -47,6 +47,10 @@ export function usdToAud(amountUsd: number) {
   return amountUsd / unitsPerAud.USD;
 }
 
+export function convertToUsd(amount: number, currency: CurrencyCode) {
+  return (amount / unitsPerAud[currency]) * unitsPerAud.USD;
+}
+
 const symbolPrefix: Partial<Record<CurrencyCode, string>> = {
   AUD: "A$",
   CAD: "CA$",

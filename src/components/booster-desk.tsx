@@ -17,6 +17,7 @@ type Job = {
   status: "open" | "claimed" | "completed";
   offerUsd?: number | null;
   payoutUsd?: number;
+  tipUsd?: number;
 };
 
 type Desk = {
@@ -85,7 +86,7 @@ export function BoosterDesk() {
               <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#171a21] px-3 py-3 text-sm">
                 <span className="text-white">
                   {job.gameName} · {job.summary}
-                  <span className="mt-1 block text-[#c5ced6]">Customer price <Price usd={job.priceUsd} /> · your payout <Price usd={job.offerUsd ?? job.payoutUsd ?? 0} /></span>
+                  <span className="mt-1 block text-[#c5ced6]">Customer price <Price usd={job.priceUsd} /> · your payout <Price usd={job.offerUsd ?? job.payoutUsd ?? 0} />{(job.tipUsd ?? 0) > 0 ? <> · tip <Price usd={job.tipUsd ?? 0} />, kept in full</> : null}</span>
                 </span>
                 {job.status === "open" ? (
                   <button type="button" onClick={() => act("claim", job.id)} className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Claim</button>

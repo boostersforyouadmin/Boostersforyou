@@ -30,6 +30,7 @@ export function agreementSections(): AgreementSection[] {
         `Boosting uses a desk model. The site sets the customer price. You earn ${boost}% of that price. After ${PAYOUT.boosting.topMinOrders} completed orders and a ${keepPercent(PAYOUT.boosting.topMinPositive)}%+ completion rating, you earn ${boostTop}%.`,
         `Coaching: you set your hourly rate and keep ${coach}%. The site fee is ${100 - coach}%.`,
         `Accounts and currency: you set the price and keep ${seller}%. After ${PAYOUT.currency.topMinSales} completed sales and a ${keepPercent(PAYOUT.currency.topMinPositive)}%+ rating, you keep ${sellerTop}%. Buyers never see these shares.`,
+        `Tips are yours in full. The site takes no fee on a tip, whether you boost, coach, or sell. A tip follows the same clearing rules as the order it belongs to.`,
       ],
     },
     {

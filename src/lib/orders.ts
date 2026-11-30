@@ -15,6 +15,7 @@ export type AccountOrder = {
   image: string;
   summary: string;
   exampleAud: number;
+  tipAud?: number;
   status: OrderStatus;
   placedAt: string;
   region: string;
@@ -103,9 +104,9 @@ export function createOrderId() {
   return `BFY-${code}`;
 }
 
-export function recordCheckoutOrders(items: CartItem[], orderId = createOrderId()) {
+export function recordCheckoutOrders(items: CartItem[], orderId = createOrderId(), tipAud = 0) {
   const placedAt = new Date().toISOString();
-  const created: AccountOrder[] = items.map((item) => ({
+  const created: AccountOrder[] = items.map((item, index) => ({
     id: crypto.randomUUID(),
     orderId,
     source: "checkout",
@@ -116,6 +117,7 @@ export function recordCheckoutOrders(items: CartItem[], orderId = createOrderId(
     image: `/art/${item.gameSlug}/${item.serviceSlug}.webp`,
     summary: item.summary,
     exampleAud: item.exampleAud,
+    tipAud: index === 0 ? tipAud : 0,
     status: "in-progress",
     placedAt,
     region: item.region,

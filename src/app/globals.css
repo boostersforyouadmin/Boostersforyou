@@ -145,9 +145,9 @@
   }
 }
 
-/* Closed Crisp launcher only. The open mobile chat is full screen (data-full-view=true). */
+/* Closed launcher only. On a phone Crisp sets data-full-view even while the chat is shut, so the offset cannot depend on that flag. */
 @media (max-width: 767px) {
-  .crisp-client #crisp-chatbox[data-full-view="false"] [data-maximized="false"] {
+  .crisp-client #crisp-chatbox [data-maximized="false"] {
     bottom: 88px !important;
   }
 }

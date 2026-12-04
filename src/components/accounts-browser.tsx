@@ -14,9 +14,9 @@ export function AccountsBrowser() {
       <div className="mx-auto w-full max-w-7xl px-4">
         <SectionSearch value={query} onChange={setQuery} />
         <SectionCtas
-          applyHref="/apply?role=accounts"
+          applyHref="/seller/signup"
           applyLabel="Become a seller"
-          dashboardHref="/currency/sell"
+          dashboardHref="/seller"
           dashboardLabel="Seller dashboard"
         />
       </div>

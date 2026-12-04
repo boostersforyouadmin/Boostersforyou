@@ -14,9 +14,9 @@ export function CurrencyBrowser({ games }: { games: CurrencyGame[] }) {
     <>
       <SectionSearch value={query} onChange={setQuery} />
       <SectionCtas
-        applyHref="/apply?role=currency"
+        applyHref="/seller/signup"
         applyLabel="Become a seller"
-        dashboardHref="/currency/sell"
+        dashboardHref="/seller"
         dashboardLabel="Seller dashboard"
       />
       <CurrencyGrid games={games} query={query} />

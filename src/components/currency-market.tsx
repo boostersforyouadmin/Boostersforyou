@@ -115,7 +115,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
       {listings === null ? <p className="mt-6 text-sm text-[#c5ced6]">Loading listings…</p> : null}
       {listings && listings.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-6">
-          <p className="text-lg font-bold text-white">No sellers yet — <Link href="/apply?role=currency" className="text-[#22d3ee]">become a seller</Link></p>
+          <p className="text-lg font-bold text-white">No sellers yet — <Link href="/seller/signup" className="text-[#22d3ee]">become a seller</Link></p>
         </div>
       ) : null}
       {listings && listings.length > 0 ? (

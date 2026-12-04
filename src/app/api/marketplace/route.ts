@@ -4,6 +4,9 @@ import { notifyDiscordCurrencyOrder, notifyDiscordSellerApplication } from "@/li
 import {
   applyToSell,
   getMarketplaceOrder,
+  registerSeller,
+  saveAccountListing,
+  setAccountListingPaused,
   isAdminEmail,
   listApplications,
   listPublicListings,
@@ -45,6 +48,14 @@ export async function POST(request: Request) {
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
 
+  if (action === "register-seller") {
+    if (!email) return Response.json({ error: "Sign in first." }, { status: 401 });
+    if (body.agreed !== true) return Response.json({ error: "Agree to the seller agreement first." }, { status: 400 });
+    const result = await registerSeller(email, text(body.name));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ ok: true });
+  }
+
   if (action === "apply") {
     const name = text(body.name);
     const discord = text(body.discord);
@@ -81,6 +92,28 @@ export async function POST(request: Request) {
       deliveryTime: text(body.deliveryTime),
       paused: typeof body.paused === "boolean" ? body.paused : undefined,
     });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ listing: result.listing });
+  }
+
+  if (action === "save-account") {
+    const result = await saveAccountListing(email, {
+      id: text(body.id) || undefined,
+      gameSlug: text(body.gameSlug),
+      title: text(body.title),
+      rank: text(body.rank),
+      region: text(body.region),
+      priceUsd: num(body.priceUsd),
+      skins: text(body.skins),
+      agents: text(body.agents),
+      deliveryMethod: text(body.deliveryMethod),
+    });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ listing: result.listing });
+  }
+
+  if (action === "pause-account") {
+    const result = await setAccountListingPaused(email, text(body.id), Boolean(body.paused));
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });
   }

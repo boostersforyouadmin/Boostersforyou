@@ -102,6 +102,22 @@ export type CoachingOrder = {
   disputedAt?: string;
 };
 
+export type AccountListing = {
+  id: string;
+  sellerEmail: string;
+  sellerName: string;
+  gameSlug: string;
+  title: string;
+  rank: string;
+  region: string;
+  priceUsd: number;
+  skins: string;
+  agents: string;
+  deliveryMethod: string;
+  paused: boolean;
+  createdAt: string;
+};
+
 export type SellerListing = {
   id: string;
   sellerEmail: string;
@@ -294,6 +310,7 @@ export async function sellerStatus(email: string) {
     keepRate: 1 - commissionRate(stats.completedSales, stats.positiveRate),
     balance: balanceFor(store, normalized, "seller"),
     listings: store.listings.filter((listing) => listing.sellerEmail === normalized),
+    accountListings: (store.accountListings ?? []).filter((listing) => listing.sellerEmail === normalized),
       orders: store.orders.filter((order) => order.sellerEmail === normalized),
     };
   });
@@ -817,4 +834,80 @@ export function grantStaffRoles(store: Store, application: StaffApplication) {
       reviewedAt: now,
     });
   }
+}
+
+export async function registerSeller(email: string, name: string) {
+  return mutateStore((store) => {
+    const sellerEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerEmail)) return { ok: false as const, error: "Enter a valid email." };
+    const now = new Date().toISOString();
+    const sellerName = name.trim() || sellerEmail;
+    for (const desk of ["currency", "accounts", "coaching"] as const) {
+      const existing = store.applications.find((item) => item.email === sellerEmail && item.desk === desk);
+      if (existing) {
+        existing.status = "approved";
+        existing.reviewedAt = now;
+        existing.name = sellerName;
+        continue;
+      }
+      store.applications.push({
+        id: randomUUID(),
+        email: sellerEmail,
+        name: sellerName,
+        discord: "",
+        games: "",
+        experience: `Seller signup. Agreement v1 accepted at ${now}.`,
+        desk,
+        status: "approved",
+        createdAt: now,
+        reviewedAt: now,
+      });
+    }
+    return { ok: true as const };
+  });
+}
+
+export async function saveAccountListing(
+  email: string,
+  input: Omit<AccountListing, "id" | "sellerEmail" | "sellerName" | "createdAt" | "paused"> & { id?: string },
+) {
+  return mutateStore((store) => {
+    const sellerEmail = email.trim().toLowerCase();
+    const approved = store.applications.some((item) => item.email === sellerEmail && item.status === "approved" && item.desk === "accounts");
+    if (!approved) return { ok: false as const, error: "Create a seller account before you list." };
+    if (input.title.trim().length < 3 || !(input.priceUsd > 0) || !input.gameSlug || !input.rank || !input.region) {
+      return { ok: false as const, error: "Add a game, title, rank, region, and price." };
+    }
+    store.accountListings ??= [];
+    const application = store.applications.find((item) => item.email === sellerEmail && item.desk === "accounts" && item.status === "approved");
+    const existing = input.id ? store.accountListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
+    if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
+    const listing: AccountListing = {
+      id: existing?.id ?? randomUUID(),
+      sellerEmail,
+      sellerName: application?.name || sellerEmail,
+      gameSlug: input.gameSlug,
+      title: input.title.trim(),
+      rank: input.rank.trim(),
+      region: input.region.trim(),
+      priceUsd: input.priceUsd,
+      skins: input.skins.trim(),
+      agents: input.agents.trim(),
+      deliveryMethod: input.deliveryMethod.trim() || "Account details",
+      paused: existing?.paused ?? false,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+    };
+    if (existing) Object.assign(existing, listing);
+    else store.accountListings.push(listing);
+    return { ok: true as const, listing };
+  });
+}
+
+export async function setAccountListingPaused(email: string, id: string, paused: boolean) {
+  return mutateStore((store) => {
+    const listing = (store.accountListings ?? []).find((item) => item.id === id && item.sellerEmail === email.trim().toLowerCase());
+    if (!listing) return { ok: false as const, error: "Listing not found." };
+    listing.paused = paused;
+    return { ok: true as const, listing };
+  });
 }

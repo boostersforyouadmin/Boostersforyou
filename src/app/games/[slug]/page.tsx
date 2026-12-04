@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CatalogueGamePage } from "@/components/catalogue-game-page";
-import { GameBoard } from "@/components/game-board";
+import { OfferBoard } from "@/components/offer-board";
 import { games, getGame } from "@/lib/catalog";
 import { getGameCatalogue } from "@/lib/game-catalogue";
 import { realArt } from "@/lib/real-art";
@@ -32,7 +32,6 @@ export default async function GamePage({ params }: GamePageProps) {
   if (!game) notFound();
   const art = realArt(game.slug);
   const hero = art.hero?.path ?? `/art/${game.slug}.jpg`;
-  const kinds = [...new Set(game.services.map((service) => service.category.toLowerCase()))].slice(0, 3);
 
   return (
     <article className="relative -mt-16 pb-10">
@@ -65,11 +64,11 @@ export default async function GamePage({ params }: GamePageProps) {
           )}
         </h1>
         <p className="mt-3 max-w-xl text-sm text-[#d5dee6] sm:text-base">
-          {kinds.join(", ")} and more, played by hand.
+          Seller offers for this game. Click a seller’s name to open their profile.
         </p>
       </div>
       <div className="relative z-10 mx-auto mt-4 w-full max-w-6xl px-4">
-        <GameBoard game={game} />
+        <OfferBoard gameSlug={game.slug} />
       </div>
     </article>
   );

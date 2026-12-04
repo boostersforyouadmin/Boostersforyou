@@ -189,7 +189,7 @@ export function Configurator({ offer }: { offer: Offer }) {
           </div>
         </div>
         <p className="mx-auto mt-2 max-w-3xl text-center text-xs text-muted-foreground">
-          Placeholder price, not a quote.{" "}
+          This price is set by the site. A booster is assigned after you order.{" "}
           <Link href={`/games/${offer.game.slug}`} className="underline">
             All {offer.game.name} services
           </Link>

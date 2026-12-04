@@ -280,6 +280,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
         <button type="button" onClick={() => add("checkout")} disabled={needsTime} className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-[#22d3ee]/60 text-sm font-bold text-[#22d3ee] disabled:cursor-not-allowed disabled:opacity-50">
           Buy now
         </button>
+        <p className="mt-3 text-sm leading-6 text-[#c5ced6]">This price is set by the site. A booster is assigned after you order.</p>
         <PayMarks />
       </section>
 

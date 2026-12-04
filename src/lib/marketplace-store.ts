@@ -212,6 +212,23 @@ function settle(store: Store, now = Date.now()) {
   return changed;
 }
 
+export function combinedSellerStats(store: Store, email: string) {
+  const released = (order: { sellerEmail: string; status: string }) =>
+    order.sellerEmail === email && (order.status === "released" || order.status === "delivered");
+  const disputed = (order: { sellerEmail: string; status: string }) => order.sellerEmail === email && order.status === "disputed";
+  const completed = store.orders.filter(released).length + (store.coachingOrders ?? []).filter(released).length;
+  const rated = completed + store.orders.filter(disputed).length + (store.coachingOrders ?? []).filter(disputed).length;
+  return { completed, positiveRate: rated === 0 ? 0 : completed / rated };
+}
+
+/** Read the marketplace document after release times are applied. */
+export function withStore<T>(fn: (store: Store) => T) {
+  return mutateStore((store) => {
+    settle(store);
+    return fn(store);
+  });
+}
+
 function coachRecord(store: Store, email: string) {
   const orders = store.coachingOrders ?? [];
   const released = orders.filter((order) => order.sellerEmail === email && (order.status === "released" || order.status === "delivered"));

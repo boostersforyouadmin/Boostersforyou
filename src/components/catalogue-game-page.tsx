@@ -1,16 +1,9 @@
 import Link from "next/link";
 
-import { CatalogueBrowser } from "@/components/catalogue-browser";
-import { type ServiceCardData } from "@/components/paged-services";
+import { OfferBoard } from "@/components/offer-board";
 import { type GameCatalogue } from "@/lib/game-catalogue";
 
 export function CatalogueGamePage({ game }: { game: GameCatalogue }) {
-  const tabs = game.categories.map((category) => ({
-    slug: category.slug,
-    name: category.name,
-    services: category.services.map(cardOf),
-  }));
-
   return (
     <article className="mx-auto w-full max-w-7xl px-4 py-6">
       <div className="min-w-0">
@@ -27,10 +20,17 @@ export function CatalogueGamePage({ game }: { game: GameCatalogue }) {
             ))}
           </div>
         ) : null}
-        <h1 className={`${game.versions.length > 1 ? "mt-5" : ""} text-3xl font-extrabold tracking-tight text-white sm:text-4xl`}>{game.name}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#d5dee6] sm:text-base">{game.intro}</p>
+        <p className="mt-4 text-sm text-[#c5ced6]">
+          <Link href="/games" className="text-[#22d3ee] hover:underline">
+            Games
+          </Link>
+          <span aria-hidden="true"> / </span>
+          {game.name}
+        </p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{game.name}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-[#d5dee6] sm:text-base">Seller offers for this game. Click a seller’s name to open their profile.</p>
         <p className="mt-2 text-sm font-semibold text-[#22d3ee]">{game.trust}</p>
-        <CatalogueBrowser gameSlug={game.slug} categories={tabs} />
+        <OfferBoard gameSlug={game.slug} />
 
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
           {game.info.map((item) => (
@@ -54,18 +54,4 @@ export function CatalogueGamePage({ game }: { game: GameCatalogue }) {
       </div>
     </article>
   );
-}
-
-function cardOf(service: GameCatalogue["categories"][number]["services"][number]): ServiceCardData {
-  return {
-    slug: service.slug,
-    name: service.name,
-    badge: service.badge,
-    liveSchedule: service.liveSchedule,
-    todo: service.todo,
-    image: service.image,
-    bullets: service.bullets,
-    priceFromUsd: service.priceFromUsd,
-    fixedPrice: service.fixedPrice,
-  };
 }

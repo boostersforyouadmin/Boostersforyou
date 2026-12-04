@@ -1,0 +1,369 @@
+import { createHash } from "node:crypto";
+
+import { getGame } from "@/lib/catalog";
+import { getCurrency } from "@/lib/currency-market";
+import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
+import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
+import { realArt } from "@/lib/real-art";
+
+export type OfferKind = "boosting" | "accounts" | "currency" | "coaching";
+
+export type OfferSeller = {
+  id: string;
+  name: string;
+  completed: number;
+  positiveLabel: string | null;
+};
+
+export type MarketCard = {
+  id: string;
+  kind: OfferKind;
+  gameSlug: string;
+  gameName: string;
+  title: string;
+  chips: string[];
+  server: string | null;
+  service: string | null;
+  priceUsd: number | null;
+  priceAud: number | null;
+  priceFrom: boolean;
+  priceNote: string | null;
+  href: string;
+  seller: OfferSeller | null;
+};
+
+export type MarketOffer = MarketCard & {
+  art: string;
+  detail: string;
+  fields: { label: string; value: string }[];
+  buy: "currency" | "coaching" | "account";
+  currency?: { min: number; stock: number; per: number; perLabel: string };
+};
+
+export type SellerProfile = {
+  id: string;
+  name: string;
+  initials: string;
+  tenure: string | null;
+  sells: string[];
+  completed: number;
+  positiveLabel: string | null;
+  reviewCount: number;
+  groups: { gameSlug: string; gameName: string; art: string; offers: MarketCard[] }[];
+};
+
+const kindLabel: Record<OfferKind, string> = {
+  boosting: "Boosting",
+  accounts: "Accounts",
+  currency: "Currency",
+  coaching: "Coaching",
+};
+
+const deskLabel: Record<SellerDesk, string> = {
+  boosting: "Boosting",
+  accounts: "Accounts",
+  currency: "Currency",
+  coaching: "Coaching",
+};
+
+export function sellerPublicId(email: string) {
+  return createHash("sha256").update(`bfy:${email.trim().toLowerCase()}`).digest("hex").slice(0, 12);
+}
+
+function positiveLabel(completed: number, positiveRate: number) {
+  if (completed <= 0) return null;
+  return `${Math.round(positiveRate * 100)}% positive`;
+}
+
+function initials(name: string) {
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return letters || "S";
+}
+
+function tenure(iso: string | undefined) {
+  if (!iso) return null;
+  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  if (!Number.isFinite(days) || days < 0) return null;
+  if (days < 30) return days <= 1 ? "On the site 1 day" : `On the site ${days} days`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return months === 1 ? "On the site 1 month" : `On the site ${months} months`;
+  const years = Math.floor(months / 12);
+  return years === 1 ? "On the site 1 year" : `On the site ${years} years`;
+}
+
+function gameName(slug: string) {
+  return getGameCatalogue(slug)?.name ?? getGame(slug)?.name ?? getCurrency(slug)?.name ?? slug;
+}
+
+function gameArt(slug: string) {
+  return realArt(slug).hero?.path ?? getCurrency(slug)?.art ?? `/art/${slug}.jpg`;
+}
+
+function sellerOf(store: Store, email: string, name: string): OfferSeller {
+  const stats = combinedSellerStats(store, email);
+  return {
+    id: sellerPublicId(email),
+    name,
+    completed: stats.completed,
+    positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+  };
+}
+
+function siteKind(category: string): OfferKind | null {
+  const name = category.toLowerCase();
+  if (name.includes("account")) return null;
+  if (name.includes("coach")) return "coaching";
+  if (name.includes("currency") || name.includes("gold")) return "currency";
+  return "boosting";
+}
+
+function siteCards(gameSlug: string): MarketCard[] {
+  const catalogue = getGameCatalogue(gameSlug);
+  if (catalogue) {
+    return catalogueServices(catalogue).map(({ category, service }) => {
+      const price = fromPriceUsd(service);
+      const chips = [category.name, service.estimate].filter((item) => item && item.trim().length > 0);
+      return {
+        id: `site:${gameSlug}:${service.slug}`,
+        kind: "boosting" as const,
+        gameSlug,
+        gameName: catalogue.name,
+        title: service.name,
+        chips,
+        server: service.regions.length === 1 ? service.regions[0] : null,
+        service: category.name,
+        priceUsd: price,
+        priceAud: null,
+        priceFrom: price != null && !service.fixedPrice,
+        priceNote: null,
+        href: `/games/${gameSlug}/${service.slug}`,
+        seller: null,
+      };
+    });
+  }
+
+  const game = getGame(gameSlug);
+  if (!game) return [];
+  return game.services.flatMap((service) => {
+    const kind = siteKind(service.category);
+    if (!kind) return [];
+    return [
+      {
+        id: `site:${gameSlug}:${service.slug}`,
+        kind,
+        gameSlug,
+        gameName: game.name,
+        title: service.name,
+        chips: [service.category, service.unit].filter(Boolean),
+        server: null,
+        service: service.category,
+        priceUsd: null,
+        priceAud: service.exampleFromAud,
+        priceFrom: true,
+        priceNote: null,
+        href: `/games/${gameSlug}/${service.slug}`,
+        seller: null,
+      },
+    ];
+  });
+}
+
+function listingCards(store: Store, gameSlug?: string): MarketCard[] {
+  const cards: MarketCard[] = [];
+  for (const listing of store.listings) {
+    if (listing.paused) continue;
+    if (gameSlug && listing.gameSlug !== gameSlug) continue;
+    const game = getCurrency(listing.gameSlug);
+    const chips = [listing.server, listing.faction, listing.deliveryTime].filter((item) => item && item.trim().length > 0);
+    cards.push({
+      id: listing.id,
+      kind: "currency",
+      gameSlug: listing.gameSlug,
+      gameName: game?.name ?? gameName(listing.gameSlug),
+      title: game ? `${game.currency} · ${listing.server}` : listing.server,
+      chips,
+      server: listing.server,
+      service: "Currency",
+      priceUsd: listing.rateUsd,
+      priceAud: null,
+      priceFrom: false,
+      priceNote: game ? `per ${game.perLabel}` : null,
+      href: `/offers/currency/${listing.id}`,
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+    });
+  }
+  for (const listing of store.accountListings ?? []) {
+    if (listing.paused) continue;
+    if (gameSlug && listing.gameSlug !== gameSlug) continue;
+    cards.push({
+      id: listing.id,
+      kind: "accounts",
+      gameSlug: listing.gameSlug,
+      gameName: gameName(listing.gameSlug),
+      title: listing.title,
+      chips: [listing.region, listing.rank, listing.deliveryMethod].filter(Boolean),
+      server: listing.region,
+      service: "Accounts",
+      priceUsd: listing.priceUsd,
+      priceAud: null,
+      priceFrom: false,
+      priceNote: null,
+      href: `/offers/accounts/${listing.id}`,
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+    });
+  }
+  for (const listing of store.coachingListings ?? []) {
+    if (listing.paused) continue;
+    if (gameSlug && listing.gameSlug !== gameSlug) continue;
+    cards.push({
+      id: listing.id,
+      kind: "coaching",
+      gameSlug: listing.gameSlug,
+      gameName: gameName(listing.gameSlug),
+      title: listing.title,
+      chips: ["Coaching", "Session"],
+      server: null,
+      service: "Coaching",
+      priceUsd: listing.priceUsd,
+      priceAud: null,
+      priceFrom: false,
+      priceNote: "per session",
+      href: `/offers/coaching/${listing.id}`,
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+    });
+  }
+  return cards;
+}
+
+function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | null {
+  if (kind === "currency") {
+    const listing = store.listings.find((item) => item.id === id && !item.paused);
+    if (!listing) return null;
+    const game = getCurrency(listing.gameSlug);
+    const card = listingCards(store).find((item) => item.id === id && item.kind === "currency");
+    if (!card) return null;
+    return {
+      ...card,
+      art: gameArt(listing.gameSlug),
+      detail: "The seller delivers this currency. Payment stays held until you confirm it arrived, or it releases on the usual timer.",
+      fields: [
+        { label: "Server", value: listing.server },
+        { label: "Faction", value: listing.faction || "Any" },
+        { label: "Delivery", value: `${listing.deliveryMethod} · ${listing.deliveryTime}` },
+        { label: "Stock", value: String(listing.stock) },
+        { label: "Minimum", value: String(listing.minOrder) },
+      ],
+      buy: "currency",
+      currency: {
+        min: listing.minOrder,
+        stock: listing.stock,
+        per: game?.per ?? 1,
+        perLabel: game?.perLabel ?? "unit",
+      },
+    };
+  }
+  if (kind === "accounts") {
+    const listing = (store.accountListings ?? []).find((item) => item.id === id && !item.paused);
+    if (!listing) return null;
+    const card = listingCards(store).find((item) => item.id === id && item.kind === "accounts");
+    if (!card || !card.seller) return null;
+    return {
+      ...card,
+      art: gameArt(listing.gameSlug),
+      detail: [listing.rank, listing.skins, listing.agents].filter(Boolean).join(" · ") || listing.title,
+      fields: [
+        { label: "Region", value: listing.region },
+        { label: "Rank", value: listing.rank },
+        { label: "Delivery", value: listing.deliveryMethod },
+        { label: "Skins", value: listing.skins || "—" },
+        { label: "Agents", value: listing.agents || "—" },
+      ],
+      buy: "account",
+    };
+  }
+  if (kind === "coaching") {
+    const listing = (store.coachingListings ?? []).find((item) => item.id === id && !item.paused);
+    if (!listing) return null;
+    const card = listingCards(store).find((item) => item.id === id && item.kind === "coaching");
+    if (!card) return null;
+    return {
+      ...card,
+      art: gameArt(listing.gameSlug),
+      detail: "A live coaching session with this seller. Payment stays held until you confirm the session.",
+      fields: [
+        { label: "Game", value: card.gameName },
+        { label: "Format", value: "Live session" },
+      ],
+      buy: "coaching",
+    };
+  }
+  return null;
+}
+
+export async function loadGameOffers(gameSlug: string) {
+  const site = siteCards(gameSlug);
+  const listed = await withStore((store) => listingCards(store, gameSlug));
+  const byKind: Record<OfferKind, MarketCard[]> = {
+    boosting: site.filter((item) => item.kind === "boosting"),
+    accounts: [...listed.filter((item) => item.kind === "accounts"), ...site.filter((item) => item.kind === "accounts")],
+    currency: [...listed.filter((item) => item.kind === "currency"), ...site.filter((item) => item.kind === "currency")],
+    coaching: [...listed.filter((item) => item.kind === "coaching"), ...site.filter((item) => item.kind === "coaching")],
+  };
+  return byKind;
+}
+
+export async function loadMarketOffer(kind: string, id: string) {
+  if (kind !== "accounts" && kind !== "currency" && kind !== "coaching") return null;
+  return withStore((store) => offerDetail(store, kind, id));
+}
+
+function sellerEmails(store: Store) {
+  const emails = new Set<string>();
+  for (const application of store.applications) emails.add(application.email);
+  for (const listing of store.listings) emails.add(listing.sellerEmail);
+  for (const listing of store.accountListings ?? []) emails.add(listing.sellerEmail);
+  for (const listing of store.coachingListings ?? []) emails.add(listing.sellerEmail);
+  return emails;
+}
+
+export async function loadSellerProfile(id: string): Promise<SellerProfile | null> {
+  return withStore((store) => {
+    const email = [...sellerEmails(store)].find((item) => sellerPublicId(item) === id);
+    if (!email) return null;
+    const applications = store.applications.filter((item) => item.email === email);
+    const names = [
+      ...applications.map((item) => item.name),
+      ...store.listings.filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
+      ...(store.accountListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
+      ...(store.coachingListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
+    ].filter((name) => name && !name.includes("@"));
+    const name = names[0] || "Seller";
+    const stats = combinedSellerStats(store, email);
+    const sells = [...new Set(applications.filter((item) => item.status === "approved").map((item) => deskLabel[item.desk ?? "currency"]))];
+    const offers = listingCards(store).filter((item) => item.seller?.id === id);
+    const slugs = [...new Set(offers.map((item) => item.gameSlug))];
+    return {
+      id,
+      name,
+      initials: initials(name),
+      tenure: tenure(applications.map((item) => item.createdAt).sort()[0]),
+      sells,
+      completed: stats.completed,
+      positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+      reviewCount: 0,
+      groups: slugs.map((slug) => ({
+        gameSlug: slug,
+        gameName: gameName(slug),
+        art: gameArt(slug),
+        offers: offers.filter((item) => item.gameSlug === slug),
+      })),
+    };
+  });
+}
+
+export { kindLabel };

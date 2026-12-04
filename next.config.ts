@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Vercel image optimization returns 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED)
+  // for many tile widths, which paints a white broken-image box over the art.
+  // Serve the original files from /art instead.
+  images: {
+    unoptimized: true,
+  },
   // Static pages otherwise advertise s-maxage for a year. The preview proxy
   // honors that and keeps HTML after a rebuild, so the phone loads chunk URLs
   // that no longer exist and Next shows its reload error.

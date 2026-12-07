@@ -254,9 +254,9 @@ function Overall({ seller, accounts, currencies, sessions, currencyOrders, coach
 
 function TypeTable({ currencies, accounts, sessions, currencyOrders, coachOrders, seller }: { currencies: CurrencyRow[]; accounts: AccountRow[]; sessions: CoachRow[]; currencyOrders: CurrencyOrder[]; coachOrders: CoachOrder[]; seller: SellerData | null }) {
   const rows = [
-    ["Currency", currencies.filter((row) => !row.paused).length, currencyOrders.filter((order) => order.status === "held").length, seller?.balance?.pendingUsd ?? 0, seller?.balance?.availableUsd ?? 0, `${keepPercent(seller?.stats.topRanked ? PAYOUT.currency.topKeep : PAYOUT.currency.keep)}%`],
-    ["Accounts", accounts.filter((row) => !row.paused).length, 0, 0, 0, `${keepPercent(PAYOUT.accounts.keep)}%`],
-    ["Coaching", sessions.filter((row) => !row.paused).length, coachOrders.filter((order) => order.status === "held").length, 0, 0, `${keepPercent(PAYOUT.coaching.keep)}%`],
+    ["Currency", currencies.filter((row) => !row.paused).length, currencyOrders.filter((order) => order.status === "held").length, seller?.balance?.pendingUsd ?? 0, seller?.balance?.availableUsd ?? 0, `${keepPercent(seller?.stats.topRanked ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%`],
+    ["Accounts", accounts.filter((row) => !row.paused).length, 0, 0, 0, `${keepPercent(seller?.stats.topRanked ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%`],
+    ["Coaching", sessions.filter((row) => !row.paused).length, coachOrders.filter((order) => order.status === "held").length, 0, 0, `${keepPercent(seller?.stats.topRanked ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%`],
   ] as const;
   return (
     <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
@@ -296,7 +296,7 @@ function CoachOverview({ sessions, orders, balance }: { sessions: CoachRow[]; or
     <section className="mt-6">
       <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">COACHING</p>
       <h1 className="mt-1 text-4xl font-extrabold text-white">My sessions</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">Only your coaching sessions. You set the hourly rate and keep {keepPercent(PAYOUT.coaching.keep)}%.</p>
+      <p className="mt-2 text-sm text-[#c5ced6]">Only your coaching sessions. You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Active sessions" value={String(sessions.filter((row) => !row.paused).length)} note="Listed for buyers" />
         <Stat label="Sessions booked" value={String(orders.filter((order) => order.status === "held").length)} note="Waiting to be delivered" />
@@ -424,7 +424,7 @@ function Payouts({ seller, coach, top }: { seller?: PayoutBalance; coach?: Payou
   return (
     <section className="mt-6 max-w-xl text-sm leading-6 text-[#c5ced6]">
       <h1 className="text-4xl font-extrabold text-white">Payouts</h1>
-      <p className="mt-3">You keep {keepPercent(top ? PAYOUT.currency.topKeep : PAYOUT.currency.keep)}% of a currency or account sale{top ? " (top seller)" : ""}. Coaching keeps {keepPercent(PAYOUT.coaching.keep)}%. Tips are yours in full.</p>
+      <p className="mt-3">You set your own price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(top ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%{top ? " (top seller)" : ""}. After {PAYOUT.seller.topMinSales} completed sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%. Boosting, coaching, accounts, and currency use this fee. Tips are yours in full.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stat label="Pending" value={<Price usd={pending} />} note="Clears 7 days after completion" />
         <Stat label="Available" value={<Price usd={available} />} note={seller?.nextPayout ?? coach?.nextPayout ?? "Next payout Monday"} />
@@ -581,7 +581,7 @@ function CreatePanel({ mode, email, games, onClose, onSaved, onError }: { mode: 
           </label>
         </div>
       ) : null}
-      <p className="mt-4 text-xs text-[#8b98a5]">You keep {keepPercent(mode === "session" ? PAYOUT.coaching.keep : PAYOUT.currency.keep)}% of a {mode === "session" ? "coaching session" : "currency or account sale"}, or {keepPercent(PAYOUT.currency.topKeep)}% once you are a top seller. Tips are yours in full.</p>
+      <p className="mt-4 text-xs text-[#8b98a5]">You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}% and you keep {keepPercent(PAYOUT.seller.topKeep)}%. Posting this listing has no fee. Tips are yours in full.</p>
       <div className="mt-4 flex gap-2">
         <button type="submit" className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Post {mode === "session" ? "session" : "listing"}</button>
         <button type="button" onClick={onClose} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Cancel</button>

@@ -1,4 +1,4 @@
-import { PAYOUT, keepPercent } from "@/lib/marketplace-config";
+import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 
 export const AGREEMENT_VERSION = "v1";
 
@@ -8,11 +8,10 @@ export type AgreementSection = {
 };
 
 export function agreementSections(): AgreementSection[] {
-  const boost = keepPercent(PAYOUT.boosting.keep);
-  const boostTop = keepPercent(PAYOUT.boosting.topKeep);
-  const coach = keepPercent(PAYOUT.coaching.keep);
-  const seller = keepPercent(PAYOUT.currency.keep);
-  const sellerTop = keepPercent(PAYOUT.currency.topKeep);
+  const seller = keepPercent(PAYOUT.seller.keep);
+  const sellerTop = keepPercent(PAYOUT.seller.topKeep);
+  const fee = feePercent(PAYOUT.seller.keep);
+  const feeTop = feePercent(PAYOUT.seller.topKeep);
   const orders = PAYOUT.withdraw.minCompletedOrders;
   const age = PAYOUT.withdraw.minAccountAgeDays;
   const clear = PAYOUT.withdraw.clearingDays;
@@ -27,10 +26,8 @@ export function agreementSections(): AgreementSection[] {
     {
       heading: "2. Payout shares",
       paragraphs: [
-        `Boosting uses a desk model. The site sets the customer price. You earn ${boost}% of that price. After ${PAYOUT.boosting.topMinOrders} completed orders and a ${keepPercent(PAYOUT.boosting.topMinPositive)}%+ completion rating, you earn ${boostTop}%.`,
-        `Coaching: you set your hourly rate and keep ${coach}%. The site fee is ${100 - coach}%.`,
-        `Accounts and currency: you set the price and keep ${seller}%. After ${PAYOUT.currency.topMinSales} completed sales and a ${keepPercent(PAYOUT.currency.topMinPositive)}%+ rating, you keep ${sellerTop}%. Buyers never see these shares.`,
-        `Tips are yours in full. The site takes no fee on a tip, whether you boost, coach, or sell. A tip follows the same clearing rules as the order it belongs to.`,
+        `You set your own price for boosting, coaching, accounts, and currency. The site fee is ${fee}% per completed order, so you keep ${seller}%. After ${PAYOUT.seller.topMinSales} completed sales and a ${keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to ${feeTop}%, so you keep ${sellerTop}%. There is no fee to post a listing. Buyers never see these shares.`,
+        `Tips are yours in full. The site takes no fee on a tip. A tip follows the same clearing rules as the order it belongs to.`,
       ],
     },
     {

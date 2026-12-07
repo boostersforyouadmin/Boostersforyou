@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
-import { AUTO_RELEASE_HOURS, COACHING_FEE_RATE, boostingKeep, commissionRate, isTopRanked, tipPayout } from "@/lib/marketplace-config";
+import { AUTO_RELEASE_HOURS, boostingKeep, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
 import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
@@ -520,8 +520,8 @@ export async function coachingSellerStatus(email: string) {
     const stats = coachRecord(store, normalized);
     return {
       application: store.applications.find((item) => item.email === normalized && (item.desk ?? "currency") === "coaching") ?? null,
-      feeRate: COACHING_FEE_RATE,
-      keepRate: 1 - COACHING_FEE_RATE,
+      feeRate: commissionRate(stats.completedSales, stats.positiveRate),
+      keepRate: currencyKeep(stats.completedSales, stats.positiveRate),
       balance: balanceFor(store, normalized, "coach"),
       stats,
       listings: (store.coachingListings ?? []).filter((item) => item.sellerEmail === normalized),
@@ -563,7 +563,8 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
     settle(store);
     const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That session is not available." };
-    const feeRate = COACHING_FEE_RATE;
+    const sales = coachRecord(store, listing.sellerEmail);
+    const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
     const totalUsd = listing.priceUsd;
     const tipUsd = cleanTip(input.tipUsd);
     if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };

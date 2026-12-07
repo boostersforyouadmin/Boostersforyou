@@ -61,7 +61,7 @@ export default function CoachDeskPage() {
       <p className="mt-3 text-sm text-[#c5ced6]">Payout details stay on this desk. Buyers do not see them.</p>
       {!ready || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to manage listings.</p> : null}
-      {data?.application ? <PayoutPanel kind="coaching" balance={data.balance} /> : null}
+      {data?.application ? <PayoutPanel kind="coaching" balance={data.balance} top={data.stats.topRanked} /> : null}
       {data && data.application?.status !== "approved" ? (
         <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/apply?role=coach" className="font-bold text-[#22d3ee]">Apply</Link>.</p>
       ) : null}

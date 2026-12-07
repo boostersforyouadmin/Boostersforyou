@@ -1,28 +1,25 @@
 /** Change payout numbers here. Every seller-facing screen and the payout math read this file. */
 
+/** One fee for boosting, coaching, accounts, and currency. */
+const sellerFee = {
+  keep: 0.92,
+  topKeep: 0.96,
+  topMinSales: 100,
+  topMinPositive: 0.98,
+} as const;
+
 export const PAYOUT = {
+  seller: sellerFee,
   boosting: {
-    keep: 0.7,
-    topKeep: 0.75,
-    topMinOrders: 100,
-    topMinPositive: 0.98,
+    keep: sellerFee.keep,
+    topKeep: sellerFee.topKeep,
+    topMinOrders: sellerFee.topMinSales,
+    topMinPositive: sellerFee.topMinPositive,
   },
-  coaching: {
-    keep: 0.9,
-  },
-  currency: {
-    keep: 0.95,
-    topKeep: 0.97,
-    topMinSales: 100,
-    topMinPositive: 0.98,
-  },
-  accounts: {
-    keep: 0.95,
-    topKeep: 0.97,
-    topMinSales: 100,
-    topMinPositive: 0.98,
-  },
-  /** Workers keep every tip. The site does not take a cut. */
+  coaching: sellerFee,
+  currency: sellerFee,
+  accounts: sellerFee,
+  /** Sellers keep every tip. The site does not take a cut. */
   tips: {
     keep: 1,
   },
@@ -39,21 +36,26 @@ function feeFromKeep(keep: number) {
   return Math.round((1 - keep) * 100) / 100;
 }
 
-/** Site fee on currency and account sales. Top sellers pay the lower fee. */
+/** Site fee on a completed order. Top sellers pay the lower fee. Posting a listing has no fee. */
 export const SELLER_COMMISSION = {
-  standardRate: feeFromKeep(PAYOUT.currency.keep),
-  topRankedRate: feeFromKeep(PAYOUT.currency.topKeep),
-  topRankedMinSales: PAYOUT.currency.topMinSales,
-  topRankedMinPositive: PAYOUT.currency.topMinPositive,
+  standardRate: feeFromKeep(PAYOUT.seller.keep),
+  topRankedRate: feeFromKeep(PAYOUT.seller.topKeep),
+  topRankedMinSales: PAYOUT.seller.topMinSales,
+  topRankedMinPositive: PAYOUT.seller.topMinPositive,
 } as const;
 
-/** Buyer payment hold before an unconfirmed order releases. Separate from worker clearing. */
+/** Buyer payment hold before an unconfirmed order releases. Separate from seller clearing. */
 export const AUTO_RELEASE_HOURS = 24;
 
-export const COACHING_FEE_RATE = feeFromKeep(PAYOUT.coaching.keep);
+/** Standard site fee, before a seller reaches the top rate. */
+export const COACHING_FEE_RATE = SELLER_COMMISSION.standardRate;
 
 export function keepPercent(rate: number) {
   return Math.round(rate * 100);
+}
+
+export function feePercent(keep: number) {
+  return 100 - keepPercent(keep);
 }
 
 export function commissionRate(completedSales: number, positiveRate: number) {
@@ -67,14 +69,12 @@ export function isTopRanked(completedSales: number, positiveRate: number) {
   return commissionRate(completedSales, positiveRate) === SELLER_COMMISSION.topRankedRate;
 }
 
-export function boostingKeep(completedOrders: number, positiveRate: number) {
-  const top =
-    completedOrders >= PAYOUT.boosting.topMinOrders && positiveRate >= PAYOUT.boosting.topMinPositive;
-  return top ? PAYOUT.boosting.topKeep : PAYOUT.boosting.keep;
+export function currencyKeep(completedSales: number, positiveRate: number) {
+  return isTopRanked(completedSales, positiveRate) ? PAYOUT.seller.topKeep : PAYOUT.seller.keep;
 }
 
-export function currencyKeep(completedSales: number, positiveRate: number) {
-  return 1 - commissionRate(completedSales, positiveRate);
+export function boostingKeep(completedOrders: number, positiveRate: number) {
+  return currencyKeep(completedOrders, positiveRate);
 }
 
 /** A tip is paid in full. Zero or a bad amount stays zero. */

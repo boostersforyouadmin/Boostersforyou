@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { PayoutPanel } from "@/components/payout-panel";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
+import { PAYOUT } from "@/lib/marketplace-config";
 import type { PayoutBalance } from "@/lib/payouts";
 
 type Job = {
@@ -69,7 +70,7 @@ export function BoosterDesk() {
       <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Boosting</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Booster dashboard</h1>
       {!ready || !user || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
-      {data?.application ? <PayoutPanel kind="boosting" balance={data.balance} top={data.keepRate >= 0.75} /> : null}
+      {data?.application ? <PayoutPanel kind="boosting" balance={data.balance} top={data.keepRate === PAYOUT.seller.topKeep} /> : null}
       {data && !approved ? (
         <p className="mt-6 text-sm text-[#c5ced6]">
           {data.application?.status === "pending" ? "Your application is pending." : data.application?.status === "rejected" ? "Your application was rejected." : "You are not an approved booster yet."}{" "}
@@ -79,7 +80,7 @@ export function BoosterDesk() {
       {approved && data ? (
         <section className="mt-6">
           <h2 className="text-lg font-extrabold text-white">Open orders</h2>
-          <p className="mt-1 text-sm text-[#c5ced6]">The site sets the customer price. Your payout is shown before you claim.</p>
+          <p className="mt-1 text-sm text-[#c5ced6]">Your share of the customer price is shown before you claim.</p>
           {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
           <ul className="mt-3 space-y-2">
             {data.jobs.filter((job) => job.status === "open" || job.status === "claimed").map((job) => (

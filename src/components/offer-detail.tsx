@@ -88,14 +88,16 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
       return;
     }
     setBusy(true);
-    const path = offer.buy === "currency" ? "/api/marketplace" : "/api/coaching";
+    const path = offer.buy === "coaching" ? "/api/coaching" : "/api/marketplace";
     const response = await fetch(path, {
       method: "POST",
       headers: { "content-type": "application/json", "x-bfy-email": user.email },
       body: JSON.stringify(
         offer.buy === "currency"
           ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name }
-          : { action: "book", listingId: offer.id, buyerName: user.name },
+          : offer.buy === "boosting"
+            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name }
+            : { action: "book", listingId: offer.id, buyerName: user.name },
       ),
     });
     const body = await response.json();
@@ -104,7 +106,8 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
       setError(body.error ?? "Could not place the order.");
       return;
     }
-    router.push(offer.buy === "currency" ? `/currency/orders/${body.order.id}` : `/coaching/orders/${body.order.id}`);
+    const next = offer.buy === "currency" ? `/currency/orders/${body.order.id}` : offer.buy === "boosting" ? `/boosting/orders/${body.order.id}` : `/coaching/orders/${body.order.id}`;
+    router.push(next);
   }
 
   return (

@@ -4,15 +4,17 @@ import { useState } from "react";
 
 import Link from "next/link";
 
+import { CheckoutFees } from "@/components/checkout-fees";
 import { DiscordInvite } from "@/components/discord-invite";
 import { Price } from "@/components/price";
 import { useCart } from "@/lib/cart";
 import { convertToUsd, unitsPerAud } from "@/lib/currency";
+import { checkoutTotalUsd } from "@/lib/marketplace-config";
 import { useCurrency } from "@/lib/currency-context";
 import { createOrderId, recordCheckoutOrders } from "@/lib/orders";
 
 export default function CheckoutPage() {
-  const { items, subtotal, clear } = useCart();
+  const { items, subtotal, clear, paymentMethod, setPaymentMethod } = useCart();
   const { currency } = useCurrency();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,13 +55,15 @@ export default function CheckoutPage() {
       return;
     }
     const tipAud = tipAmount / unitsPerAud[currency];
-    const totalAud = subtotal + tipAud;
+    const subtotalUsd = convertToUsd(subtotal, "AUD");
+    const tipUsdForTotal = convertToUsd(tipAud, "AUD");
+    const totalUsd = checkoutTotalUsd(subtotalUsd, paymentMethod, tipUsdForTotal);
     setError("");
-    setSavedTotal(totalAud);
+    setSavedTotal(totalUsd);
     setOrderId(nextOrderId);
     recordCheckoutOrders(items, nextOrderId, tipAud);
-    const priceUsd = convertToUsd(subtotal, "AUD");
-    const tipUsd = convertToUsd(tipAud, "AUD");
+    const priceUsd = subtotalUsd;
+    const tipUsd = tipUsdForTotal;
     void fetch("/api/boosting", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -84,7 +88,8 @@ export default function CheckoutPage() {
         customerName: name.trim(),
         customerEmail: email.trim(),
         items: placed,
-        totalAud,
+        totalAud: subtotal + tipAud,
+        totalUsd,
         currency,
       }),
     }).catch(() => {
@@ -98,7 +103,7 @@ export default function CheckoutPage() {
         <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Confirmation</p>
         <h1 className="mt-2 text-3xl font-extrabold">Order {orderId}</h1>
         <p className="mt-3 text-muted-foreground">
-          Payments are not live, so nothing was charged. {name ? `${name}, your` : "Your"} example total was <Price aud={savedTotal} />. A copy of this order is saved in this browser.
+          Payments are not live, so nothing was charged. {name ? `${name}, your` : "Your"} total was <Price usd={savedTotal} />. A copy of this order is saved in this browser.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={`/account/orders?order=${orderId}`} className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-semibold text-[#041316]">
@@ -145,11 +150,13 @@ export default function CheckoutPage() {
             ))}
           </ul>
         )}
-        <p className="mt-4 flex justify-between border-t border-border pt-3 font-bold">
-          <span>Total</span>
-          <span><Price aud={subtotal + (Number(tip) > 0 ? Number(tip) / unitsPerAud[currency] : 0)} /></span>
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">Example total. Placeholder, not a charge.</p>
+        <CheckoutFees
+          subtotalAud={subtotal}
+          tipAud={Number(tip) > 0 ? Number(tip) / unitsPerAud[currency] : 0}
+          method={paymentMethod}
+          onMethod={setPaymentMethod}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">Seller earnings use the subtotal only. The handling fee and payment fee go to the site. A tip has no fee.</p>
       </aside>
     </div>
   );

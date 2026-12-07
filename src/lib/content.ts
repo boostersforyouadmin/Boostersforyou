@@ -84,7 +84,7 @@ export const faqs = [
     id: "refunds",
     question: "What does the money-back promise cover?",
     answer:
-      "Cancel before we start and the agreed amount is refunded in full. If we start and cannot finish the goal you paid for, the unfinished portion is refunded. That is the policy we intend to honour. This site does not take payment yet.",
+      "Cancel before we start and the service subtotal is refunded, along with the payment-method fee. The order handling fee is not refunded once the order is verified. If we start and cannot finish the goal you paid for, the unfinished portion of the subtotal is refunded. This site does not take payment yet.",
   },
   {
     id: "prices",

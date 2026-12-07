@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
 import { AUTO_RELEASE_HOURS, boostingKeep, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
@@ -86,6 +87,52 @@ export type CoachingOrder = {
   gameSlug: string;
   gameName: string;
   title: string;
+  totalUsd: number;
+  feeRate: number;
+  feeUsd: number;
+  netUsd: number;
+  tipUsd?: number;
+  tippedAt?: string;
+  status: CurrencyOrderStatus;
+  payment: HeldPayment;
+  createdAt: string;
+  releaseAt: string;
+  sentAt?: string;
+  deliveredAt?: string;
+  releasedAt?: string;
+  disputedAt?: string;
+};
+
+export type BoostListing = {
+  id: string;
+  sellerEmail: string;
+  sellerName: string;
+  gameSlug: string;
+  title: string;
+  priceUsd: number;
+  server: string;
+  currentRank: string;
+  targetRank: string;
+  service: string;
+  paused: boolean;
+  createdAt: string;
+};
+
+export type BoostOrder = {
+  id: string;
+  orderId: string;
+  buyerEmail: string;
+  buyerName: string;
+  sellerEmail: string;
+  sellerName: string;
+  listingId: string;
+  gameSlug: string;
+  gameName: string;
+  title: string;
+  server: string;
+  currentRank: string;
+  targetRank: string;
+  service: string;
   totalUsd: number;
   feeRate: number;
   feeUsd: number;
@@ -201,7 +248,7 @@ export function sellerRecord(store: Store, email: string) {
 
 function settle(store: Store, now = Date.now()) {
   let changed = false;
-  for (const order of [...store.orders, ...(store.coachingOrders ?? [])]) {
+  for (const order of [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? [])]) {
     if ((order.status === "held" || order.status === "delivering") && Date.parse(order.releaseAt) <= now) {
       order.status = "released";
       order.releasedAt = new Date(now).toISOString();
@@ -328,7 +375,9 @@ export async function sellerStatus(email: string) {
     balance: balanceFor(store, normalized, "seller"),
     listings: store.listings.filter((listing) => listing.sellerEmail === normalized),
     accountListings: (store.accountListings ?? []).filter((listing) => listing.sellerEmail === normalized),
-      orders: store.orders.filter((order) => order.sellerEmail === normalized),
+    boostListings: (store.boostListings ?? []).filter((listing) => listing.sellerEmail === normalized),
+    orders: store.orders.filter((order) => order.sellerEmail === normalized),
+    boostOrders: (store.boostOrders ?? []).filter((order) => order.sellerEmail === normalized),
     };
   });
 }
@@ -678,6 +727,7 @@ function balanceFor(store: Store, email: string, kind: "seller" | "coach" | "boo
   const completed: { netUsd: number; completedAt: string }[] = [];
   if (kind === "seller") {
     for (const order of store.orders) pushOrderEarnings(completed, order, email);
+    for (const order of store.boostOrders ?? []) pushOrderEarnings(completed, order, email);
   }
   if (kind === "coach") {
     for (const order of store.coachingOrders ?? []) pushOrderEarnings(completed, order, email);
@@ -860,7 +910,7 @@ export async function registerSeller(email: string, name: string) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerEmail)) return { ok: false as const, error: "Enter a valid email." };
     const now = new Date().toISOString();
     const sellerName = name.trim() || sellerEmail;
-    for (const desk of ["currency", "accounts", "coaching"] as const) {
+    for (const desk of ["currency", "accounts", "coaching", "boosting"] as const) {
       const existing = store.applications.find((item) => item.email === sellerEmail && item.desk === desk);
       if (existing) {
         existing.status = "approved";
@@ -927,5 +977,173 @@ export async function setAccountListingPaused(email: string, id: string, paused:
     if (!listing) return { ok: false as const, error: "Listing not found." };
     listing.paused = paused;
     return { ok: true as const, listing };
+  });
+}
+
+function approvedSeller(store: Store, email: string) {
+  return store.applications.some((item) => item.email === email && item.status === "approved");
+}
+
+function ensureBoostingDesk(store: Store, email: string) {
+  const existing = store.applications.find((item) => item.email === email && item.desk === "boosting" && item.status !== "rejected");
+  if (existing) {
+    if (existing.status !== "approved") {
+      existing.status = "approved";
+      existing.reviewedAt = new Date().toISOString();
+    }
+    return existing;
+  }
+  const source = store.applications.find((item) => item.email === email && item.status === "approved");
+  const now = new Date().toISOString();
+  const application: SellerApplication = {
+    id: randomUUID(),
+    email,
+    name: source?.name || email,
+    discord: source?.discord ?? "",
+    games: source?.games ?? "",
+    experience: source?.experience ?? `Seller signup. Agreement v1 accepted at ${now}.`,
+    desk: "boosting",
+    status: "approved",
+    createdAt: source?.createdAt ?? now,
+    reviewedAt: now,
+  };
+  store.applications.push(application);
+  return application;
+}
+
+export async function saveBoostListing(
+  email: string,
+  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string },
+) {
+  return mutateStore((store) => {
+    settle(store);
+    const sellerEmail = email.trim().toLowerCase();
+    if (!approvedSeller(store, sellerEmail)) return { ok: false as const, error: "Create a seller account before you list." };
+    if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
+    if (input.title.trim().length < 3 || !(input.priceUsd > 0) || input.server.trim().length < 2 || input.service.trim().length < 2) {
+      return { ok: false as const, error: "Add a game, title, server, what you offer, and a price." };
+    }
+    const application = ensureBoostingDesk(store, sellerEmail);
+    store.boostListings ??= [];
+    const existing = input.id ? store.boostListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
+    if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
+    const listing: BoostListing = {
+      id: existing?.id ?? randomUUID(),
+      sellerEmail,
+      sellerName: application.name,
+      gameSlug: input.gameSlug,
+      title: input.title.trim(),
+      priceUsd: input.priceUsd,
+      server: input.server.trim(),
+      currentRank: input.currentRank?.trim() ?? "",
+      targetRank: input.targetRank?.trim() ?? "",
+      service: input.service.trim(),
+      paused: existing?.paused ?? false,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+    };
+    if (existing) Object.assign(existing, listing);
+    else store.boostListings.push(listing);
+    return { ok: true as const, listing };
+  });
+}
+
+export async function setBoostListingPaused(email: string, id: string, paused: boolean) {
+  return mutateStore((store) => {
+    const listing = (store.boostListings ?? []).find((item) => item.id === id && item.sellerEmail === email.trim().toLowerCase());
+    if (!listing) return { ok: false as const, error: "Listing not found." };
+    listing.paused = paused;
+    return { ok: true as const, listing };
+  });
+}
+
+function viewBoostOrder(order: BoostOrder, viewerEmail: string) {
+  const viewer = viewerEmail.trim().toLowerCase();
+  if (viewer === order.sellerEmail || isAdminEmail(viewer)) return order;
+  const { feeRate, feeUsd, netUsd, ...buyer } = order;
+  void feeRate;
+  void feeUsd;
+  void netUsd;
+  return buyer;
+}
+
+export async function getBoostOrder(id: string, viewerEmail: string) {
+  return mutateStore((store) => {
+    settle(store);
+    const order = (store.boostOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    return order ? viewBoostOrder(order, viewerEmail) : null;
+  });
+}
+
+export async function placeBoostOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number }) {
+  return mutateStore((store) => {
+    settle(store);
+    const listing = (store.boostListings ?? []).find((item) => item.id === input.listingId && !item.paused);
+    if (!listing) return { ok: false as const, error: "That offer is not available." };
+    const sales = sellerRecord(store, listing.sellerEmail);
+    const keep = boostingKeep(sales.completedSales, sales.positiveRate);
+    const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
+    const totalUsd = listing.priceUsd;
+    const tipUsd = cleanTip(input.tipUsd);
+    if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
+    const netUsd = Math.round(totalUsd * keep * 100) / 100;
+    const now = new Date();
+    const order: BoostOrder = {
+      id: randomUUID(),
+      orderId: orderCode(),
+      buyerEmail: input.buyerEmail.trim().toLowerCase(),
+      buyerName: input.buyerName.trim(),
+      sellerEmail: listing.sellerEmail,
+      sellerName: listing.sellerName,
+      listingId: listing.id,
+      gameSlug: listing.gameSlug,
+      gameName: getGame(listing.gameSlug)?.name ?? listing.gameSlug,
+      title: listing.title,
+      server: listing.server,
+      currentRank: listing.currentRank,
+      targetRank: listing.targetRank,
+      service: listing.service,
+      totalUsd,
+      feeRate,
+      feeUsd: Math.round((totalUsd - netUsd) * 100) / 100,
+      netUsd,
+      tipUsd,
+      tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
+      status: "held",
+      payment: holdPayment(totalUsd + tipUsd),
+      createdAt: now.toISOString(),
+      releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
+    };
+    store.boostOrders ??= [];
+    store.boostOrders.push(order);
+    return { ok: true as const, order: viewBoostOrder(order, input.buyerEmail) };
+  });
+}
+
+export async function updateBoostOrder(id: string, actorEmail: string, action: "sent" | "confirm" | "dispute") {
+  return mutateStore((store) => {
+    settle(store);
+    const order = (store.boostOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    if (!order) return { ok: false as const, error: "Order not found." };
+    const actor = actorEmail.trim().toLowerCase();
+    const now = new Date().toISOString();
+    if (action === "sent") {
+      if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the seller can mark this sent." };
+      if (order.status !== "held") return { ok: false as const, error: "This order is not waiting to start." };
+      order.status = "delivering";
+      order.sentAt = now;
+    } else if (action === "confirm") {
+      if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm the order." };
+      if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This order cannot be confirmed." };
+      order.status = "delivered";
+      order.deliveredAt = now;
+      order.releasedAt = now;
+      order.payment = releasePayment(order.payment);
+    } else {
+      if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or seller can dispute." };
+      if (order.status === "delivered" || order.status === "released" || order.status === "disputed") return { ok: false as const, error: "This order cannot be disputed." };
+      order.status = "disputed";
+      order.disputedAt = now;
+    }
+    return { ok: true as const, order: viewBoostOrder(order, actor) };
   });
 }

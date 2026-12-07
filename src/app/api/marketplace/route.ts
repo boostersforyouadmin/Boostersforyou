@@ -3,7 +3,9 @@ import { connection } from "next/server";
 import { notifyDiscordCurrencyOrder, notifyDiscordSellerApplication } from "@/lib/discord-order";
 import {
   applyToSell,
+  getBoostOrder,
   getMarketplaceOrder,
+  placeBoostOrder,
   registerSeller,
   saveAccountListing,
   setAccountListingPaused,
@@ -13,9 +15,12 @@ import {
   addCurrencyTip,
   placeCurrencyOrder,
   reviewApplication,
+  saveBoostListing,
   saveListing,
   sellerStatus,
+  setBoostListingPaused,
   setListingPaused,
+  updateBoostOrder,
   updateOrder,
 } from "@/lib/marketplace-store";
 
@@ -31,6 +36,8 @@ export async function GET(request: Request) {
   const view = url.searchParams.get("view");
   const email = emailOf(request);
 
+  const boostOrderId = url.searchParams.get("boostOrder");
+  if (boostOrderId) return Response.json({ order: await getBoostOrder(boostOrderId, email) });
   if (orderId) return Response.json({ order: await getMarketplaceOrder(orderId, email) });
   if (view === "seller") return Response.json(await sellerStatus(email));
   if (view === "admin") {
@@ -116,6 +123,45 @@ export async function POST(request: Request) {
     const result = await setAccountListingPaused(email, text(body.id), Boolean(body.paused));
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });
+  }
+
+  if (action === "save-boost") {
+    const result = await saveBoostListing(email, {
+      id: text(body.id) || undefined,
+      gameSlug: text(body.gameSlug),
+      title: text(body.title),
+      priceUsd: num(body.priceUsd),
+      server: text(body.server),
+      currentRank: text(body.currentRank),
+      targetRank: text(body.targetRank),
+      service: text(body.service),
+    });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ listing: result.listing });
+  }
+
+  if (action === "pause-boost") {
+    const result = await setBoostListingPaused(email, text(body.id), Boolean(body.paused));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ listing: result.listing });
+  }
+
+  if (action === "buy-boost") {
+    const result = await placeBoostOrder({
+      buyerEmail: email,
+      buyerName: text(body.buyerName) || email,
+      listingId: text(body.listingId),
+      tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
+    });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ order: result.order });
+  }
+
+  if (action === "boost-sent" || action === "boost-confirm" || action === "boost-dispute") {
+    const verb = action === "boost-sent" ? "sent" : action === "boost-confirm" ? "confirm" : "dispute";
+    const result = await updateBoostOrder(text(body.id), email, verb);
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ order: result.order });
   }
 
   if (action === "pause-listing") {

@@ -117,12 +117,7 @@ export function OfferBoard({ gameSlug }: { gameSlug: string }) {
           {offers && visible.length === 0 ? (
             <div className="mt-3 rounded-2xl border border-white/10 bg-[#171a21] p-5">
               <p className="font-bold text-white">No {noun[tab]} offers yet.</p>
-              <p className="mt-2 text-sm text-[#c5ced6]">
-                <Link href="/seller/signup" className="font-bold text-[#22d3ee]">
-                  Become a seller
-                </Link>{" "}
-                to list one.
-              </p>
+              <p className="mt-2 text-sm text-[#c5ced6]">Sellers have not posted any for this game.</p>
             </div>
           ) : null}
 

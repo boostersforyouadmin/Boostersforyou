@@ -36,7 +36,7 @@ export type MarketOffer = MarketCard & {
   art: string;
   detail: string;
   fields: { label: string; value: string }[];
-  buy: "currency" | "coaching" | "account";
+  buy: "currency" | "coaching" | "account" | "boosting";
   currency?: { min: number; stock: number; per: number; perLabel: string };
 };
 
@@ -237,6 +237,27 @@ function listingCards(store: Store, gameSlug?: string): MarketCard[] {
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
     });
   }
+  for (const listing of store.boostListings ?? []) {
+    if (listing.paused) continue;
+    if (gameSlug && listing.gameSlug !== gameSlug) continue;
+    const rank = listing.currentRank && listing.targetRank ? `${listing.currentRank} to ${listing.targetRank}` : "";
+    cards.push({
+      id: listing.id,
+      kind: "boosting",
+      gameSlug: listing.gameSlug,
+      gameName: gameName(listing.gameSlug),
+      title: listing.title,
+      chips: [listing.server, listing.service, rank].filter(Boolean),
+      server: listing.server,
+      service: listing.service,
+      priceUsd: listing.priceUsd,
+      priceAud: null,
+      priceFrom: false,
+      priceNote: null,
+      href: `/offers/boosting/${listing.id}`,
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+    });
+  }
   return cards;
 }
 
@@ -302,14 +323,32 @@ function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | n
       buy: "coaching",
     };
   }
+  if (kind === "boosting") {
+    const listing = (store.boostListings ?? []).find((item) => item.id === id && !item.paused);
+    if (!listing) return null;
+    const card = listingCards(store).find((item) => item.id === id && item.kind === "boosting");
+    if (!card) return null;
+    return {
+      ...card,
+      art: gameArt(listing.gameSlug),
+      detail: "The seller plays this boost at the price they set. Payment stays held until you confirm it is done.",
+      fields: [
+        { label: "Server", value: listing.server },
+        { label: "Service", value: listing.service },
+        { label: "Current rank", value: listing.currentRank || "—" },
+        { label: "Target rank", value: listing.targetRank || "—" },
+      ],
+      buy: "boosting",
+    };
+  }
   return null;
 }
 
 export async function loadGameOffers(gameSlug: string) {
-  const site = siteCards(gameSlug);
+  const site = siteCards(gameSlug).filter((item) => item.kind !== "boosting");
   const listed = await withStore((store) => listingCards(store, gameSlug));
   const byKind: Record<OfferKind, MarketCard[]> = {
-    boosting: site.filter((item) => item.kind === "boosting"),
+    boosting: listed.filter((item) => item.kind === "boosting"),
     accounts: [...listed.filter((item) => item.kind === "accounts"), ...site.filter((item) => item.kind === "accounts")],
     currency: [...listed.filter((item) => item.kind === "currency"), ...site.filter((item) => item.kind === "currency")],
     coaching: [...listed.filter((item) => item.kind === "coaching"), ...site.filter((item) => item.kind === "coaching")],
@@ -318,7 +357,7 @@ export async function loadGameOffers(gameSlug: string) {
 }
 
 export async function loadMarketOffer(kind: string, id: string) {
-  if (kind !== "accounts" && kind !== "currency" && kind !== "coaching") return null;
+  if (kind !== "accounts" && kind !== "currency" && kind !== "coaching" && kind !== "boosting") return null;
   return withStore((store) => offerDetail(store, kind, id));
 }
 
@@ -328,6 +367,7 @@ function sellerEmails(store: Store) {
   for (const listing of store.listings) emails.add(listing.sellerEmail);
   for (const listing of store.accountListings ?? []) emails.add(listing.sellerEmail);
   for (const listing of store.coachingListings ?? []) emails.add(listing.sellerEmail);
+  for (const listing of store.boostListings ?? []) emails.add(listing.sellerEmail);
   return emails;
 }
 
@@ -341,6 +381,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
       ...store.listings.filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
       ...(store.accountListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
       ...(store.coachingListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
+      ...(store.boostListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
     ].filter((name) => name && !name.includes("@"));
     const name = names[0] || "Seller";
     const stats = combinedSellerStats(store, email);

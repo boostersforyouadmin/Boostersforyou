@@ -5,7 +5,7 @@ const sellerFee = {
   keep: 0.92,
   topKeep: 0.96,
   topMinSales: 100,
-  topMinPositive: 0.98,
+  topMinPositive: 0.9,
 } as const;
 
 export const PAYOUT = {
@@ -75,6 +75,51 @@ export function currencyKeep(completedSales: number, positiveRate: number) {
 
 export function boostingKeep(completedOrders: number, positiveRate: number) {
   return currencyKeep(completedOrders, positiveRate);
+}
+
+export const BUYER_FEES = {
+  /** Added to every order. Not refunded once the order is verified. */
+  handling: {
+    rate: 0.02,
+    minimumUsd: 0.5,
+    note: "Not refunded once the order is verified.",
+  },
+  /**
+   * Methods Stripe Checkout can take. Fixed amounts are USD.
+   * Fees apply to the order subtotal only, never to a tip.
+   */
+  payments: {
+    card: { id: "card", label: "Card (Visa/Mastercard)", rate: 0.0399, fixedUsd: 0 },
+    amex: { id: "amex", label: "Amex", rate: 0.0349, fixedUsd: 0.3 },
+    apple_pay: { id: "apple_pay", label: "Apple Pay", rate: 0.0449, fixedUsd: 0.1 },
+    google_pay: { id: "google_pay", label: "Google Pay", rate: 0.0449, fixedUsd: 0.1 },
+  },
+} as const;
+
+export type BuyerPaymentMethod = keyof typeof BUYER_FEES.payments;
+
+export function roundMoney(amount: number) {
+  return Math.round(amount * 100) / 100;
+}
+
+export function handlingFeeUsd(subtotalUsd: number) {
+  const percent = roundMoney(Math.max(0, subtotalUsd) * BUYER_FEES.handling.rate);
+  return Math.max(percent, BUYER_FEES.handling.minimumUsd);
+}
+
+export function paymentFeeUsd(method: BuyerPaymentMethod, subtotalUsd: number) {
+  const spec = BUYER_FEES.payments[method];
+  return roundMoney(Math.max(0, subtotalUsd) * spec.rate + spec.fixedUsd);
+}
+
+/** Buyer total. Tips are added after fees. Seller earnings use the subtotal only. */
+export function checkoutTotalUsd(subtotalUsd: number, method: BuyerPaymentMethod, tipUsd = 0) {
+  return roundMoney(subtotalUsd + handlingFeeUsd(subtotalUsd) + paymentFeeUsd(method, subtotalUsd) + Math.max(0, tipUsd));
+}
+
+/** After verification, a refund returns the subtotal and the payment fee. The handling fee stays with the site. */
+export function refundableUsd(subtotalUsd: number, method: BuyerPaymentMethod) {
+  return roundMoney(Math.max(0, subtotalUsd) + paymentFeeUsd(method, subtotalUsd));
 }
 
 /** A tip is paid in full. Zero or a bad amount stays zero. */

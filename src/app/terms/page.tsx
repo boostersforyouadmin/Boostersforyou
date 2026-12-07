@@ -23,6 +23,8 @@ export default function TermsPage() {
           Boostersforyou is operated by the Boostersforyou team. This page
           is sample wording so the footer has somewhere to land. It is not the
           contract. Refunds, where they apply, follow applicable consumer laws.
+          Once an order is verified, a refund returns the service subtotal and
+          the payment-method fee. The order handling fee is not refunded.
         </p>
         <p>
           A future agreement should cover what is being bought, when a refund

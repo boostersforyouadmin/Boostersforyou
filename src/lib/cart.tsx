@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
+import type { BuyerPaymentMethod } from "@/lib/marketplace-config";
+
 export type CartItem = {
   id: string;
   gameSlug: string;
@@ -24,6 +26,8 @@ type CartValue = {
   ready: boolean;
   count: number;
   subtotal: number;
+  paymentMethod: BuyerPaymentMethod;
+  setPaymentMethod: (method: BuyerPaymentMethod) => void;
   addItem: (item: Omit<CartItem, "id"> & { id?: string }) => void;
   removeItem: (id: string) => void;
   clear: () => void;
@@ -31,9 +35,11 @@ type CartValue = {
 
 const CartContext = createContext<CartValue | null>(null);
 const storageKey = "bfy-cart";
+const methodKey = "bfy-payment-method";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<BuyerPaymentMethod>("card");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -41,6 +47,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       try {
         const saved = localStorage.getItem(storageKey);
         if (saved) setItems(JSON.parse(saved) as CartItem[]);
+        const method = localStorage.getItem(methodKey);
+        if (method === "card" || method === "amex" || method === "apple_pay" || method === "google_pay") setPaymentMethod(method);
       } catch {
         setItems([]);
       }
@@ -52,7 +60,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     localStorage.setItem(storageKey, JSON.stringify(items));
-  }, [items, ready]);
+    localStorage.setItem(methodKey, paymentMethod);
+  }, [items, paymentMethod, ready]);
 
   const value = useMemo<CartValue>(() => {
     return {
@@ -60,6 +69,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ready,
       count: items.length,
       subtotal: items.reduce((sum, item) => sum + item.exampleAud, 0),
+      paymentMethod,
+      setPaymentMethod,
       addItem: (item) => {
         const next = { ...item, id: item.id ?? crypto.randomUUID() };
         setItems((current) => {
@@ -73,7 +84,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeItem: (id) => setItems((current) => current.filter((item) => item.id !== id)),
       clear: () => setItems([]),
     };
-  }, [items, ready]);
+  }, [items, paymentMethod, ready]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

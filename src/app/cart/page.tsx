@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 
+import { CheckoutFees } from "@/components/checkout-fees";
 import { Price } from "@/components/price";
 import { useCart } from "@/lib/cart";
 
 export default function CartPage() {
-  const { items, removeItem, subtotal } = useCart();
+  const { items, removeItem, subtotal, paymentMethod, setPaymentMethod } = useCart();
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
@@ -53,23 +54,8 @@ export default function CartPage() {
               </li>
             ))}
           </ul>
-          <dl className="mt-6 space-y-2 text-sm">
-            <div className="flex justify-between">
-              <dt>Subtotal</dt>
-              <dd><Price aud={subtotal} /></dd>
-            </div>
-            <div className="flex justify-between text-muted-foreground">
-              <dt>Discount</dt>
-              <dd><Price aud={0} /></dd>
-            </div>
-            <div className="flex justify-between border-t border-border pt-3 text-lg font-extrabold">
-              <dt>Total</dt>
-              <dd className="text-[#22d3ee]">
-                <Price aud={subtotal} />
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-2 text-xs text-muted-foreground">Example total. Not a quote and not a charge.</p>
+          <CheckoutFees subtotalAud={subtotal} method={paymentMethod} onMethod={setPaymentMethod} />
+          <p className="mt-2 text-xs text-muted-foreground">Fees are added at checkout. A tip, if you add one, is not included in these fees.</p>
           <Link
             href="/checkout"
             className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316]"

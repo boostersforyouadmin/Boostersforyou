@@ -37,6 +37,8 @@ export default function AdminSellersPage() {
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [staff, setStaff] = useState<StaffApplication[] | null>(null);
   const [error, setError] = useState("");
+  const [refundId, setRefundId] = useState("");
+  const [refundNote, setRefundNote] = useState("");
 
   async function load(email: string) {
     const response = await fetch("/api/marketplace?view=admin", { headers: { "x-bfy-email": email } });
@@ -65,6 +67,18 @@ export default function AdminSellersPage() {
       body: JSON.stringify({ action: "review", id, status }),
     });
     await load(user.email);
+  }
+
+  async function refund() {
+    if (!user) return;
+    setRefundNote("");
+    const response = await fetch("/api/stripe/refund", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-bfy-email": user.email },
+      body: JSON.stringify({ id: refundId.trim() }),
+    });
+    const body = await response.json();
+    setRefundNote(response.ok ? "Refund sent." : body.error ?? "Could not refund that order.");
   }
 
   async function reviewStaff(id: string, status: "approved" | "rejected") {
@@ -108,6 +122,19 @@ export default function AdminSellersPage() {
           </article>
         ))}
       </div>
+      <h2 className="mt-8 text-xl font-extrabold text-white">Refund an order</h2>
+      <p className="mt-2 text-sm text-[#c5ced6]">Refunds work only before the seller has been paid. Enter the order id.</p>
+      <form
+        className="mt-3 flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void refund();
+        }}
+      >
+        <input value={refundId} onChange={(event) => setRefundId(event.target.value)} placeholder="Order id" className="h-10 min-w-48 flex-1 rounded-lg border border-white/10 bg-[#171a21] px-3 text-sm text-white" />
+        <button type="submit" className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Refund</button>
+      </form>
+      {refundNote ? <p className="mt-2 text-sm text-[#c5ced6]">{refundNote}</p> : null}
       <h2 className="mt-8 text-xl font-extrabold text-white">Marketplace applications</h2>
       <div className="mt-3 space-y-3">
         {(applications ?? []).map((application) => (

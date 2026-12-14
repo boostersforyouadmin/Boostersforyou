@@ -39,11 +39,11 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
       body: JSON.stringify({ action: "book", listingId: listing.id, buyerName: user.name, tipUsd: tip.trim() === "" ? undefined : Number(tip) }),
     });
     const body = await response.json();
-    if (!response.ok) {
-      setError(body.error ?? "Could not book that session.");
+    if (!response.ok || !body.url) {
+      setError(body.error ?? "Payments coming soon");
       return;
     }
-    router.push(`/coaching/orders/${body.order.id}`);
+    window.location.href = body.url;
   }
 
   return (

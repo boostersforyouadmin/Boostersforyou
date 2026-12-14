@@ -7,10 +7,10 @@
 export const PAYMENT_MODE = "manual" as const;
 
 export type HeldPayment = {
-  mode: typeof PAYMENT_MODE;
+  mode: typeof PAYMENT_MODE | "stripe";
   state: "held" | "released";
   amountUsd: number;
-  label: "Test mode. No card was charged.";
+  label: string;
 };
 
 export function holdPayment(amountUsd: number): HeldPayment {

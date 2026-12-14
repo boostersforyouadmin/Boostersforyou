@@ -1,11 +1,10 @@
 import { connection } from "next/server";
 
-import { notifyDiscordCurrencyOrder, notifyDiscordSellerApplication } from "@/lib/discord-order";
+import { notifyDiscordSellerApplication } from "@/lib/discord-order";
 import {
   applyToSell,
   getBoostOrder,
   getMarketplaceOrder,
-  placeBoostOrder,
   registerSeller,
   saveAccountListing,
   setAccountListingPaused,
@@ -13,7 +12,6 @@ import {
   listApplications,
   listPublicListings,
   addCurrencyTip,
-  placeCurrencyOrder,
   reviewApplication,
   saveBoostListing,
   saveListing,
@@ -23,6 +21,7 @@ import {
   updateBoostOrder,
   updateOrder,
 } from "@/lib/marketplace-store";
+import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 
 function emailOf(request: Request, body?: { email?: string }) {
   return (request.headers.get("x-bfy-email") || body?.email || "").trim().toLowerCase();
@@ -146,21 +145,37 @@ export async function POST(request: Request) {
     return Response.json({ listing: result.listing });
   }
 
-  if (action === "buy-boost") {
-    const result = await placeBoostOrder({
+  if (action === "buy-account") {
+    const result = await startListingCheckout({
+      kind: "accounts",
       buyerEmail: email,
       buyerName: text(body.buyerName) || email,
       listingId: text(body.listingId),
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
+      method: body.method,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
-    return Response.json({ order: result.order });
+    return Response.json({ url: result.url });
+  }
+
+  if (action === "buy-boost") {
+    const result = await startListingCheckout({
+      kind: "boosting",
+      buyerEmail: email,
+      buyerName: text(body.buyerName) || email,
+      listingId: text(body.listingId),
+      tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
+      method: body.method,
+    });
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ url: result.url });
   }
 
   if (action === "boost-sent" || action === "boost-confirm" || action === "boost-dispute") {
     const verb = action === "boost-sent" ? "sent" : action === "boost-confirm" ? "confirm" : "dispute";
     const result = await updateBoostOrder(text(body.id), email, verb);
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    if ("payout" in result && result.payout) await processDuePayouts();
     return Response.json({ order: result.order });
   }
 
@@ -171,24 +186,17 @@ export async function POST(request: Request) {
   }
 
   if (action === "buy") {
-    const result = await placeCurrencyOrder({
+    const result = await startListingCheckout({
+      kind: "currency",
       buyerEmail: email,
       buyerName: text(body.buyerName) || email,
       listingId: text(body.listingId),
       amount: num(body.amount),
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
+      method: body.method,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
-    const order = result.order;
-    if ("orderId" in order) {
-      await notifyDiscordCurrencyOrder({
-        orderId: order.orderId,
-        gameName: order.gameName,
-        summary: `${order.amount} ${order.currency} · ${order.server} · ${order.deliveryMethod}`,
-        totalUsd: order.totalUsd,
-      });
-    }
-    return Response.json({ order });
+    return Response.json({ url: result.url });
   }
 
   if (action === "tip") {
@@ -200,6 +208,7 @@ export async function POST(request: Request) {
   if (action === "sent" || action === "confirm" || action === "dispute") {
     const result = await updateOrder(text(body.id), email, action);
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    if ("payout" in result && result.payout) await processDuePayouts();
     return Response.json({ order: result.order });
   }
 

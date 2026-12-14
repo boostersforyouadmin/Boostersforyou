@@ -54,7 +54,7 @@ type CurrencyOrder = {
   deliveryMethod: string;
   totalUsd: number;
   netUsd?: number;
-  status: "held" | "delivering" | "delivered" | "released" | "disputed";
+  status: "pending_payment" | "paid" | "in_progress" | "delivered" | "completed" | "refunded" | "disputed" | "held" | "delivering" | "released";
 };
 
 type CoachOrder = CurrencyOrder & { title?: string };
@@ -195,7 +195,7 @@ export function SellerHub() {
           />
         ) : null}
         {view === "orders" ? <Orders email={user.email} currencyOrders={currencyOrders} coachOrders={coachOrders} onChange={() => load(user.email)} /> : null}
-        {view === "payouts" ? <Payouts seller={seller?.balance} coach={coach?.balance} top={seller?.stats.topRanked} /> : null}
+        {view === "payouts" ? <Payouts seller={seller?.balance} coach={coach?.balance} top={seller?.stats.topRanked} email={user.email} /> : null}
         {view === "messages" ? <p className="mt-8 text-sm text-[#c5ced6]">No messages yet.</p> : null}
       </div>
     </div>
@@ -379,9 +379,9 @@ function Orders({ email, currencyOrders, coachOrders, onChange }: { email: strin
     ...currencyOrders.map((order) => ({ ...order, kind: "currency" as const, item: `${order.gameName} ${order.currency}`, detail: `${order.amount.toLocaleString()} · ${order.deliveryMethod}` })),
     ...coachOrders.map((order) => ({ ...order, kind: "coaching" as const, item: order.title || order.gameName, detail: "Coaching session" })),
   ].filter((order) => {
-    if (filter === "To deliver") return order.status === "held";
-    if (filter === "Delivering") return order.status === "delivering";
-    if (filter === "Completed") return order.status === "delivered" || order.status === "released";
+    if (filter === "To deliver") return order.status === "held" || order.status === "paid";
+    if (filter === "Delivering") return order.status === "delivering" || order.status === "in_progress";
+    if (filter === "Completed") return order.status === "delivered" || order.status === "released" || order.status === "completed";
     if (filter === "Disputed") return order.status === "disputed";
     return true;
   });
@@ -393,7 +393,8 @@ function Orders({ email, currencyOrders, coachOrders, onChange }: { email: strin
     });
     onChange();
   }
-  const label = (status: string) => status === "held" ? "To deliver" : status === "delivering" ? "Delivering" : status === "disputed" ? "Disputed" : "Completed";
+  const label = (status: string) =>
+    status === "held" || status === "paid" ? "To deliver" : status === "delivering" || status === "in_progress" ? "Delivering" : status === "disputed" ? "Disputed" : status === "refunded" ? "Refunded" : status === "pending_payment" ? "Awaiting payment" : "Completed";
   return (
     <section className="mt-6">
       <h1 className="text-4xl font-extrabold text-white">Sold orders</h1>
@@ -413,7 +414,7 @@ function Orders({ email, currencyOrders, coachOrders, onChange }: { email: strin
                 <td><Price usd={order.totalUsd} /></td>
                 <td>{order.netUsd != null ? <Price usd={order.netUsd} /> : "—"}</td>
                 <td>{label(order.status)}</td>
-                <td>{order.status === "held" ? <button type="button" onClick={() => sent(order.kind, order.id)} className="h-9 rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Mark sent</button> : null}</td>
+                <td>{order.status === "held" || order.status === "paid" ? <button type="button" onClick={() => sent(order.kind, order.id)} className="h-9 rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Mark sent</button> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -423,7 +424,49 @@ function Orders({ email, currencyOrders, coachOrders, onChange }: { email: strin
   );
 }
 
-function Payouts({ seller, coach, top }: { seller?: PayoutBalance; coach?: PayoutBalance; top?: boolean }) {
+function PayoutSetup({ email }: { email: string }) {
+  const [ready, setReady] = useState<boolean | null>(null);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    void fetch("/api/stripe/connect", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-bfy-email": email },
+      body: JSON.stringify({ action: "status" }),
+    })
+      .then((response) => response.json())
+      .then((body) => setReady(Boolean(body.connect?.ready)))
+      .catch(() => setReady(false));
+  }, [email]);
+
+  async function start() {
+    setMessage("");
+    const response = await fetch("/api/stripe/connect", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-bfy-email": email },
+      body: JSON.stringify({ action: "onboard" }),
+    });
+    const body = await response.json();
+    if (!response.ok || !body.url) {
+      setMessage(body.error ?? "Payments coming soon");
+      return;
+    }
+    window.location.href = body.url;
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <p className="font-bold text-white">{ready ? "Stripe payouts are enabled." : "Connect Stripe to receive orders."}</p>
+      <p className="mt-1 text-sm text-[#c5ced6]">Buyers can pay you only after charges and payouts are both enabled.</p>
+      <button type="button" onClick={() => void start()} className="mt-3 h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+        Set up payouts
+      </button>
+      {message ? <p className="mt-2 text-sm text-amber-300">{message}</p> : null}
+    </div>
+  );
+}
+
+function Payouts({ seller, coach, top, email }: { seller?: PayoutBalance; coach?: PayoutBalance; top?: boolean; email: string }) {
   const pending = (seller?.pendingUsd ?? 0) + (coach?.pendingUsd ?? 0);
   const available = (seller?.availableUsd ?? 0) + (coach?.availableUsd ?? 0);
   return (
@@ -435,6 +478,7 @@ function Payouts({ seller, coach, top }: { seller?: PayoutBalance; coach?: Payou
         <Stat label="Available" value={<Price usd={available} />} note={seller?.nextPayout ?? coach?.nextPayout ?? "Next payout Monday"} />
       </div>
       <p className="mt-3">{seller?.reason ?? "Withdrawals open after 5 completed orders and 7 days on the account. Payouts then run weekly."}</p>
+      <PayoutSetup email={email} />
     </section>
   );
 }

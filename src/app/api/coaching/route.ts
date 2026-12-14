@@ -7,10 +7,10 @@ import {
   listApplications,
   listCoachingListings,
   addCoachingTip,
-  placeCoachingOrder,
   saveCoachingListing,
   updateCoachingOrder,
 } from "@/lib/marketplace-store";
+import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 import { mutateStore } from "@/lib/marketplace-db";
 
 function emailOf(request: Request, body?: { email?: string }) {
@@ -74,14 +74,16 @@ export async function POST(request: Request) {
   }
 
   if (action === "book") {
-    const result = await placeCoachingOrder({
+    const result = await startListingCheckout({
+      kind: "coaching",
       buyerEmail: email,
       buyerName: text(body.buyerName) || email,
       listingId: text(body.listingId),
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
+      method: body.method,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
-    return Response.json({ order: result.order });
+    return Response.json({ url: result.url });
   }
 
   if (action === "tip") {
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
   if (action === "sent" || action === "confirm" || action === "dispute") {
     const result = await updateCoachingOrder(text(body.id), email, action);
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    if ("payout" in result && result.payout) await processDuePayouts();
     return Response.json({ order: result.order });
   }
 

@@ -112,9 +112,66 @@ export function paymentFeeUsd(method: BuyerPaymentMethod, subtotalUsd: number) {
   return roundMoney(Math.max(0, subtotalUsd) * spec.rate + spec.fixedUsd);
 }
 
+export type CheckoutQuote = {
+  subtotalUsd: number;
+  handlingFeeUsd: number;
+  paymentFeeUsd: number;
+  tipUsd: number;
+  totalUsd: number;
+};
+
 /** Buyer total. Tips are added after fees. Seller earnings use the subtotal only. */
+export function checkoutQuote(subtotalUsd: number, method: BuyerPaymentMethod, tipUsd = 0): CheckoutQuote {
+  const subtotal = roundMoney(Math.max(0, subtotalUsd));
+  const handlingFee = handlingFeeUsd(subtotal);
+  const paymentFee = paymentFeeUsd(method, subtotal);
+  const tip = tipPayout(tipUsd);
+  return {
+    subtotalUsd: subtotal,
+    handlingFeeUsd: handlingFee,
+    paymentFeeUsd: paymentFee,
+    tipUsd: tip,
+    totalUsd: roundMoney(subtotal + handlingFee + paymentFee + tip),
+  };
+}
+
 export function checkoutTotalUsd(subtotalUsd: number, method: BuyerPaymentMethod, tipUsd = 0) {
-  return roundMoney(subtotalUsd + handlingFeeUsd(subtotalUsd) + paymentFeeUsd(method, subtotalUsd) + Math.max(0, tipUsd));
+  return checkoutQuote(subtotalUsd, method, tipUsd).totalUsd;
+}
+
+/** What the seller receives: their share of the subtotal, plus the whole tip. */
+export function sellerTransferUsd(subtotalUsd: number, tipUsd: number, completedSales: number, positiveRate: number) {
+  const subtotal = roundMoney(Math.max(0, subtotalUsd));
+  const keep = 1 - commissionRate(completedSales, positiveRate);
+  return roundMoney(roundMoney(subtotal * keep) + tipPayout(tipUsd));
+}
+
+export function usdToCents(amountUsd: number) {
+  return Math.round(roundMoney(amountUsd) * 100);
+}
+
+/** Line items whose cents add up to the quote total, so Stripe charges the amount shown. */
+export function quoteLineItems(quote: CheckoutQuote) {
+  const rows = [
+    { name: "Subtotal", amountUsd: quote.subtotalUsd },
+    { name: "Order handling fee", amountUsd: quote.handlingFeeUsd },
+    { name: "Payment fee", amountUsd: quote.paymentFeeUsd },
+    { name: "Tip", amountUsd: quote.tipUsd },
+  ].filter((row) => row.amountUsd > 0);
+  const cents = rows.map((row) => usdToCents(row.amountUsd));
+  const drift = usdToCents(quote.totalUsd) - cents.reduce((sum, value) => sum + value, 0);
+  if (cents.length > 0 && drift !== 0) cents[cents.length - 1] += drift;
+  return rows.map((row, index) => ({ name: row.name, amountCents: cents[index] }));
+}
+
+/** In-game currency stays off until Stripe accepts it. Set CURRENCY_PAYMENTS_ENABLED=true to turn it on. */
+export function currencyPaymentsEnabled() {
+  return process.env.CURRENCY_PAYMENTS_ENABLED === "true";
+}
+
+/** Account checkout is on unless ACCOUNTS_PAYMENTS_ENABLED is exactly "false". */
+export function accountsPaymentsEnabled() {
+  return process.env.ACCOUNTS_PAYMENTS_ENABLED !== "false";
 }
 
 /** After verification, a refund returns the subtotal and the payment fee. The handling fee stays with the site. */

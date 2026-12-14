@@ -20,7 +20,7 @@ type OrderView = {
   deliveryMethod: string;
   deliveryTime: string;
   totalUsd: number;
-  status: "held" | "delivering" | "delivered" | "released" | "disputed";
+  status: "pending_payment" | "paid" | "in_progress" | "delivered" | "completed" | "refunded" | "disputed" | "held" | "delivering" | "released";
   releaseAt: string;
   payment: { label: string; state: string };
   feeRate?: number;
@@ -30,6 +30,11 @@ type OrderView = {
 };
 
 const labels: Record<OrderView["status"], string> = {
+  pending_payment: "Awaiting payment",
+  paid: "Paid",
+  in_progress: "In progress",
+  completed: "Completed",
+  refunded: "Refunded",
   held: "Payment held",
   delivering: "Delivering",
   delivered: "Delivered",
@@ -93,7 +98,7 @@ export function CurrencyOrder({ id }: { id: string }) {
   if (!order) return <article className="mx-auto max-w-xl px-4 pt-5 pb-10 text-[#c5ced6]">That order was not found.</article>;
   const seller = user?.email === order.sellerEmail;
   const buyer = user?.email === order.buyerEmail;
-  const open = order.status === "held" || order.status === "delivering";
+  const open = order.status === "held" || order.status === "delivering" || order.status === "paid" || order.status === "in_progress" || order.status === "delivered";
   const paidOut = order.payment.state === "released";
 
   return (
@@ -120,7 +125,7 @@ export function CurrencyOrder({ id }: { id: string }) {
           </form>
         ) : null}
         {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
-        {seller && order.status === "held" ? <button type="button" onClick={() => act("sent")} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] font-bold text-[#041316]">Mark as sent</button> : null}
+        {seller && (order.status === "held" || order.status === "paid") ? <button type="button" onClick={() => act("sent")} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] font-bold text-[#041316]">Mark as sent</button> : null}
         {buyer && open ? <button type="button" onClick={() => act("confirm")} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] font-bold text-[#041316]">Confirm delivery</button> : null}
         {(buyer || seller) && open ? <button type="button" onClick={() => act("dispute")} className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-rose-300/50 font-bold text-rose-200">Dispute</button> : null}
       </section>

@@ -60,11 +60,11 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
       body: JSON.stringify({ action: "buy", listingId: buying.id, amount, buyerName: user.name, tipUsd: tip.trim() === "" ? undefined : Number(tip) }),
     });
     const body = await response.json();
-    if (!response.ok) {
-      setError(body.error ?? "Could not place the order.");
+    if (!response.ok || !body.url) {
+      setError(body.error ?? "Checkout coming soon");
       return;
     }
-    router.push(`/currency/orders/${body.order.id}`);
+    window.location.href = body.url;
   }
 
   return (

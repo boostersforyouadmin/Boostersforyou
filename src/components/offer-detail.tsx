@@ -9,6 +9,7 @@ import { Price } from "@/components/price";
 import { SellerStatus } from "@/components/seller-status";
 import { useAuth } from "@/lib/auth";
 import type { MarketOffer } from "@/lib/buyer-market";
+import { checkoutQuote, type BuyerPaymentMethod } from "@/lib/marketplace-config";
 
 export function OfferDetail({ kind, id }: { kind: string; id: string }) {
   const [offer, setOffer] = useState<MarketOffer | null | undefined>(undefined);
@@ -72,16 +73,27 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
   const { user } = useAuth();
   const router = useRouter();
   const [qty, setQty] = useState(offer.currency?.min ?? 1);
+  const [method, setMethod] = useState<BuyerPaymentMethod>("card");
+  const [payments, setPayments] = useState<{ payments: boolean; currency: boolean; accounts: boolean } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const unitPrice = offer.priceUsd ?? 0;
   const total = offer.currency ? (qty / offer.currency.per) * unitPrice : unitPrice;
+  const quote = checkoutQuote(total, method);
+  const closed = offer.buy === "currency" ? payments?.currency === false : offer.buy === "account" ? payments?.accounts === false : false;
+  const unavailable = payments ? !payments.payments || closed : false;
+
+  useEffect(() => {
+    void fetch("/api/stripe/config")
+      .then((response) => response.json())
+      .then((body) => setPayments(body))
+      .catch(() => setPayments({ payments: false, currency: false, accounts: true }));
+  }, []);
 
   async function buy() {
     setError("");
-    if (offer.buy === "account") {
-      const opened = openDesk(`I want to buy this account: ${offer.title} (${offer.gameName}).`);
-      setError(opened ? "Seller checkout for accounts opens in the site chat." : "Account checkout is not connected on this page yet. Use the chat button to ask the desk.");
+    if (unavailable) {
+      setError(closed ? "Checkout coming soon" : "Payments coming soon");
       return;
     }
     if (!user) {
@@ -95,29 +107,42 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
       headers: { "content-type": "application/json", "x-bfy-email": user.email },
       body: JSON.stringify(
         offer.buy === "currency"
-          ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name }
+          ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name, method }
           : offer.buy === "boosting"
-            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name }
-            : { action: "book", listingId: offer.id, buyerName: user.name },
+            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method }
+            : offer.buy === "account"
+              ? { action: "buy-account", listingId: offer.id, buyerName: user.name, method }
+              : { action: "book", listingId: offer.id, buyerName: user.name, method },
       ),
     });
     const body = await response.json();
     setBusy(false);
-    if (!response.ok) {
-      setError(body.error ?? "Could not place the order.");
+    if (!response.ok || !body.url) {
+      setError(body.error ?? (closed ? "Checkout coming soon" : "Payments coming soon"));
       return;
     }
-    const next = offer.buy === "currency" ? `/currency/orders/${body.order.id}` : offer.buy === "boosting" ? `/boosting/orders/${body.order.id}` : `/coaching/orders/${body.order.id}`;
-    router.push(next);
+    window.location.href = body.url;
   }
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
       <p className="text-sm text-[#c5ced6]">Price</p>
       <p className="mt-1 text-4xl font-extrabold text-white">
-        <Price usd={offer.currency ? total : unitPrice} />
+        <Price usd={quote.totalUsd} />
+      </p>
+      <p className="mt-1 text-xs text-[#c5ced6]">
+        Subtotal <Price usd={quote.subtotalUsd} /> · handling <Price usd={quote.handlingFeeUsd} /> · payment fee <Price usd={quote.paymentFeeUsd} />
       </p>
       {offer.priceNote ? <p className="mt-1 text-xs text-[#c5ced6]">{offer.priceNote}</p> : null}
+      <label className="mt-3 block text-xs text-[#c5ced6]">
+        Payment method
+        <select value={method} onChange={(event) => setMethod(event.target.value as BuyerPaymentMethod)} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-[#10141b] px-2 text-sm text-white">
+          <option value="card">Card (Visa/Mastercard)</option>
+          <option value="amex">Amex</option>
+          <option value="apple_pay">Apple Pay</option>
+          <option value="google_pay">Google Pay</option>
+        </select>
+      </label>
       <div className="mt-4 flex items-center justify-between rounded-xl bg-[#10141b] px-2 py-1">
         <button type="button" onClick={() => setQty((value) => Math.max(offer.currency?.min ?? 1, value - (offer.currency?.min ?? 1)))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
           −
@@ -132,8 +157,8 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
           +
         </button>
       </div>
-      <button type="button" onClick={() => void buy()} disabled={busy} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:opacity-60">
-        {busy ? "Placing order…" : "Buy now"}
+      <button type="button" onClick={() => void buy()} disabled={busy || unavailable} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:opacity-60">
+        {busy ? "Opening checkout…" : unavailable ? (closed ? "Checkout coming soon" : "Payments coming soon") : "Pay now"}
       </button>
       {error ? <p className="mt-3 text-sm text-[#c5ced6]">{error}</p> : null}
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
@@ -24,8 +24,16 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
   const [tip, setTip] = useState("");
+  const [live, setLive] = useState(false);
 
-  function submit(event: React.FormEvent) {
+  useEffect(() => {
+    void fetch("/api/stripe/config")
+      .then((response) => response.json())
+      .then((body) => setLive(Boolean(body.payments)))
+      .catch(() => setLive(false));
+  }, []);
+
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (items.length === 0) {
       setError("Add a service before checkout.");
@@ -59,6 +67,28 @@ export default function CheckoutPage() {
     const tipUsdForTotal = convertToUsd(tipAud, "AUD");
     const totalUsd = checkoutTotalUsd(subtotalUsd, paymentMethod, tipUsdForTotal);
     setError("");
+    if (live) {
+      const response = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-bfy-email": email.trim() },
+        body: JSON.stringify({
+          kind: "cart",
+          buyerName: name.trim(),
+          email: email.trim(),
+          summary: items.map((item) => `${item.gameName} ${item.serviceName}`).join(", "),
+          subtotalUsd,
+          tipUsd: tipUsdForTotal,
+          method: paymentMethod,
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.url) {
+        setError(body.error ?? "Payments coming soon");
+        return;
+      }
+      window.location.href = body.url;
+      return;
+    }
     setSavedTotal(totalUsd);
     setOrderId(nextOrderId);
     recordCheckoutOrders(items, nextOrderId, tipAud);
@@ -118,7 +148,7 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1.1fr_0.9fr]">
       <form onSubmit={submit} className="rounded-3xl border border-border bg-[#171a21] p-5 shadow-sm" noValidate>
-        <p className="rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Payments coming soon. This form does not take a card.</p>
+        {live ? null : <p className="rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Payments coming soon. This form does not take a card.</p>}
         <h1 className="mt-4 text-2xl font-extrabold">Checkout</h1>
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
         <label className="mt-4 block text-sm font-medium" htmlFor="name">Name</label>
@@ -130,7 +160,7 @@ export default function CheckoutPage() {
         <label className="mt-4 block text-sm font-medium" htmlFor="discord">Discord</label>
         <input id="discord" value={discord} onChange={(event) => setDiscord(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" placeholder="Optional" />
         <button type="submit" className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316]">
-          Place example order
+          {live ? "Pay now" : "Place example order"}
         </button>
       </form>
       <aside className="rounded-3xl border border-border bg-[#171a21] p-5 shadow-sm">

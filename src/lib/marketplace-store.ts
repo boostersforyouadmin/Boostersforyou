@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
-import { AUTO_RELEASE_HOURS, boostingKeep, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
+import { AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
 import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
@@ -101,7 +101,7 @@ export type CoachingOrder = {
   deliveredAt?: string;
   releasedAt?: string;
   disputedAt?: string;
-};
+} & StripeChargeFields;
 
 export type BoostListing = {
   id: string;
@@ -147,7 +147,7 @@ export type BoostOrder = {
   deliveredAt?: string;
   releasedAt?: string;
   disputedAt?: string;
-};
+} & StripeChargeFields;
 
 export type AccountListing = {
   id: string;
@@ -181,7 +181,29 @@ export type SellerListing = {
   createdAt: string;
 };
 
-export type CurrencyOrderStatus = "held" | "delivering" | "delivered" | "released" | "disputed";
+export type CurrencyOrderStatus =
+  | "pending_payment"
+  | "paid"
+  | "in_progress"
+  | "delivered"
+  | "completed"
+  | "refunded"
+  | "disputed"
+  | "held"
+  | "delivering"
+  | "released";
+
+export type StripeChargeFields = {
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
+  stripeChargeId?: string;
+  stripeTransferId?: string;
+  buyerTotalUsd?: number;
+  handlingFeeUsd?: number;
+  paymentFeeUsd?: number;
+  paymentMethod?: BuyerPaymentMethod;
+  payoutDue?: boolean;
+};
 
 export type MarketplaceOrder = {
   id: string;
@@ -213,7 +235,55 @@ export type MarketplaceOrder = {
   deliveredAt?: string;
   releasedAt?: string;
   disputedAt?: string;
-};
+} & StripeChargeFields;
+
+export type AccountOrder = {
+  id: string;
+  orderId: string;
+  buyerEmail: string;
+  buyerName: string;
+  sellerEmail: string;
+  sellerName: string;
+  listingId: string;
+  gameSlug: string;
+  gameName: string;
+  title: string;
+  totalUsd: number;
+  feeRate: number;
+  feeUsd: number;
+  netUsd: number;
+  tipUsd?: number;
+  tippedAt?: string;
+  status: CurrencyOrderStatus;
+  payment: HeldPayment;
+  createdAt: string;
+  releaseAt: string;
+  sentAt?: string;
+  deliveredAt?: string;
+  releasedAt?: string;
+  disputedAt?: string;
+} & StripeChargeFields;
+
+/** A cart charge with no seller. The platform keeps the payment. */
+export type PlatformCharge = {
+  id: string;
+  orderId: string;
+  buyerEmail: string;
+  buyerName: string;
+  summary: string;
+  totalUsd: number;
+  netUsd: number;
+  feeUsd: number;
+  feeRate: number;
+  tipUsd?: number;
+  status: CurrencyOrderStatus;
+  payment: HeldPayment;
+  createdAt: string;
+  releaseAt: string;
+  releasedAt?: string;
+  disputedAt?: string;
+  sellerEmail?: string;
+} & StripeChargeFields;
 
 export type { Store };
 
@@ -237,9 +307,7 @@ export function isAdminEmail(email: string) {
 }
 
 export function sellerRecord(store: Store, email: string) {
-  const released = store.orders.filter(
-    (order) => order.sellerEmail === email && (order.status === "released" || order.status === "delivered"),
-  );
+  const released = store.orders.filter((order) => order.sellerEmail === email && isCompletedSale(order));
   const disputed = store.orders.filter((order) => order.sellerEmail === email && order.status === "disputed");
   const rated = released.length + disputed.length;
   const positiveRate = rated === 0 ? 0 : released.length / rated;
@@ -248,31 +316,48 @@ export function sellerRecord(store: Store, email: string) {
 
 /** Completed sales across boosting, coaching, accounts, and currency. One record decides the 8% / 4% fee. */
 export function sellerFeeRecord(store: Store, email: string) {
-  const done = (order: { sellerEmail: string; status: string }) =>
-    order.sellerEmail === email && (order.status === "released" || order.status === "delivered");
+  const done = (order: { sellerEmail: string; status: string; releasedAt?: string }) =>
+    order.sellerEmail === email && isCompletedSale(order);
   const disputed = (order: { sellerEmail: string; status: string }) => order.sellerEmail === email && order.status === "disputed";
   const jobs = (store.boostJobs ?? []).filter((job) => job.claimedByEmail === email && job.status === "completed").length;
   const completed =
     store.orders.filter(done).length +
     (store.coachingOrders ?? []).filter(done).length +
     (store.boostOrders ?? []).filter(done).length +
+    (store.accountOrders ?? []).filter(done).length +
     jobs;
   const rated =
     completed +
     store.orders.filter(disputed).length +
     (store.coachingOrders ?? []).filter(disputed).length +
-    (store.boostOrders ?? []).filter(disputed).length;
+    (store.boostOrders ?? []).filter(disputed).length +
+    (store.accountOrders ?? []).filter(disputed).length;
   const positiveRate = rated === 0 ? 0 : completed / rated;
   return { completedSales: completed, positiveRate, topRanked: isTopRanked(completed, positiveRate) };
 }
 
+function isCompletedSale(order: { status: string; releasedAt?: string }) {
+  if (order.status === "completed" || order.status === "released") return true;
+  return order.status === "delivered" && Boolean(order.releasedAt);
+}
+
 function settle(store: Store, now = Date.now()) {
   let changed = false;
-  for (const order of [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? [])]) {
-    if ((order.status === "held" || order.status === "delivering") && Date.parse(order.releaseAt) <= now) {
+  const sales = [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? []), ...(store.accountOrders ?? [])];
+  for (const order of sales) {
+    if ((order.status === "held" || order.status === "delivering") && !order.stripePaymentIntentId && Date.parse(order.releaseAt) <= now) {
       order.status = "released";
       order.releasedAt = new Date(now).toISOString();
       order.payment = releasePayment(order.payment);
+      changed = true;
+    }
+    if (
+      order.stripePaymentIntentId &&
+      !order.stripeTransferId &&
+      (order.status === "paid" || order.status === "in_progress" || order.status === "delivered") &&
+      Date.parse(order.releaseAt) <= now
+    ) {
+      order.payoutDue = true;
       changed = true;
     }
   }
@@ -280,8 +365,8 @@ function settle(store: Store, now = Date.now()) {
 }
 
 export function combinedSellerStats(store: Store, email: string) {
-  const released = (order: { sellerEmail: string; status: string }) =>
-    order.sellerEmail === email && (order.status === "released" || order.status === "delivered");
+  const released = (order: { sellerEmail: string; status: string; releasedAt?: string }) =>
+    order.sellerEmail === email && isCompletedSale(order);
   const disputed = (order: { sellerEmail: string; status: string }) => order.sellerEmail === email && order.status === "disputed";
   const completed = store.orders.filter(released).length + (store.coachingOrders ?? []).filter(released).length;
   const rated = completed + store.orders.filter(disputed).length + (store.coachingOrders ?? []).filter(disputed).length;
@@ -529,6 +614,21 @@ export async function getMarketplaceOrder(id: string, viewerEmail: string) {
   });
 }
 
+function finishedStatus(status: string) {
+  return status === "delivered" || status === "released" || status === "completed" || status === "refunded" || status === "disputed";
+}
+
+function queueStripePayout<T extends { status: CurrencyOrderStatus; stripeTransferId?: string; payoutDue?: boolean; deliveredAt?: string }>(order: T, blocked: string) {
+  if (order.stripeTransferId || order.status === "completed") return { ok: true as const, order, payout: false as const };
+  if (order.status !== "paid" && order.status !== "in_progress" && order.status !== "delivered") {
+    return { ok: false as const, error: blocked };
+  }
+  order.status = "delivered";
+  order.deliveredAt = order.deliveredAt ?? new Date().toISOString();
+  order.payoutDue = true;
+  return { ok: true as const, order, payout: true as const };
+}
+
 export async function updateOrder(id: string, actorEmail: string, action: "sent" | "confirm" | "dispute") {
   return mutateStore((store) => {
     settle(store);
@@ -538,11 +638,20 @@ export async function updateOrder(id: string, actorEmail: string, action: "sent"
   const now = new Date().toISOString();
   if (action === "sent") {
     if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the seller can mark this sent." };
-    if (order.status !== "held") return { ok: false as const, error: "This order is not waiting to be sent." };
-    order.status = "delivering";
-    order.sentAt = now;
+    if (order.status === "paid") {
+      order.status = "in_progress";
+      order.sentAt = now;
+    } else if (order.status === "held") {
+      order.status = "delivering";
+      order.sentAt = now;
+    } else return { ok: false as const, error: "This order is not waiting to be sent." };
   } else if (action === "confirm") {
     if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm delivery." };
+    if (order.stripePaymentIntentId) {
+      const queued = queueStripePayout(order, "This order cannot be confirmed.");
+      if (!queued.ok) return queued;
+      return { ok: true as const, order: viewOrder(order, actor), payout: queued.payout };
+    }
     if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This order cannot be confirmed." };
     order.status = "delivered";
     order.deliveredAt = now;
@@ -550,8 +659,9 @@ export async function updateOrder(id: string, actorEmail: string, action: "sent"
     order.payment = releasePayment(order.payment);
   } else {
     if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or seller can dispute." };
-    if (order.status === "delivered" || order.status === "released" || order.status === "disputed") return { ok: false as const, error: "This order cannot be disputed." };
+    if (finishedStatus(order.status)) return { ok: false as const, error: "This order cannot be disputed." };
     order.status = "disputed";
+    order.payoutDue = false;
     order.disputedAt = now;
     const listing = store.listings.find((item) => item.id === order.listingId);
       if (listing) listing.stock += order.amount;
@@ -687,11 +797,20 @@ export async function updateCoachingOrder(id: string, actorEmail: string, action
     const now = new Date().toISOString();
     if (action === "sent") {
       if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the coach can mark this started." };
-      if (order.status !== "held") return { ok: false as const, error: "This session is not waiting to start." };
-      order.status = "delivering";
-      order.sentAt = now;
+      if (order.status === "paid") {
+        order.status = "in_progress";
+        order.sentAt = now;
+      } else if (order.status === "held") {
+        order.status = "delivering";
+        order.sentAt = now;
+      } else return { ok: false as const, error: "This session is not waiting to start." };
     } else if (action === "confirm") {
       if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm the session." };
+      if (order.stripePaymentIntentId) {
+        const queued = queueStripePayout(order, "This session cannot be confirmed.");
+        if (!queued.ok) return queued;
+        return { ok: true as const, order: viewCoachingOrder(order, actor), payout: queued.payout };
+      }
       if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This session cannot be confirmed." };
       order.status = "delivered";
       order.deliveredAt = now;
@@ -699,8 +818,9 @@ export async function updateCoachingOrder(id: string, actorEmail: string, action
       order.payment = releasePayment(order.payment);
     } else {
       if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or coach can dispute." };
-      if (order.status === "delivered" || order.status === "released" || order.status === "disputed") return { ok: false as const, error: "This session cannot be disputed." };
+      if (finishedStatus(order.status)) return { ok: false as const, error: "This session cannot be disputed." };
       order.status = "disputed";
+      order.payoutDue = false;
       order.disputedAt = now;
     }
     return { ok: true as const, order: viewCoachingOrder(order, actor) };
@@ -734,7 +854,7 @@ function pushOrderEarnings(
   email: string,
 ) {
   if (order.sellerEmail !== email) return;
-  if (order.status !== "delivered" && order.status !== "released") return;
+  if (!isCompletedSale(order)) return;
   const completedAt = completedAtOf(order);
   completed.push({ netUsd: order.netUsd, completedAt });
   const tip = tipPayout(order.tipUsd ?? 0);
@@ -749,6 +869,7 @@ function balanceFor(store: Store, email: string, kind: "seller" | "coach" | "boo
   if (kind === "seller") {
     for (const order of store.orders) pushOrderEarnings(completed, order, email);
     for (const order of store.boostOrders ?? []) pushOrderEarnings(completed, order, email);
+    for (const order of store.accountOrders ?? []) pushOrderEarnings(completed, order, email);
   }
   if (kind === "coach") {
     for (const order of store.coachingOrders ?? []) pushOrderEarnings(completed, order, email);
@@ -1147,11 +1268,20 @@ export async function updateBoostOrder(id: string, actorEmail: string, action: "
     const now = new Date().toISOString();
     if (action === "sent") {
       if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the seller can mark this sent." };
-      if (order.status !== "held") return { ok: false as const, error: "This order is not waiting to start." };
-      order.status = "delivering";
-      order.sentAt = now;
+      if (order.status === "paid") {
+        order.status = "in_progress";
+        order.sentAt = now;
+      } else if (order.status === "held") {
+        order.status = "delivering";
+        order.sentAt = now;
+      } else return { ok: false as const, error: "This order is not waiting to start." };
     } else if (action === "confirm") {
       if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm the order." };
+      if (order.stripePaymentIntentId) {
+        const queued = queueStripePayout(order, "This order cannot be confirmed.");
+        if (!queued.ok) return queued;
+        return { ok: true as const, order: viewBoostOrder(order, actor), payout: queued.payout };
+      }
       if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This order cannot be confirmed." };
       order.status = "delivered";
       order.deliveredAt = now;
@@ -1159,10 +1289,222 @@ export async function updateBoostOrder(id: string, actorEmail: string, action: "
       order.payment = releasePayment(order.payment);
     } else {
       if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or seller can dispute." };
-      if (order.status === "delivered" || order.status === "released" || order.status === "disputed") return { ok: false as const, error: "This order cannot be disputed." };
+      if (finishedStatus(order.status)) return { ok: false as const, error: "This order cannot be disputed." };
       order.status = "disputed";
+      order.payoutDue = false;
       order.disputedAt = now;
     }
     return { ok: true as const, order: viewBoostOrder(order, actor) };
+  });
+}
+
+type Sale = MarketplaceOrder | CoachingOrder | BoostOrder | AccountOrder | PlatformCharge;
+
+function salesOf(store: Store): Sale[] {
+  return [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? []), ...(store.accountOrders ?? []), ...(store.platformCharges ?? [])];
+}
+
+function findSale(store: Store, match: { id?: string; orderId?: string; sessionId?: string; paymentIntentId?: string }) {
+  return salesOf(store).find((order) => {
+    if (match.id && (order.id === match.id || order.orderId === match.id)) return true;
+    if (match.orderId && order.orderId === match.orderId) return true;
+    if (match.sessionId && order.stripeSessionId === match.sessionId) return true;
+    if (match.paymentIntentId && order.stripePaymentIntentId === match.paymentIntentId) return true;
+    return false;
+  });
+}
+
+function paidLabel() {
+  return { mode: "stripe" as const, state: "held" as const, label: "Paid. Funds stay with the site until delivery is confirmed." };
+}
+
+export async function stampPendingPayment(id: string, quote: { totalUsd: number; handlingFeeUsd: number; paymentFeeUsd: number }, method: BuyerPaymentMethod) {
+  return mutateStore((store) => {
+    const order = findSale(store, { id });
+    if (!order) return { ok: false as const, error: "Order not found." };
+    order.status = "pending_payment";
+    order.buyerTotalUsd = quote.totalUsd;
+    order.handlingFeeUsd = quote.handlingFeeUsd;
+    order.paymentFeeUsd = quote.paymentFeeUsd;
+    order.paymentMethod = method;
+    order.payment = { mode: "stripe", state: "held", amountUsd: quote.totalUsd, label: "Waiting for the card payment." };
+    return { ok: true as const, order };
+  });
+}
+
+export async function attachStripeSession(id: string, sessionId: string) {
+  return mutateStore((store) => {
+    const order = findSale(store, { id });
+    if (!order) return { ok: false as const, error: "Order not found." };
+    order.stripeSessionId = sessionId;
+    return { ok: true as const };
+  });
+}
+
+export async function markStripePaid(match: { sessionId?: string; paymentIntentId?: string; orderId?: string }, paymentIntentId: string, chargeId: string | null) {
+  return mutateStore((store) => {
+    const order = findSale(store, match);
+    if (!order) return { ok: false as const };
+    if (!order.stripePaymentIntentId) order.stripePaymentIntentId = paymentIntentId;
+    if (chargeId && !order.stripeChargeId) order.stripeChargeId = chargeId;
+    if (order.status === "pending_payment" || order.status === "held") {
+      order.status = order.sellerEmail ? "paid" : "completed";
+      order.payment = order.sellerEmail
+        ? { ...paidLabel(), amountUsd: order.buyerTotalUsd ?? order.payment.amountUsd }
+        : { mode: "stripe", state: "released", amountUsd: order.buyerTotalUsd ?? order.payment.amountUsd, label: "Paid to the site." };
+      if (!order.sellerEmail) order.releasedAt = new Date().toISOString();
+    }
+    return { ok: true as const, status: order.status };
+  });
+}
+
+export async function markStripeRefunded(paymentIntentId: string) {
+  return mutateStore((store) => {
+    const order = findSale(store, { paymentIntentId });
+    if (!order || order.status === "refunded") return { ok: true as const };
+    order.status = "refunded";
+    order.payoutDue = false;
+    order.payment = { ...order.payment, mode: "stripe", state: "released", label: "Refunded." };
+    restoreAccountListing(store, order);
+    restoreCurrencyStock(store, order);
+    return { ok: true as const };
+  });
+}
+
+export async function markStripeDisputed(paymentIntentId: string) {
+  return mutateStore((store) => {
+    const order = findSale(store, { paymentIntentId });
+    if (!order || order.status === "disputed") return { ok: true as const };
+    order.status = "disputed";
+    order.payoutDue = false;
+    order.disputedAt = new Date().toISOString();
+    return { ok: true as const };
+  });
+}
+
+export async function listDuePayouts() {
+  return mutateStore((store) => {
+    settle(store);
+    return salesOf(store)
+      .filter((order) => order.payoutDue && order.sellerEmail && order.stripePaymentIntentId && !order.stripeTransferId && order.status !== "disputed" && order.status !== "refunded" && order.status !== "completed")
+      .map((order) => ({
+        id: order.id,
+        orderId: order.orderId,
+        sellerEmail: order.sellerEmail as string,
+        amountUsd: Math.round((order.netUsd + (order.tipUsd ?? 0)) * 100) / 100,
+        paymentIntentId: order.stripePaymentIntentId as string,
+        chargeId: order.stripeChargeId ?? null,
+      }));
+  });
+}
+
+export async function recordStripeTransfer(id: string, transferId: string) {
+  return mutateStore((store) => {
+    const order = findSale(store, { id });
+    if (!order) return { ok: false as const, error: "Order not found." };
+    if (order.stripeTransferId) return { ok: true as const, order };
+    order.stripeTransferId = transferId;
+    order.payoutDue = false;
+    order.status = "completed";
+    order.releasedAt = new Date().toISOString();
+    order.payment = releasePayment({ ...order.payment, label: "Transferred to the seller." });
+    return { ok: true as const, order };
+  });
+}
+
+export async function orderForRefund(id: string) {
+  return mutateStore((store) => {
+    settle(store);
+    const order = findSale(store, { id });
+    if (!order) return { ok: false as const, error: "Order not found." };
+    if (order.stripeTransferId || order.status === "completed" || order.status === "released") {
+      return { ok: false as const, error: "This order was already transferred. Refund it in Stripe only before the transfer." };
+    }
+    if (!order.stripePaymentIntentId) return { ok: false as const, error: "This order has no card payment." };
+    if (order.status === "refunded") return { ok: false as const, error: "This order is already refunded." };
+    return { ok: true as const, paymentIntentId: order.stripePaymentIntentId, orderId: order.orderId };
+  });
+}
+
+function restoreAccountListing(store: Store, order: Sale) {
+  if (!("listingId" in order) || !order.listingId) return;
+  const listing = (store.accountListings ?? []).find((item) => item.id === order.listingId);
+  if (listing) listing.paused = false;
+}
+
+function restoreCurrencyStock(store: Store, order: Sale) {
+  if (!("amount" in order) || !("listingId" in order)) return;
+  const listing = store.listings.find((item) => item.id === order.listingId);
+  if (listing && typeof order.amount === "number") listing.stock += order.amount;
+}
+
+export async function placeAccountOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number }) {
+  return mutateStore((store) => {
+    settle(store);
+    const listing = (store.accountListings ?? []).find((item) => item.id === input.listingId && !item.paused);
+    if (!listing) return { ok: false as const, error: "That account is not available." };
+    const sales = sellerFeeRecord(store, listing.sellerEmail);
+    const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
+    const totalUsd = listing.priceUsd;
+    const tipUsd = cleanTip(input.tipUsd);
+    if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
+    const netUsd = Math.round(totalUsd * (1 - feeRate) * 100) / 100;
+    const now = new Date();
+    const order: AccountOrder = {
+      id: randomUUID(),
+      orderId: orderCode(),
+      buyerEmail: input.buyerEmail.trim().toLowerCase(),
+      buyerName: input.buyerName.trim(),
+      sellerEmail: listing.sellerEmail,
+      sellerName: listing.sellerName,
+      listingId: listing.id,
+      gameSlug: listing.gameSlug,
+      gameName: getGame(listing.gameSlug)?.name ?? listing.gameSlug,
+      title: listing.title,
+      totalUsd,
+      feeRate,
+      feeUsd: Math.round((totalUsd - netUsd) * 100) / 100,
+      netUsd,
+      tipUsd,
+      tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
+      status: "pending_payment",
+      payment: { mode: "stripe", state: "held", amountUsd: totalUsd + tipUsd, label: "Waiting for the card payment." },
+      createdAt: now.toISOString(),
+      releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
+    };
+    listing.paused = true;
+    store.accountOrders ??= [];
+    store.accountOrders.push(order);
+    return { ok: true as const, order };
+  });
+}
+
+export async function createPlatformCharge(input: { buyerEmail: string; buyerName: string; summary: string; subtotalUsd: number; tipUsd: number; method: BuyerPaymentMethod }) {
+  const quote = checkoutQuote(input.subtotalUsd, input.method, input.tipUsd);
+  return mutateStore((store) => {
+    const now = new Date();
+    const charge: PlatformCharge = {
+      id: randomUUID(),
+      orderId: orderCode(),
+      buyerEmail: input.buyerEmail.trim().toLowerCase(),
+      buyerName: input.buyerName.trim() || input.buyerEmail,
+      summary: input.summary,
+      totalUsd: quote.subtotalUsd,
+      netUsd: 0,
+      feeUsd: 0,
+      feeRate: 0,
+      tipUsd: quote.tipUsd,
+      status: "pending_payment",
+      payment: { mode: "stripe", state: "held", amountUsd: quote.totalUsd, label: "Waiting for the card payment." },
+      createdAt: now.toISOString(),
+      releaseAt: now.toISOString(),
+      buyerTotalUsd: quote.totalUsd,
+      handlingFeeUsd: quote.handlingFeeUsd,
+      paymentFeeUsd: quote.paymentFeeUsd,
+      paymentMethod: input.method,
+    };
+    store.platformCharges ??= [];
+    store.platformCharges.push(charge);
+    return { ok: true as const, order: charge };
   });
 }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { getGame } from "@/lib/catalog";
+import { games, getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
 import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
@@ -404,6 +404,47 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
         offers: offers.filter((item) => item.gameSlug === slug),
       })),
     };
+  });
+}
+
+export type GameHit = { slug: string; name: string; thumb: string };
+export type SellerHit = { id: string; name: string; positiveLabel: string | null; completed: number };
+
+export async function searchMarket(query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return { games: [] as GameHit[], offers: [] as MarketCard[], sellers: [] as SellerHit[] };
+  const gameHits: GameHit[] = games
+    .filter((game) => game.name.toLowerCase().includes(needle))
+    .slice(0, 24)
+    .map((game) => {
+      const art = realArt(game.slug);
+      return {
+        slug: game.slug,
+        name: game.name,
+        thumb: art.hero?.path ?? art.logo?.path ?? `/art/${game.slug}.jpg`,
+      };
+    });
+  return withStore((store) => {
+    const offers = listingCards(store)
+      .filter((card) => {
+        const hay = [card.title, card.gameName, card.seller?.name ?? "", card.service ?? "", ...card.chips].join(" ").toLowerCase();
+        return hay.includes(needle);
+      })
+      .slice(0, 48);
+    const sellers = new Map<string, SellerHit>();
+    for (const application of store.applications) {
+      if (application.status !== "approved" || !application.name.toLowerCase().includes(needle)) continue;
+      const id = sellerPublicId(application.email);
+      if (sellers.has(id)) continue;
+      const stats = combinedSellerStats(store, application.email);
+      sellers.set(id, {
+        id,
+        name: application.name,
+        positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+        completed: stats.completed,
+      });
+    }
+    return { games: gameHits, offers, sellers: [...sellers.values()].slice(0, 24) };
   });
 }
 

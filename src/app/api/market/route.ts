@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { loadGameOffers, loadMarketOffer, loadSellerProfile } from "@/lib/buyer-market";
+import { loadGameOffers, loadMarketOffer, loadSellerProfile, searchMarket } from "@/lib/buyer-market";
 
 export async function GET(request: Request) {
   await connection();
@@ -18,6 +18,8 @@ export async function GET(request: Request) {
     if (!offer) return Response.json({ error: "Offer not found." }, { status: 404 });
     return Response.json({ offer });
   }
+  const query = url.searchParams.get("q");
+  if (query !== null) return Response.json(await searchMarket(query));
   const game = url.searchParams.get("game");
   if (!game) return Response.json({ error: "Missing game." }, { status: 400 });
   return Response.json({ offers: await loadGameOffers(game) });

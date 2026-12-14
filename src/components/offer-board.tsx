@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { OfferCard } from "@/components/offer-card";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
 
@@ -20,17 +22,33 @@ const noun: Record<OfferKind, string> = {
   coaching: "coaching",
 };
 
-export function OfferBoard({ gameSlug }: { gameSlug: string }) {
+type Version = { slug: string; label: string };
+
+export function OfferBoard({
+  gameSlug,
+  gameName,
+  hero,
+  thumb,
+  versions = [],
+}: {
+  gameSlug: string;
+  gameName: string;
+  hero: string;
+  thumb: string;
+  versions?: Version[];
+}) {
   const [offers, setOffers] = useState<Record<OfferKind, MarketCard[]> | null>(null);
   const [tab, setTab] = useState<OfferKind>("boosting");
   const [servers, setServers] = useState<string[]>([]);
   const [services, setServices] = useState<string[]>([]);
+  const [deliveries, setDeliveries] = useState<string[]>([]);
+  const [priceBand, setPriceBand] = useState("any");
   const [sort, setSort] = useState("recommended");
   const [shown, setShown] = useState(24);
 
   useEffect(() => {
     setShown(24);
-  }, [servers, services, sort, tab]);
+  }, [servers, services, deliveries, priceBand, sort, tab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,128 +69,148 @@ export function OfferBoard({ gameSlug }: { gameSlug: string }) {
     setTab(next);
     setServers([]);
     setServices([]);
+    setDeliveries([]);
+    setPriceBand("any");
     setShown(24);
   }
 
   const pool = offers?.[tab] ?? [];
   const serverOptions = useMemo(() => unique(pool.map((item) => item.server)), [pool]);
   const serviceOptions = useMemo(() => unique(pool.map((item) => item.service)), [pool]);
+  const deliveryOptions = useMemo(
+    () => unique(pool.flatMap((item) => item.chips.filter((chip) => chip !== item.server && chip !== item.service))),
+    [pool],
+  );
   const visible = useMemo(() => {
     const filtered = pool.filter((item) => {
       if (servers.length && (!item.server || !servers.includes(item.server))) return false;
       if (services.length && (!item.service || !services.includes(item.service))) return false;
-      return true;
+      if (deliveries.length && !item.chips.some((chip) => deliveries.includes(chip))) return false;
+      return inPrice(item, priceBand);
     });
     const copy = [...filtered];
     if (sort === "low") copy.sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "high") copy.sort((a, b) => priceOf(b) - priceOf(a));
     return copy;
-  }, [pool, servers, services, sort]);
+  }, [pool, servers, services, deliveries, priceBand, sort]);
 
   const countLabel = `${visible.length} ${noun[tab]} ${visible.length === 1 ? "offer" : "offers"}`;
+  const lowest = lowestPrice(pool);
 
   return (
-    <div className="mt-5">
-      <div className="flex w-full gap-1 overflow-x-auto rounded-xl bg-[#171a21] p-1 sm:inline-flex sm:w-auto">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => pickTab(item.id)}
-            className={`min-w-0 flex-1 cursor-pointer rounded-lg px-2 py-2 text-sm font-bold sm:flex-none sm:px-4 ${tab === item.id ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
-          >
-            {item.label}
-          </button>
-        ))}
+    <div className="pb-24 md:pb-10">
+      <section className="relative isolate min-h-[16.5rem] overflow-hidden sm:min-h-[22rem]">
+        <Image src={hero} alt="" fill priority sizes="100vw" className="object-cover object-[center_30%] sm:object-[70%_center]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,21,0.92)_0%,rgba(15,17,21,0.72)_42%,rgba(15,17,21,0.28)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.15)_28%,transparent_55%)]" />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pt-8 pb-14 sm:min-h-[22rem] sm:pt-10">
+          {versions.length > 1 ? (
+            <div className="mb-3 flex gap-2 overflow-x-auto">
+              {versions.map((version) => (
+                <Link
+                  key={version.slug}
+                  href={`/games/${version.slug}`}
+                  className={`shrink-0 rounded-lg px-3 py-1 text-sm font-semibold ${version.slug === gameSlug ? "bg-[#22d3ee] text-[#041316]" : "border border-white/20 text-[#f4f7f8]"}`}
+                >
+                  {version.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-sm text-[#c5ced6]">
+            <Link href="/games" className="hover:text-[#22d3ee]">Games</Link>
+            <span aria-hidden="true"> / </span>
+            <span className="text-[#f4f7f8]">{gameName}</span>
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="relative block size-12 shrink-0 overflow-hidden rounded-xl border border-white/15 sm:size-16">
+              <Image src={thumb} alt="" fill sizes="64px" className="object-cover" />
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{gameName}</h1>
+          </div>
+          <p className="mt-3 max-w-xl text-sm text-[#c5ced6]">Seller offers for this game. Click a seller’s name to open their profile.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers"}</span>
+            {lowest ? (
+              <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">
+                From {lowest.usd != null ? <Price usd={lowest.usd} /> : <Price aud={lowest.aud ?? 0} />}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <div className="relative z-20 mx-auto -mt-7 w-full max-w-7xl px-4">
+        <div className="w-full overflow-x-auto">
+          <div className="inline-flex min-w-max gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => pickTab(item.id)}
+              className={`shrink-0 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold sm:px-6 ${tab === item.id ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
+            >
+              {item.label}
+            </button>
+          ))}
+          </div>
+        </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-white/10 bg-[#171a21] p-4">
-          <h2 className="text-sm font-bold text-white">Filter</h2>
-          <FilterGroup label="Server" options={serverOptions} selected={servers} onChange={setServers} />
-          <FilterGroup label="Service" options={serviceOptions} selected={services} onChange={setServices} />
-          {serverOptions.length === 0 && serviceOptions.length === 0 ? (
-            <p className="mt-3 text-sm text-[#c5ced6]">No filters for this list.</p>
-          ) : null}
-        </aside>
-
-        <section>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-[#c5ced6]">{offers ? countLabel : "Loading offers…"}</p>
-            <label className="text-sm text-[#c5ced6]">
-              <span className="sr-only">Sort</span>
+      <div className="sticky top-16 z-30 border-b border-white/10 bg-[#0f1115]/95 backdrop-blur">
+        <div className="mx-auto w-full max-w-7xl px-4 py-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <FilterMenu label="Server" options={serverOptions} selected={servers} onChange={setServers} />
+            <FilterMenu label="Service" options={serviceOptions} selected={services} onChange={setServices} />
+            <FilterMenu label="Delivery" options={deliveryOptions} selected={deliveries} onChange={setDeliveries} />
+            <label className="shrink-0 rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm text-[#c5ced6]">
+              Price{" "}
+              <select value={priceBand} onChange={(event) => setPriceBand(event.target.value)} className="cursor-pointer bg-transparent font-semibold text-[#f4f7f8]">
+                <option value="any">Any</option>
+                <option value="under">Under $20</option>
+                <option value="mid">$20–$50</option>
+                <option value="over">Over $50</option>
+              </select>
+            </label>
+            <label className="shrink-0 rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm text-[#c5ced6] md:ml-auto">
               Sort by{" "}
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-                className="cursor-pointer bg-transparent font-semibold text-white"
-              >
+              <select value={sort} onChange={(event) => setSort(event.target.value)} className="cursor-pointer bg-transparent font-semibold text-[#f4f7f8]">
                 <option value="recommended">Recommended</option>
                 <option value="low">Price: low to high</option>
                 <option value="high">Price: high to low</option>
               </select>
             </label>
           </div>
-
-          {offers && visible.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-white/10 bg-[#171a21] p-5">
-              <p className="font-bold text-white">No {noun[tab]} offers yet.</p>
-              <p className="mt-2 text-sm text-[#c5ced6]">Sellers have not posted any for this game.</p>
-            </div>
-          ) : null}
-
-          <div key={`${tab}|${sort}|${servers.join("|")}|${services.join("|")}`} className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {visible.slice(0, shown).map((offer) => (
-              <article key={offer.id} className="flex min-h-44 flex-col rounded-2xl border border-white/10 bg-[#171a21] p-3">
-                <h3 className="text-sm font-bold leading-5 text-white">{offer.title}</h3>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {offer.chips.map((chip) => (
-                    <span key={chip} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#c5ced6]">
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                {offer.seller ? (
-                  <Link href={`/sellers/${offer.seller.id}`} className="mt-3 flex items-center gap-2">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#22d3ee] text-[11px] font-bold text-[#041316]">
-                      {initials(offer.seller.name)}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold text-[#22d3ee]">{offer.seller.name}</span>
-                      <span className="block truncate text-xs text-[#c5ced6]">
-                        {offer.seller.positiveLabel ?? "No rating yet"}
-                        {offer.seller.completed > 0 ? ` · ${offer.seller.completed} orders` : ""}
-                      </span>
-                    </span>
-                  </Link>
-                ) : (
-                  <p className="mt-3 text-xs text-[#c5ced6]">Site price</p>
-                )}
-                <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-                  <p className="text-lg font-extrabold text-white">
-                    {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
-                    {offer.priceFrom ? <span className="ml-1 text-xs font-semibold text-[#c5ced6]">from</span> : null}
-                    {offer.priceNote ? <span className="mt-0.5 block text-[11px] font-medium text-[#c5ced6]">{offer.priceNote}</span> : null}
-                  </p>
-                  <Link href={offer.href} className="shrink-0 rounded-lg bg-[#22d3ee] px-3 py-1.5 text-sm font-bold text-[#041316]">
-                    View
-                  </Link>
-                </div>
-              </article>
-            ))}
+          <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+            <p className="font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers…"}</p>
+            <p className="text-right text-[#8b98a5]">List price, with no sale applied</p>
           </div>
-          {visible.length > shown ? (
-            <button type="button" onClick={() => setShown((value) => value + 24)} className="mt-4 h-11 cursor-pointer rounded-xl border border-white/15 px-4 text-sm font-bold text-white">
-              Show more
-            </button>
-          ) : null}
-        </section>
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-7xl px-4 pt-4">
+        {offers && visible.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
+            <p className="font-bold text-white">No {noun[tab]} offers yet.</p>
+            <p className="mt-2 text-sm text-[#c5ced6]">Sellers have not posted any for this game.</p>
+          </div>
+        ) : null}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {visible.slice(0, shown).map((offer) => (
+            <OfferCard key={offer.id} offer={offer} />
+          ))}
+        </div>
+        {visible.length > shown ? (
+          <button type="button" onClick={() => setShown((value) => value + 24)} className="mt-4 h-11 cursor-pointer rounded-xl border border-white/15 px-4 text-sm font-bold text-white">
+            Show more
+          </button>
+        ) : null}
       </div>
     </div>
   );
 }
 
-function FilterGroup({
+function FilterMenu({
   label,
   options,
   selected,
@@ -183,16 +221,29 @@ function FilterGroup({
   selected: string[];
   onChange: (next: string[]) => void;
 }) {
-  if (options.length === 0) return null;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function close(event: MouseEvent) {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+  const summary = selected.length ? `${label} · ${selected.length}` : label;
   return (
-    <div className="mt-4">
-      <p className="text-[11px] font-bold tracking-wide text-[#8b98a5] uppercase">{label}</p>
-      <ul className="mt-2 space-y-1.5">
-        {options.map((option) => {
-          const on = selected.includes(option);
-          return (
-            <li key={option}>
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-[#f4f7f8]">
+    <div ref={ref} className="relative shrink-0">
+      <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm font-semibold text-[#c5ced6]">
+        {summary} ▾
+      </button>
+      {open ? (
+        <div className="absolute left-0 z-40 mt-2 max-h-64 w-56 overflow-y-auto rounded-xl border border-white/10 bg-[#171a21] p-2 shadow-xl">
+          {options.length === 0 ? <p className="px-2 py-1 text-sm text-[#8b98a5]">Nothing to filter</p> : null}
+          {options.map((option) => {
+            const on = selected.includes(option);
+            return (
+              <label key={option} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[#f4f7f8] hover:bg-white/5">
                 <input
                   type="checkbox"
                   checked={on}
@@ -201,10 +252,10 @@ function FilterGroup({
                 />
                 {option}
               </label>
-            </li>
-          );
-        })}
-      </ul>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -217,11 +268,25 @@ function priceOf(offer: MarketCard) {
   return offer.priceUsd ?? offer.priceAud ?? Number.POSITIVE_INFINITY;
 }
 
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+function amount(offer: MarketCard) {
+  return offer.priceUsd ?? offer.priceAud;
+}
+
+function inPrice(offer: MarketCard, band: string) {
+  if (band === "any") return true;
+  const value = amount(offer);
+  if (value == null) return false;
+  if (band === "under") return value < 20;
+  if (band === "mid") return value >= 20 && value <= 50;
+  return value > 50;
+}
+
+function lowestPrice(offers: MarketCard[]) {
+  let best: { usd: number | null; aud: number | null; value: number } | null = null;
+  for (const offer of offers) {
+    const value = amount(offer);
+    if (value == null || !Number.isFinite(value)) continue;
+    if (!best || value < best.value) best = { usd: offer.priceUsd, aud: offer.priceAud, value };
+  }
+  return best;
 }

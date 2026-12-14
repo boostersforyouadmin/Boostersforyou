@@ -1,0 +1,59 @@
+import Link from "next/link";
+
+import { Price } from "@/components/price";
+import type { MarketCard } from "@/lib/buyer-market";
+
+export function OfferCard({ offer }: { offer: MarketCard }) {
+  return (
+    <article className="flex min-h-52 flex-col rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      {offer.seller ? (
+        <div className="flex items-start justify-between gap-2">
+          <Link href={`/sellers/${offer.seller.id}`} className="flex min-w-0 items-center gap-2">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#22d3ee] text-xs font-bold text-[#041316]">
+              {initials(offer.seller.name)}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold text-[#22d3ee]">{offer.seller.name}</span>
+              <span className="block truncate text-xs text-[#8b98a5]">{offer.seller.completed > 0 ? `${offer.seller.completed} orders` : "No orders yet"}</span>
+            </span>
+          </Link>
+          {offer.seller.positiveLabel ? (
+            <span className="shrink-0 rounded-full bg-[#3a2e12] px-2 py-0.5 text-xs font-bold text-[#f5c451]">★ {offer.seller.positiveLabel.replace(" positive", "")}</span>
+          ) : null}
+        </div>
+      ) : (
+        <p className="text-xs text-[#8b98a5]">Site price</p>
+      )}
+      <h3 className="mt-3 text-sm font-bold leading-5 text-[#f4f7f8]">{offer.title}</h3>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {offer.chips.map((chip) => (
+          <span key={chip} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#c5ced6]">
+            {chip}
+          </span>
+        ))}
+      </div>
+      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+        <p>
+          <span className="block text-[11px] text-[#8b98a5]">Price</span>
+          <span className="text-xl font-extrabold text-white">
+            {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
+            {offer.priceFrom ? <span className="ml-1 text-xs font-semibold text-[#c5ced6]">from</span> : null}
+          </span>
+          {offer.priceNote ? <span className="block text-[11px] text-[#8b98a5]">{offer.priceNote}</span> : null}
+        </p>
+        <Link href={offer.href} className="shrink-0 rounded-lg bg-[#22d3ee] px-4 py-2 text-sm font-bold text-[#041316]">
+          View
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}

@@ -1,0 +1,139 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { Price } from "@/components/price";
+import type { GameHit, MarketCard, SellerHit } from "@/lib/buyer-market";
+
+type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
+
+export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: boolean; onNavigate?: () => void }) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [results, setResults] = useState<Results | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (query.trim().length < 1) {
+      setResults(null);
+      return;
+    }
+    const handle = window.setTimeout(() => {
+      void fetch(`/api/market?q=${encodeURIComponent(query.trim())}`)
+        .then((response) => response.json())
+        .then((body) => setResults({ games: body.games ?? [], offers: body.offers ?? [], sellers: body.sellers ?? [] }))
+        .catch(() => setResults({ games: [], offers: [], sellers: [] }));
+    }, 180);
+    return () => window.clearTimeout(handle);
+  }, [query]);
+
+  useEffect(() => {
+    function close(event: MouseEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  function go(href: string) {
+    setOpen(false);
+    onNavigate?.();
+    router.push(href);
+  }
+
+  function submit() {
+    const q = query.trim();
+    if (!q) return;
+    go(`/search?q=${encodeURIComponent(q)}`);
+  }
+
+  const games = results?.games.slice(0, 4) ?? [];
+  const offers = results?.offers.slice(0, 4) ?? [];
+  const sellers = results?.sellers.slice(0, 4) ?? [];
+  const empty = results && games.length + offers.length + sellers.length === 0;
+
+  return (
+    <div ref={box} className="relative w-full">
+      <label className="relative block">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#8b98a5]" aria-hidden="true" />
+        <input
+          value={query}
+          autoFocus={autoFocus}
+          onFocus={() => setOpen(true)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setOpen(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              submit();
+            }
+          }}
+          placeholder="Search games, offers, sellers…"
+          aria-label="Search games, offers, sellers"
+          className="h-10 w-full rounded-xl border border-white/10 bg-[#171a21] pr-3 pl-9 text-sm text-[#f4f7f8] placeholder:text-[#8b98a5] focus:border-[#22d3ee] focus:ring-2 focus:ring-[#22d3ee] focus:outline-none"
+        />
+      </label>
+      {open && query.trim() ? (
+        <div className="absolute top-12 right-0 left-0 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#171a21] p-2 shadow-2xl">
+          {empty ? <p className="px-3 py-4 text-sm text-[#c5ced6]">No matches for “{query.trim()}”.</p> : null}
+          {games.length ? (
+            <Group title="Games">
+              {games.map((game) => (
+                <button key={game.slug} type="button" onClick={() => go(`/games/${game.slug}`)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5">
+                  <span className="relative block size-10 overflow-hidden rounded-lg">
+                    <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
+                  </span>
+                  <span className="font-semibold text-[#f4f7f8]">{game.name}</span>
+                </button>
+              ))}
+            </Group>
+          ) : null}
+          {offers.length ? (
+            <Group title="Offers">
+              {offers.map((offer) => (
+                <button key={`${offer.kind}-${offer.id}`} type="button" onClick={() => go(offer.href)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
+                  <span className="block font-semibold text-[#f4f7f8]">{offer.title}</span>
+                  <span className="block text-xs text-[#c5ced6]">
+                    {offer.gameName}
+                    {offer.seller ? ` · ${offer.seller.name}` : ""}
+                    {" · "}
+                    {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
+                  </span>
+                </button>
+              ))}
+            </Group>
+          ) : null}
+          {sellers.length ? (
+            <Group title="Sellers">
+              {sellers.map((seller) => (
+                <button key={seller.id} type="button" onClick={() => go(`/sellers/${seller.id}`)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
+                  <span className="block font-semibold text-[#22d3ee]">{seller.name}</span>
+                  <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
+                </button>
+              ))}
+            </Group>
+          ) : null}
+          <Link href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => { setOpen(false); onNavigate?.(); }} className="mt-1 block rounded-xl px-3 py-2 text-sm font-bold text-[#22d3ee] hover:bg-white/5">
+            See all results
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-1">
+      <p className="px-2 py-1 text-[11px] font-bold tracking-wide text-[#8b98a5] uppercase">{title}</p>
+      {children}
+    </div>
+  );
+}

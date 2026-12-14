@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Menu, ShoppingBag, UserRound, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { AccountMenu } from "@/components/account-menu";
 import { BrandLogo } from "@/components/brand-logo";
 import { CurrencySelect } from "@/components/currency-select";
+import { SiteSearch } from "@/components/site-search";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 
@@ -31,6 +32,7 @@ export function SiteHeader() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     if (!open && !accountOpen) return;
@@ -56,6 +58,18 @@ export function SiteHeader() {
           <BrandLogo variant="short" className="h-8 w-auto sm:hidden" />
           <BrandLogo variant="lockup" className="hidden h-8 w-auto sm:block" />
         </Link>
+        <div className="hidden min-w-0 flex-1 md:block">
+          <SiteSearch />
+        </div>
+        <button
+          type="button"
+          aria-label={searchOpen ? "Close search" : "Search"}
+          aria-expanded={searchOpen}
+          onClick={() => setSearchOpen((value) => !value)}
+          className="grid size-11 place-items-center rounded-xl text-white md:hidden"
+        >
+          <Search className="size-5" />
+        </button>
         <Suspense fallback={null}>
           <HeaderLinks />
         </Suspense>
@@ -171,6 +185,11 @@ export function SiteHeader() {
             : null}
         </div>
       </div>
+      {searchOpen ? (
+        <div className="border-t border-white/10 px-4 py-3 md:hidden">
+          <SiteSearch autoFocus onNavigate={() => setSearchOpen(false)} />
+        </div>
+      ) : null}
     </header>
   );
 }
@@ -185,7 +204,7 @@ function HeaderLinks() {
   const item = (active: boolean) => `text-sm font-semibold ${active ? "text-[#22d3ee]" : "text-[#c5ced6]"}`;
 
   return (
-    <nav className="ml-auto hidden shrink-0 items-center gap-4 pr-2 md:flex" aria-label="Sections">
+    <nav className="hidden shrink-0 items-center gap-4 pr-2 md:flex" aria-label="Sections">
       <Link href="/" className={item(games)}>
         Games
       </Link>

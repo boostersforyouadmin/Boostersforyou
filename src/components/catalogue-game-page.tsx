@@ -1,16 +1,15 @@
 import { OfferBoard } from "@/components/offer-board";
-import type { OfferKind } from "@/lib/buyer-market";
 import { type GameCatalogue } from "@/lib/game-catalogue";
 import { realArt } from "@/lib/real-art";
 
-export function CatalogueGamePage({ game, initialTab }: { game: GameCatalogue; initialTab?: OfferKind }) {
+export function CatalogueGamePage({ game }: { game: GameCatalogue }) {
   const art = realArt(game.slug);
   const hero = art.hero?.path ?? `/art/${game.slug}.jpg`;
   const thumb = art.hero?.path ?? art.logo?.path ?? hero;
 
   return (
     <article>
-      <OfferBoard gameSlug={game.slug} gameName={game.name} hero={hero} thumb={thumb} versions={game.versions} initialTab={initialTab} />
+      <OfferBoard gameSlug={game.slug} gameName={game.name} hero={hero} thumb={thumb} versions={game.versions} />
       <div className="mx-auto w-full max-w-7xl px-4 pb-24">
         <section className="mt-8 grid gap-4 sm:grid-cols-3">
           {game.info.map((item) => (

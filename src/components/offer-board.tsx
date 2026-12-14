@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { OfferCard } from "@/components/offer-card";
 import { Price } from "@/components/price";
@@ -24,23 +25,41 @@ const noun: Record<OfferKind, string> = {
 
 type Version = { slug: string; label: string };
 
-export function OfferBoard({
+function sectionTab(value: string | null): OfferKind {
+  if (value === "accounts" || value === "currency" || value === "coaching" || value === "boosting") return value;
+  return "boosting";
+}
+
+export function OfferBoard(props: {
+  gameSlug: string;
+  gameName: string;
+  hero: string;
+  thumb: string;
+  versions?: Version[];
+}) {
+  return (
+    <Suspense fallback={<p className="px-4 py-10 text-sm text-[#c5ced6]">Loading offers…</p>}>
+      <OfferBoardInner {...props} />
+    </Suspense>
+  );
+}
+
+function OfferBoardInner({
   gameSlug,
   gameName,
   hero,
   thumb,
   versions = [],
-  initialTab = "boosting",
 }: {
   gameSlug: string;
   gameName: string;
   hero: string;
   thumb: string;
   versions?: Version[];
-  initialTab?: OfferKind;
 }) {
+  const requested = sectionTab(useSearchParams().get("tab"));
   const [offers, setOffers] = useState<Record<OfferKind, MarketCard[]> | null>(null);
-  const [tab, setTab] = useState<OfferKind>(initialTab);
+  const [tab, setTab] = useState<OfferKind>(requested);
   const [servers, setServers] = useState<string[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [deliveries, setDeliveries] = useState<string[]>([]);

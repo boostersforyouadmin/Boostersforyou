@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,45 +27,6 @@ function formatAmount(value: number) {
   if (value >= 1_000_000) return `${value / 1_000_000}M`.replace(/\.0M$/, "M");
   if (value >= 1000) return `${value / 1000}k`.replace(/\.0k$/, "k");
   return String(value);
-}
-
-export function CurrencyGrid({ games, query = "" }: { games: CurrencyGame[]; query?: string }) {
-  const needle = query.trim().toLowerCase();
-  const visible = games.filter((game) => needle.length === 0 || `${game.name} ${game.currency}`.toLowerCase().includes(needle));
-  const [listings, setListings] = useState<PublicListing[] | null>(null);
-
-  useEffect(() => {
-    void fetch("/api/marketplace").then((response) => response.json()).then((body) => setListings(body.listings ?? []));
-  }, []);
-
-  return (
-    <>
-    {visible.length === 0 ? <p className="mt-6 text-sm text-[#c5ced6]">No games match that search.</p> : null}
-    <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-      {visible.map((game) => {
-        const offers = (listings ?? []).filter((listing) => listing.gameSlug === game.slug);
-        const cheapest = offers.length ? Math.min(...offers.map((listing) => listing.rateUsd)) : null;
-        return (
-          <li key={game.slug}>
-            <Link href={`/currency/${game.slug}`} className="block overflow-hidden rounded-2xl border border-white/10 bg-[#171a21]">
-              <span className="relative block aspect-[16/10]">
-                <Image src={game.art} alt="" fill sizes="(max-width: 768px) 46vw, 22vw" className="object-cover" />
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1115] via-[#0f1115]/20 to-[#0f1115]/25" />
-              </span>
-              <span className="block px-3 py-3">
-                <span className="block font-bold text-white">{game.name}</span>
-                <span className="mt-1 block text-sm text-[#c5ced6]">{game.currency}</span>
-                <span className="mt-2 block text-sm font-bold text-white">
-                  {cheapest == null ? "No sellers yet" : <>From <Price usd={cheapest} /> per {game.perLabel}</>}
-                </span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-    </>
-  );
 }
 
 export function CurrencyListings({ game }: { game: CurrencyGame }) {
@@ -115,7 +75,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
       {listings === null ? <p className="mt-6 text-sm text-[#c5ced6]">Loading listings…</p> : null}
       {listings && listings.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-6">
-          <p className="text-lg font-bold text-white">No sellers yet — <Link href="/seller/signup" className="text-[#22d3ee]">become a seller</Link></p>
+          <p className="text-lg font-bold text-white">No offers yet — <Link href="/seller/signup" className="text-[#22d3ee]">become a seller</Link></p>
         </div>
       ) : null}
       {listings && listings.length > 0 ? (

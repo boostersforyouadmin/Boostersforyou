@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import { GamesBrowser } from "@/components/games-browser";
-import { SectionTabs } from "@/components/section-tabs";
+import { SectionBrowse } from "@/components/section-browse";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -9,14 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function GamesPage() {
-  return (
-    <>
-      <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-2">
-        <SectionTabs active="boosting" />
-        <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white">Games</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Prices inside each title are examples.</p>
-      </section>
-      <GamesBrowser />
-    </>
-  );
+  return <SectionBrowse section="boosting" />;
 }

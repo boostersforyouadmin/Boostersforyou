@@ -1,24 +1,12 @@
 import type { Metadata } from "next";
 
-import { AccountsBrowser } from "@/components/accounts-browser";
-import { SectionTabs } from "@/components/section-tabs";
+import { SectionBrowse } from "@/components/section-browse";
 
 export const metadata: Metadata = {
   title: "Buy game accounts",
-  description: "Example game account listings. Prices are samples.",
+  description: "Seller accounts for each game. Payment is held until delivery is confirmed.",
 };
 
 export default function AccountsPage() {
-  return (
-    <>
-      <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-2">
-        <SectionTabs active="accounts" />
-        <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Ready to play</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Buy game <span className="text-[#22d3ee]">accounts</span>
-        </h1>
-      </section>
-      <AccountsBrowser />
-    </>
-  );
+  return <SectionBrowse section="accounts" />;
 }

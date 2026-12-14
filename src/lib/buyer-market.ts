@@ -366,6 +366,32 @@ export async function loadGameOffers(gameSlug: string) {
   return byKind;
 }
 
+export type GameStat = { count: number; fromUsd: number | null };
+
+/** Live seller listings only. Example catalogue prices are not counted. */
+export async function loadSectionStats(): Promise<Record<OfferKind, Record<string, GameStat>>> {
+  return withStore((store) => {
+    const stats: Record<OfferKind, Record<string, GameStat>> = {
+      boosting: {},
+      accounts: {},
+      currency: {},
+      coaching: {},
+    };
+    const add = (kind: OfferKind, slug: string, priceUsd: number) => {
+      if (!slug || !(priceUsd > 0)) return;
+      const row = stats[kind][slug] ?? { count: 0, fromUsd: null };
+      row.count += 1;
+      row.fromUsd = row.fromUsd == null ? priceUsd : Math.min(row.fromUsd, priceUsd);
+      stats[kind][slug] = row;
+    };
+    for (const listing of store.boostListings ?? []) if (!listing.paused) add("boosting", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.accountListings ?? []) if (!listing.paused) add("accounts", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.listings) if (!listing.paused) add("currency", listing.gameSlug, listing.rateUsd);
+    for (const listing of store.coachingListings ?? []) if (!listing.paused) add("coaching", listing.gameSlug, listing.priceUsd);
+    return stats;
+  });
+}
+
 export async function loadMarketOffer(kind: string, id: string) {
   if (kind !== "accounts" && kind !== "currency" && kind !== "coaching" && kind !== "boosting") return null;
   const presence = await readSellerPresence();

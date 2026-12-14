@@ -30,15 +30,17 @@ export function OfferBoard({
   hero,
   thumb,
   versions = [],
+  initialTab = "boosting",
 }: {
   gameSlug: string;
   gameName: string;
   hero: string;
   thumb: string;
   versions?: Version[];
+  initialTab?: OfferKind;
 }) {
   const [offers, setOffers] = useState<Record<OfferKind, MarketCard[]> | null>(null);
-  const [tab, setTab] = useState<OfferKind>("boosting");
+  const [tab, setTab] = useState<OfferKind>(initialTab);
   const [servers, setServers] = useState<string[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [deliveries, setDeliveries] = useState<string[]>([]);

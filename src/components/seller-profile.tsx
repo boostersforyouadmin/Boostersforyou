@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Price } from "@/components/price";
+import { SellerStatus } from "@/components/seller-status";
 import type { SellerProfile as SellerData } from "@/lib/buyer-market";
 
 const kindLabel = {
@@ -48,6 +49,7 @@ export function SellerProfile({ id }: { id: string }) {
         <span className="grid size-16 place-items-center rounded-full bg-[#22d3ee] text-xl font-extrabold text-[#041316]">{seller.initials}</span>
         <div>
           <h1 className="text-3xl font-extrabold text-white">{seller.name}</h1>
+          <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
           <p className="mt-1 text-sm text-[#c5ced6]">
             {[seller.sells.join(" · ") || "No public offers yet", seller.tenure].filter(Boolean).join(" · ")}
           </p>

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { OfferCard } from "@/components/offer-card";
+import { SellerStatus } from "@/components/seller-status";
 import type { GameHit, MarketCard, OfferKind, SellerHit } from "@/lib/buyer-market";
 
 const tabs = ["all", "games", "boosting", "accounts", "currency", "coaching", "sellers"] as const;
@@ -93,6 +94,7 @@ export function SearchResults() {
               <li key={seller.id}>
                 <Link href={`/sellers/${seller.id}`} className="block rounded-2xl border border-white/10 bg-[#171a21] p-4">
                   <span className="font-bold text-[#22d3ee]">{seller.name}</span>
+                  <span className="mt-1 block"><SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} /></span>
                   <span className="mt-1 block text-sm text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
                 </Link>
               </li>

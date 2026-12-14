@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Price } from "@/components/price";
+import { SellerStatus } from "@/components/seller-status";
 import type { GameHit, MarketCard, SellerHit } from "@/lib/buyer-market";
 
 type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
@@ -115,6 +116,7 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
               {sellers.map((seller) => (
                 <button key={seller.id} type="button" onClick={() => go(`/sellers/${seller.id}`)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
                   <span className="block font-semibold text-[#22d3ee]">{seller.name}</span>
+                  <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
                   <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
                 </button>
               ))}

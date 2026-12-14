@@ -122,6 +122,35 @@ export function refundableUsd(subtotalUsd: number, method: BuyerPaymentMethod) {
   return roundMoney(Math.max(0, subtotalUsd) + paymentFeeUsd(method, subtotalUsd));
 }
 
+/** How recently a signed-in seller must have been seen to count as online or away. */
+export const PRESENCE = {
+  onlineWithinMs: 5 * 60 * 1000,
+  awayWithinMs: 30 * 60 * 1000,
+  /** Client heartbeat interval. The server also refuses writes more often than this. */
+  heartbeatMs: 60 * 1000,
+} as const;
+
+export type PresenceStatus = "online" | "away" | "offline";
+
+export function describePresence(lastSeenAt: string | null, now = Date.now()): { status: PresenceStatus; lastSeenLabel: string | null } {
+  if (!lastSeenAt) return { status: "offline", lastSeenLabel: null };
+  const seen = Date.parse(lastSeenAt);
+  if (!Number.isFinite(seen)) return { status: "offline", lastSeenLabel: null };
+  const age = now - seen;
+  if (age < 0) return { status: "offline", lastSeenLabel: null };
+  if (age <= PRESENCE.onlineWithinMs) return { status: "online", lastSeenLabel: null };
+  if (age <= PRESENCE.awayWithinMs) return { status: "away", lastSeenLabel: null };
+  return { status: "offline", lastSeenLabel: formatLastSeen(age) };
+}
+
+function formatLastSeen(ageMs: number) {
+  const minutes = Math.max(1, Math.floor(ageMs / 60_000));
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
 /** A tip is paid in full. Zero or a bad amount stays zero. */
 export function tipPayout(amountUsd: number) {
   if (!(amountUsd > 0) || !Number.isFinite(amountUsd)) return 0;

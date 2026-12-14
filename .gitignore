@@ -33,6 +33,7 @@ yarn-error.log*
 
 # marketplace applications, listings, and manual payment records
 /data/marketplace-store.json
+/data/seller-presence.json
 
 # env files (can opt-in for committing if needed)
 .env*

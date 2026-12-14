@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Price } from "@/components/price";
+import { SellerStatus } from "@/components/seller-status";
 import type { MarketCard } from "@/lib/buyer-market";
 
 export function OfferCard({ offer }: { offer: MarketCard }) {
@@ -14,7 +15,7 @@ export function OfferCard({ offer }: { offer: MarketCard }) {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold text-[#22d3ee]">{offer.seller.name}</span>
-              <span className="block truncate text-xs text-[#8b98a5]">{offer.seller.completed > 0 ? `${offer.seller.completed} orders` : "No orders yet"}</span>
+              <SellerStatus presence={offer.seller.presence} lastSeenLabel={offer.seller.lastSeenLabel} />
             </span>
           </Link>
           {offer.seller.positiveLabel ? (

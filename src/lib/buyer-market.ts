@@ -3,8 +3,10 @@ import { createHash } from "node:crypto";
 import { games, getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
+import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { realArt } from "@/lib/real-art";
+import { readSellerPresence } from "@/lib/seller-presence";
 
 export type OfferKind = "boosting" | "accounts" | "currency" | "coaching";
 
@@ -13,6 +15,8 @@ export type OfferSeller = {
   name: string;
   completed: number;
   positiveLabel: string | null;
+  presence: PresenceStatus;
+  lastSeenLabel: string | null;
 };
 
 export type MarketCard = {
@@ -48,6 +52,8 @@ export type SellerProfile = {
   sells: string[];
   completed: number;
   positiveLabel: string | null;
+  presence: PresenceStatus;
+  lastSeenLabel: string | null;
   reviewCount: number;
   groups: { gameSlug: string; gameName: string; art: string; offers: MarketCard[] }[];
 };
@@ -104,13 +110,16 @@ function gameArt(slug: string) {
   return realArt(slug).hero?.path ?? getCurrency(slug)?.art ?? `/art/${slug}.jpg`;
 }
 
-function sellerOf(store: Store, email: string, name: string): OfferSeller {
+function sellerOf(store: Store, email: string, name: string, presence: Map<string, string>): OfferSeller {
   const stats = combinedSellerStats(store, email);
+  const seen = describePresence(presence.get(email.trim().toLowerCase()) ?? null);
   return {
     id: sellerPublicId(email),
     name,
     completed: stats.completed,
     positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+    presence: seen.status,
+    lastSeenLabel: seen.lastSeenLabel,
   };
 }
 
@@ -173,7 +182,7 @@ function siteCards(gameSlug: string): MarketCard[] {
   });
 }
 
-function listingCards(store: Store, gameSlug?: string): MarketCard[] {
+function listingCards(store: Store, gameSlug?: string, presence: Map<string, string> = new Map()): MarketCard[] {
   const cards: MarketCard[] = [];
   for (const listing of store.listings) {
     if (listing.paused) continue;
@@ -194,7 +203,7 @@ function listingCards(store: Store, gameSlug?: string): MarketCard[] {
       priceFrom: false,
       priceNote: game ? `per ${game.perLabel}` : null,
       href: `/offers/currency/${listing.id}`,
-      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
   for (const listing of store.accountListings ?? []) {
@@ -214,7 +223,7 @@ function listingCards(store: Store, gameSlug?: string): MarketCard[] {
       priceFrom: false,
       priceNote: null,
       href: `/offers/accounts/${listing.id}`,
-      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
   for (const listing of store.coachingListings ?? []) {
@@ -234,7 +243,7 @@ function listingCards(store: Store, gameSlug?: string): MarketCard[] {
       priceFrom: false,
       priceNote: "per session",
       href: `/offers/coaching/${listing.id}`,
-      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
   for (const listing of store.boostListings ?? []) {
@@ -255,18 +264,18 @@ function listingCards(store: Store, gameSlug?: string): MarketCard[] {
       priceFrom: false,
       priceNote: null,
       href: `/offers/boosting/${listing.id}`,
-      seller: sellerOf(store, listing.sellerEmail, listing.sellerName),
+      seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
   return cards;
 }
 
-function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | null {
+function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<string, string>): MarketOffer | null {
   if (kind === "currency") {
     const listing = store.listings.find((item) => item.id === id && !item.paused);
     if (!listing) return null;
     const game = getCurrency(listing.gameSlug);
-    const card = listingCards(store).find((item) => item.id === id && item.kind === "currency");
+    const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "currency");
     if (!card) return null;
     return {
       ...card,
@@ -291,7 +300,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | n
   if (kind === "accounts") {
     const listing = (store.accountListings ?? []).find((item) => item.id === id && !item.paused);
     if (!listing) return null;
-    const card = listingCards(store).find((item) => item.id === id && item.kind === "accounts");
+    const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "accounts");
     if (!card || !card.seller) return null;
     return {
       ...card,
@@ -310,7 +319,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | n
   if (kind === "coaching") {
     const listing = (store.coachingListings ?? []).find((item) => item.id === id && !item.paused);
     if (!listing) return null;
-    const card = listingCards(store).find((item) => item.id === id && item.kind === "coaching");
+    const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "coaching");
     if (!card) return null;
     return {
       ...card,
@@ -326,7 +335,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | n
   if (kind === "boosting") {
     const listing = (store.boostListings ?? []).find((item) => item.id === id && !item.paused);
     if (!listing) return null;
-    const card = listingCards(store).find((item) => item.id === id && item.kind === "boosting");
+    const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "boosting");
     if (!card) return null;
     return {
       ...card,
@@ -346,7 +355,8 @@ function offerDetail(store: Store, kind: OfferKind, id: string): MarketOffer | n
 
 export async function loadGameOffers(gameSlug: string) {
   const site = siteCards(gameSlug).filter((item) => item.kind !== "boosting");
-  const listed = await withStore((store) => listingCards(store, gameSlug));
+  const presence = await readSellerPresence();
+  const listed = await withStore((store) => listingCards(store, gameSlug, presence));
   const byKind: Record<OfferKind, MarketCard[]> = {
     boosting: listed.filter((item) => item.kind === "boosting"),
     accounts: [...listed.filter((item) => item.kind === "accounts"), ...site.filter((item) => item.kind === "accounts")],
@@ -358,7 +368,8 @@ export async function loadGameOffers(gameSlug: string) {
 
 export async function loadMarketOffer(kind: string, id: string) {
   if (kind !== "accounts" && kind !== "currency" && kind !== "coaching" && kind !== "boosting") return null;
-  return withStore((store) => offerDetail(store, kind, id));
+  const presence = await readSellerPresence();
+  return withStore((store) => offerDetail(store, kind, id, presence));
 }
 
 function sellerEmails(store: Store) {
@@ -372,6 +383,7 @@ function sellerEmails(store: Store) {
 }
 
 export async function loadSellerProfile(id: string): Promise<SellerProfile | null> {
+  const presence = await readSellerPresence();
   return withStore((store) => {
     const email = [...sellerEmails(store)].find((item) => sellerPublicId(item) === id);
     if (!email) return null;
@@ -386,7 +398,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
     const name = names[0] || "Seller";
     const stats = combinedSellerStats(store, email);
     const sells = [...new Set(applications.filter((item) => item.status === "approved").map((item) => deskLabel[item.desk ?? "currency"]))];
-    const offers = listingCards(store).filter((item) => item.seller?.id === id);
+    const offers = listingCards(store, undefined, presence).filter((item) => item.seller?.id === id);
     const slugs = [...new Set(offers.map((item) => item.gameSlug))];
     return {
       id,
@@ -396,6 +408,8 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
       sells,
       completed: stats.completed,
       positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+      presence: describePresence(presence.get(email) ?? null).status,
+      lastSeenLabel: describePresence(presence.get(email) ?? null).lastSeenLabel,
       reviewCount: 0,
       groups: slugs.map((slug) => ({
         gameSlug: slug,
@@ -408,7 +422,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
 }
 
 export type GameHit = { slug: string; name: string; thumb: string };
-export type SellerHit = { id: string; name: string; positiveLabel: string | null; completed: number };
+export type SellerHit = { id: string; name: string; positiveLabel: string | null; completed: number; presence: PresenceStatus; lastSeenLabel: string | null };
 
 export async function searchMarket(query: string) {
   const needle = query.trim().toLowerCase();
@@ -424,8 +438,9 @@ export async function searchMarket(query: string) {
         thumb: art.hero?.path ?? art.logo?.path ?? `/art/${game.slug}.jpg`,
       };
     });
+  const presence = await readSellerPresence();
   return withStore((store) => {
-    const offers = listingCards(store)
+    const offers = listingCards(store, undefined, presence)
       .filter((card) => {
         const hay = [card.title, card.gameName, card.seller?.name ?? "", card.service ?? "", ...card.chips].join(" ").toLowerCase();
         return hay.includes(needle);
@@ -437,11 +452,14 @@ export async function searchMarket(query: string) {
       const id = sellerPublicId(application.email);
       if (sellers.has(id)) continue;
       const stats = combinedSellerStats(store, application.email);
+      const seen = describePresence(presence.get(application.email) ?? null);
       sellers.set(id, {
         id,
         name: application.name,
         positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
         completed: stats.completed,
+        presence: seen.status,
+        lastSeenLabel: seen.lastSeenLabel,
       });
     }
     return { games: gameHits, offers, sellers: [...sellers.values()].slice(0, 24) };

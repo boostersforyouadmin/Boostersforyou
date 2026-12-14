@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { CrispSection } from "@/components/crisp-chat";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SellerHeartbeat } from "@/components/seller-heartbeat";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
 import { crispWebsiteId } from "@/lib/crisp";
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CurrencyProvider>
           <AuthProvider>
             <CartProvider>
+              <SellerHeartbeat />
               <SiteHeader />
               <main id="content" className="flex-1 pb-28 md:pb-0">
                 {children}

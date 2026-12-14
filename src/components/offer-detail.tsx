@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Price } from "@/components/price";
+import { SellerStatus } from "@/components/seller-status";
 import { useAuth } from "@/lib/auth";
 import type { MarketOffer } from "@/lib/buyer-market";
 
@@ -149,6 +150,7 @@ function SoldBy({ seller, title }: { seller: NonNullable<MarketOffer["seller"]>;
         </span>
         <span>
           <span className="block font-bold text-[#22d3ee]">{seller.name}</span>
+          <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
           <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
         </span>
       </Link>

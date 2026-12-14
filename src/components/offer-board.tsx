@@ -43,12 +43,13 @@ export function OfferBoard({
   const [services, setServices] = useState<string[]>([]);
   const [deliveries, setDeliveries] = useState<string[]>([]);
   const [priceBand, setPriceBand] = useState("any");
+  const [onlineOnly, setOnlineOnly] = useState(false);
   const [sort, setSort] = useState("recommended");
   const [shown, setShown] = useState(24);
 
   useEffect(() => {
     setShown(24);
-  }, [servers, services, deliveries, priceBand, sort, tab]);
+  }, [servers, services, deliveries, priceBand, onlineOnly, sort, tab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,6 +72,7 @@ export function OfferBoard({
     setServices([]);
     setDeliveries([]);
     setPriceBand("any");
+    setOnlineOnly(false);
     setShown(24);
   }
 
@@ -86,16 +88,18 @@ export function OfferBoard({
       if (servers.length && (!item.server || !servers.includes(item.server))) return false;
       if (services.length && (!item.service || !services.includes(item.service))) return false;
       if (deliveries.length && !item.chips.some((chip) => deliveries.includes(chip))) return false;
+      if (onlineOnly && item.seller?.presence !== "online") return false;
       return inPrice(item, priceBand);
     });
     const copy = [...filtered];
     if (sort === "low") copy.sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "high") copy.sort((a, b) => priceOf(b) - priceOf(a));
     return copy;
-  }, [pool, servers, services, deliveries, priceBand, sort]);
+  }, [pool, servers, services, deliveries, priceBand, onlineOnly, sort]);
 
   const countLabel = `${visible.length} ${noun[tab]} ${visible.length === 1 ? "offer" : "offers"}`;
   const lowest = lowestPrice(pool);
+  const onlineSellers = new Set(pool.filter((item) => item.seller?.presence === "online").map((item) => item.seller?.id)).size;
 
   return (
     <div className="pb-24 md:pb-10">
@@ -131,6 +135,12 @@ export function OfferBoard({
           <p className="mt-3 max-w-xl text-sm text-[#c5ced6]">Seller offers for this game. Click a seller’s name to open their profile.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers"}</span>
+            {onlineSellers > 0 ? (
+              <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">
+                <span className="mr-1 inline-block size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                {onlineSellers} {onlineSellers === 1 ? "seller" : "sellers"} online now
+              </span>
+            ) : null}
             {lowest ? (
               <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">
                 From {lowest.usd != null ? <Price usd={lowest.usd} /> : <Price aud={lowest.aud ?? 0} />}
@@ -172,6 +182,17 @@ export function OfferBoard({
                 <option value="over">Over $50</option>
               </select>
             </label>
+            <button
+              type="button"
+              aria-pressed={onlineOnly}
+              onClick={() => setOnlineOnly((value) => !value)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold ${onlineOnly ? "border-[#22d3ee] bg-[#134e4a] text-[#f4f7f8]" : "border-white/10 bg-[#171a21] text-[#c5ced6]"}`}
+            >
+              Online now
+              <span className={`relative h-5 w-9 rounded-full ${onlineOnly ? "bg-[#22d3ee]" : "bg-white/15"}`}>
+                <span className={`absolute top-0.5 size-4 rounded-full bg-white transition ${onlineOnly ? "left-4" : "left-0.5"}`} />
+              </span>
+            </button>
             <label className="shrink-0 rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm text-[#c5ced6] md:ml-auto">
               Sort by{" "}
               <select value={sort} onChange={(event) => setSort(event.target.value)} className="cursor-pointer bg-transparent font-semibold text-[#f4f7f8]">

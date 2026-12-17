@@ -4,7 +4,7 @@ import { Testimonials } from "@/components/testimonials";
 
 export const metadata: Metadata = {
   title: "Reviews",
-  description: "Example review placeholders. Not real customers.",
+  description: "Reviews on Boostersforyou.",
 };
 
 export default function ReviewsPage() {

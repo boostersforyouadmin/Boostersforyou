@@ -133,7 +133,7 @@ export default function CheckoutPage() {
         <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Confirmation</p>
         <h1 className="mt-2 text-3xl font-extrabold">Order {orderId}</h1>
         <p className="mt-3 text-muted-foreground">
-          Payments are not live, so nothing was charged. {name ? `${name}, your` : "Your"} total was <Price usd={savedTotal} />. A copy of this order is saved in this browser.
+          {name ? `${name}, your` : "Your"} total was <Price usd={savedTotal} />. Payment is taken on Stripe when checkout is enabled.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={`/account/orders?order=${orderId}`} className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-semibold text-[#041316]">
@@ -159,8 +159,8 @@ export default function CheckoutPage() {
         <input id="tip" value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" />
         <label className="mt-4 block text-sm font-medium" htmlFor="discord">Discord</label>
         <input id="discord" value={discord} onChange={(event) => setDiscord(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[#0f1115] px-3" placeholder="Optional" />
-        <button type="submit" className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316]">
-          {live ? "Pay now" : "Place example order"}
+        <button type="submit" disabled={!live} className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316] disabled:opacity-60">
+          {live ? "Pay now" : "Payments coming soon"}
         </button>
       </form>
       <aside className="rounded-3xl border border-border bg-[#171a21] p-5 shadow-sm">

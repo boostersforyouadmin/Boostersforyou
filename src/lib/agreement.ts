@@ -36,7 +36,7 @@ export function agreementSections(): AgreementSection[] {
         `A balance becomes withdrawable only after you have at least ${orders} completed orders and your account is at least ${age} days old.`,
         "After that, payouts run weekly, on Monday.",
         `Each order's funds clear ${clear} days after completion, to cover disputes and chargebacks. Until then the amount stays pending. Available balance is what has cleared and is eligible for the next Monday payout.`,
-        "Moving money to a bank or card waits until Stripe is connected. Until then the desk records the balance only. No card is charged or paid out by this site today.",
+        "Moving money to a bank or card uses Stripe. A seller is paid only after their connected account can receive charges and payouts.",
       ],
     },
     {

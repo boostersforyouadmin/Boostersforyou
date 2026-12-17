@@ -97,7 +97,7 @@ export function Configurator({ offer }: { offer: Offer }) {
           <section className="rounded-3xl border border-border bg-[#171a21] p-4 shadow-sm">
             <h2 className="text-lg font-bold">{offer.countLabel}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Example price uses <Price aud={offer.service.exampleFromAud} /> {offer.service.unit}.
+              Starting rate uses <Price aud={offer.service.exampleFromAud} /> {offer.service.unit}.
             </p>
             <input
               type="range"

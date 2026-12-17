@@ -4,7 +4,7 @@ import { AuthScreen } from "@/components/auth-screen";
 
 export const metadata: Metadata = {
   title: "Create an account",
-  description: "Create a demo Boostersforyou account on this device.",
+  description: "Create a Boostersforyou account.",
 };
 
 export default function SignUpPage() {

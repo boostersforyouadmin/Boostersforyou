@@ -8,7 +8,7 @@ export default function ChatsPage() {
   return (
     <AccountPlaceholder
       title="Chats with booster"
-      body="Booster chat is not connected. This page is a placeholder for messages about an order."
+      body="Order messages will appear here when chat is available on an order."
     />
   );
 }

@@ -56,7 +56,7 @@ export function SellerSignup() {
     }
     setSending(true);
     try {
-      auth.signUp({ name, email, password });
+      await auth.signUp({ name, email, password });
       await grant(name, email.trim().toLowerCase());
       router.push("/seller");
     } catch (caught) {
@@ -89,13 +89,17 @@ export function SellerSignup() {
         <p className="text-center text-xs font-bold tracking-[0.18em] text-[#22d3ee]">SELLER</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold text-white">Create a seller account</h1>
         <p className="mt-2 text-center text-sm leading-6 text-[#c5ced6]">Sign up and start selling. No application, and no waiting for approval.</p>
-        <button type="button" onClick={() => unavailable("google")} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#12151b] text-sm font-semibold text-white">
-          <GoogleMark /> Continue with Google
-        </button>
-        <button type="button" onClick={() => unavailable("discord")} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#12151b] text-sm font-semibold text-white">
-          <DiscordMark /> Continue with Discord
-        </button>
-        <p className="my-4 text-center text-xs text-[#8b98a5]">or sign up with</p>
+        {auth.providers?.google ? (
+          <a href="/api/auth/google" className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#12151b] text-sm font-semibold text-white">
+            <GoogleMark /> Continue with Google
+          </a>
+        ) : null}
+        {auth.providers?.discord ? (
+          <a href="/api/auth/discord" className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#12151b] text-sm font-semibold text-white ${auth.providers?.google ? "mt-3" : "mt-6"}`}>
+            <DiscordMark /> Continue with Discord
+          </a>
+        ) : null}
+        {auth.providers?.google || auth.providers?.discord ? <p className="my-4 text-center text-xs text-[#8b98a5]">or sign up with</p> : <div className="mt-6" />}
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => { setChannel("email"); setError(""); }} className={`h-11 rounded-xl text-sm font-bold ${channel === "email" ? "bg-[#22d3ee] text-[#041316]" : "bg-[#12151b] text-white"}`}>Email</button>
           <button type="button" onClick={() => { setChannel("phone"); setError(""); }} className={`h-11 rounded-xl text-sm font-bold ${channel === "phone" ? "bg-[#22d3ee] text-[#041316]" : "bg-[#12151b] text-white"}`}>Phone number</button>
@@ -125,7 +129,7 @@ export function SellerSignup() {
                 <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" placeholder="Phone number" className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-white" />
               </label>
             </div>
-            <p className="text-xs text-[#8b98a5]">We&apos;ll text a code to confirm the number.</p>
+            <p className="text-xs text-[#8b98a5]">Phone sign-up is not available. Use email.</p>
           </div>
         )}
         <label className="mt-4 flex items-start gap-2 text-sm text-[#c5ced6]">

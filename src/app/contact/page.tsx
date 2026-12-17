@@ -4,7 +4,7 @@ import { OrderForm } from "@/components/order-form";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Request a Boostersforyou quote. The form stays in your browser.",
+  description: "Request a written quote from Boostersforyou.",
 };
 
 export default function ContactPage() {

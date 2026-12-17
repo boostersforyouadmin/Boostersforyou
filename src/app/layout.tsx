@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s · Boostersforyou",
   },
   description:
-    "Game boosting from the Boostersforyou team. Rank climbs, placements, win boosts, and coaching. Example prices and reviews on this site are placeholders.",
+    "Game boosting from the Boostersforyou team. Rank climbs, placements, win boosts, and coaching.",
   icons: {
     icon: [
       { url: "/brand/badge.svg", type: "image/svg+xml" },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Boostersforyou",
-    description: "Game boosting and example account listings.",
+    description: "Game boosting, accounts, currency, and coaching.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Boostersforyou" }],
   },
   other: {

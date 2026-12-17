@@ -4,7 +4,7 @@ import { Pricing } from "@/components/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Placeholder prices for Boostersforyou. Not live quotes.",
+  description: "Typical starting rates for Boostersforyou services.",
 };
 
 export default function PricingPage() {

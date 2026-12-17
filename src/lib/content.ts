@@ -84,13 +84,13 @@ export const faqs = [
     id: "refunds",
     question: "What does the money-back promise cover?",
     answer:
-      "Cancel before we start and the service subtotal is refunded, along with the payment-method fee. The order handling fee is not refunded once the order is verified. If we start and cannot finish the goal you paid for, the unfinished portion of the subtotal is refunded. This site does not take payment yet.",
+      "Cancel before we start and the service subtotal is refunded, along with the payment-method fee. The order handling fee is not refunded once the order is verified. If we start and cannot finish the goal you paid for, the unfinished portion of the subtotal is refunded.",
   },
   {
     id: "prices",
     question: "Are the prices on this page real?",
     answer:
-      "No. Every figure is a placeholder so the layout has something to show. It is not a quote, a discount, or a live price list. You receive a figure, in writing, before any work starts.",
+      "A seller’s listing price is the subtotal for that offer. Catalogue figures are starting guides. A quote request is answered in writing before any work starts. Checkout adds the handling fee and the payment-method fee on top of the subtotal.",
   },
   {
     id: "servers",
@@ -108,7 +108,7 @@ export const faqs = [
     id: "who",
     question: "Who runs Boostersforyou?",
     answer:
-      "The Boostersforyou team. Enquiries from this page stay on your device for now. Nothing is emailed until a real inbox is connected. Contact stays on this site.",
+      "The Boostersforyou team. Quote requests from the contact form are saved for the desk to answer.",
   },
 ];
 
@@ -119,7 +119,7 @@ export const testimonials = [
     scenario: "Rank-climb card",
     quote:
       "Sample sentence about a finished rank climb. Swap this for a real review only after that person agrees, in writing, to be quoted.",
-    attribution: "Placeholder — not a customer",
+    attribution: "Not a customer review",
   },
   {
     id: "sample-duo",
@@ -127,7 +127,7 @@ export const testimonials = [
     scenario: "Duo card",
     quote:
       "Sample sentence about queueing with a player and learning a role. This is layout copy. It is not a testimonial.",
-    attribution: "Placeholder — not a customer",
+    attribution: "Not a customer review",
   },
   {
     id: "sample-coach",
@@ -135,7 +135,7 @@ export const testimonials = [
     scenario: "Coaching card",
     quote:
       "Sample sentence about a coaching hour. Do not read this as a rating, a result, or a person.",
-    attribution: "Placeholder — not a customer",
+    attribution: "Not a customer review",
   },
 ];
 

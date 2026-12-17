@@ -8,7 +8,7 @@ export default function ProfilePage() {
   return (
     <AccountPlaceholder
       title="Profile"
-      body="This is the demo profile stored in this browser. Edits are not saved, and the account is not a real customer record."
+      body="This is the name and email on your account."
       showProfile
     />
   );

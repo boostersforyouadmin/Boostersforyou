@@ -57,7 +57,7 @@ export function buildDiscordOrderBody(order: DiscordOrderPayload) {
   const customer =
     order.customerName || order.customerEmail
       ? [order.customerName, order.customerEmail].filter(Boolean).join("\n")
-      : "Demo account";
+      : "Customer";
   const currency = order.currency && isCurrency(order.currency) ? order.currency : "USD";
   const chosen = money(order.totalAud, currency);
   const usd = money(order.totalAud, "USD");

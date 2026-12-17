@@ -32,8 +32,7 @@ export function Hero() {
           Start boosting
         </Link>
         <p className="mx-auto mt-5 max-w-md text-xs leading-5 text-muted-foreground">
-          The Boostersforyou team confirms quotes in writing. Prices on
-          this page are placeholders.
+          The Boostersforyou team confirms quotes in writing.
         </p>
       </div>
     </section>

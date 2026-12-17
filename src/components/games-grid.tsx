@@ -53,11 +53,8 @@ export function GamesGrid() {
                   </ul>
                   <p className="mt-5 flex items-end justify-between gap-3 border-t border-white/8 pt-4 text-sm">
                     <span>
-                      <span className="block font-mono text-[0.62rem] tracking-[0.14em] text-amber-200 uppercase">
-                        Placeholder
-                      </span>
                       <span className="text-foreground">
-                        Example from <Price aud={lead.exampleFromAud} /> {lead.unit}
+                        From <Price aud={lead.exampleFromAud} /> {lead.unit}
                       </span>
                     </span>
                     <span className="text-primary transition group-hover:translate-x-0.5">

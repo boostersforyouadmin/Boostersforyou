@@ -4,7 +4,7 @@ import { FaqList } from "@/components/faq-list";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Questions about Boostersforyou orders, safety, and placeholder prices.",
+  description: "Questions about Boostersforyou orders, safety, and prices.",
 };
 
 export default function FaqPage() {

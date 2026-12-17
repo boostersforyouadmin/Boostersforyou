@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
@@ -95,6 +96,7 @@ export default function AdminSellersPage() {
     <article className="mx-auto w-full max-w-3xl px-4 py-8 pb-24">
       <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Admin</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Applications</h1>
+      <p className="mt-2 text-sm"><Link href="/admin/enquiries" className="font-bold text-[#22d3ee]">Quote requests</Link></p>
       <h2 className="mt-8 text-xl font-extrabold text-white">Staff applications</h2>
       {!ready || (user && applications === null) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]">Sign in with an admin email to review applications.</p> : null}

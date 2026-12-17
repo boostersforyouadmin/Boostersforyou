@@ -4,7 +4,7 @@ import { AuthScreen } from "@/components/auth-screen";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Demo sign-in for Boostersforyou. Any email and password stays on this device.",
+  description: "Sign in to Boostersforyou.",
 };
 
 export default function SignInPage() {

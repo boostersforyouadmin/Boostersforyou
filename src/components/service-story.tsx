@@ -6,7 +6,7 @@ export function ServiceStory({ game, service }: { game: CatalogueGame; service: 
       <section>
         <h2 className="text-xl font-extrabold">How it works</h2>
         <ol className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
-          <li>1. Set the {service.name.toLowerCase()} options for {game.name} and check the example price.</li>
+          <li>1. Set the {service.name.toLowerCase()} options for {game.name} and check the starting price.</li>
           <li>2. Add it to the cart. The Boostersforyou team confirms a real figure before anyone plays.</li>
           <li>3. Choose piloted, duo, or coaching when the job allows it. Change the password after a piloted order.</li>
         </ol>
@@ -16,7 +16,7 @@ export function ServiceStory({ game, service }: { game: CatalogueGame; service: 
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
           <li>The agreed {service.category.toLowerCase()} goal, played by hand.</li>
           <li>Progress notes between sessions.</li>
-          <li>A written price before work starts. The figure on this page is an example.</li>
+          <li>A written price before work starts. The figure on this page is a starting guide.</li>
         </ul>
         <h3 className="mt-4 font-bold">Requirements</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -34,11 +34,11 @@ export function ServiceStory({ game, service }: { game: CatalogueGame; service: 
         <dl className="mt-4 space-y-4 text-sm">
           <div>
             <dt className="font-semibold">Is the price live?</dt>
-            <dd className="mt-1 text-muted-foreground">No. It is an example built from your selections. The quote is separate.</dd>
+            <dd className="mt-1 text-muted-foreground">It is a starting total from your selections. A written quote is separate.</dd>
           </div>
           <div>
             <dt className="font-semibold">Can I change the options?</dt>
-            <dd className="mt-1 text-muted-foreground">Yes. Edit the line from the cart and the example price updates.</dd>
+            <dd className="mt-1 text-muted-foreground">Yes. Edit the line from the cart and the starting price updates.</dd>
           </div>
           <div>
             <dt className="font-semibold">Do you use bots?</dt>

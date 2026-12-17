@@ -8,12 +8,7 @@ import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import { AccountShell } from "@/components/account-shell";
 import { Price } from "@/components/price";
 import { useCart } from "@/lib/cart";
-import {
-  exampleOrders,
-  formatOrderWhen,
-  type AccountOrder,
-  type OrderStatus,
-} from "@/lib/orders";
+import { formatOrderWhen, type AccountOrder, type OrderStatus } from "@/lib/orders";
 
 function subscribeOrders() {
   return () => {};
@@ -60,8 +55,7 @@ function OrdersBoardInner() {
   const [status, setStatus] = useState<"all" | OrderStatus>("all");
   const [sort, setSort] = useState("newest");
 
-  const examples = checkoutOrders.length === 0;
-  const source = useMemo(() => (examples ? exampleOrders : checkoutOrders), [checkoutOrders, examples]);
+  const source = checkoutOrders;
   const games = [...new Set(source.map((order) => order.gameName))];
 
   const visible = useMemo(() => {
@@ -87,7 +81,7 @@ function OrdersBoardInner() {
         ) : selected.length === 1 ? (
           <OrderDetail order={selected[0]} />
         ) : (
-          <p className="text-sm text-muted-foreground">That order is not on this device.</p>
+          <p className="text-sm text-muted-foreground">That order was not found.</p>
         )}
       </AccountShell>
     );
@@ -96,7 +90,7 @@ function OrdersBoardInner() {
   return (
     <AccountShell>
       <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">
-        {examples ? "Example orders" : "Your orders"}
+        Your orders
       </p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">My orders</h1>
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -126,7 +120,7 @@ function OrdersBoardInner() {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-sm text-[#c5ced6]">
-          {visible.length} order{visible.length === 1 ? "" : "s"} · {examples ? "example data" : "saved in this browser"}
+          {visible.length} order{visible.length === 1 ? "" : "s"}
         </p>
         <select
           aria-label="Sort orders"

@@ -28,7 +28,7 @@ const copy: Record<
     eyebrow: "Choose your game",
     title: "Boost your",
     accent: "rank",
-    description: "Prices on this site are examples.",
+    description: "Seller listings set the price. Open a game to see what is posted.",
     applyHref: "/apply?role=booster",
     applyLabel: "Become a booster",
     dashboardHref: "/booster",

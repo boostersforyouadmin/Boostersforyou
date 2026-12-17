@@ -2,14 +2,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-/**
- * Demo session stored only in this browser.
- *
- * Swap this provider for Auth.js (NextAuth) with Google and Discord, or for
- * Supabase Auth, and keep the same useAuth() shape:
- * user, ready, signInWithPassword, signInWithProvider, signUp, signOut.
- * Passwords are not stored.
- */
 export type AuthProviderName = "password" | "google" | "discord";
 
 export type AuthUser = {
@@ -17,111 +9,82 @@ export type AuthUser = {
   email: string;
   name: string;
   provider: AuthProviderName;
-  example: true;
 };
+
+type Providers = { google: boolean; discord: boolean };
 
 type AuthValue = {
   user: AuthUser | null;
   ready: boolean;
-  signInWithPassword: (email: string, password: string) => void;
-  signInWithProvider: (provider: "google" | "discord") => void;
-  signUp: (input: { name: string; email: string; password: string }) => void;
-  signOut: () => void;
+  providers: Providers;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUp: (input: { name: string; email: string; password: string }) => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
-const storageKey = "bfy-session";
 
-const providerUsers: Record<"google" | "discord", Omit<AuthUser, "id">> = {
-  google: {
-    email: "alex.p@example.com",
-    name: "Alex P.",
-    provider: "google",
-    example: true,
-  },
-  discord: {
-    email: "jordan.m@example.com",
-    name: "Jordan M.",
-    provider: "discord",
-    example: true,
-  },
-};
-
-function nameFromEmail(email: string) {
-  const local = email.split("@")[0] ?? "Player";
-  const parts = local.split(/[._-]+/).filter(Boolean);
-  if (parts.length === 0) return "Player";
-  const first = parts[0].slice(0, 1).toUpperCase() + parts[0].slice(1);
-  const second = parts[1]?.slice(0, 1).toUpperCase();
-  return second ? `${first} ${second}.` : first;
-}
-
-function readSession(): AuthUser | null {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return null;
-    const user = JSON.parse(saved) as AuthUser;
-    if (!user?.email || !user?.name) return null;
-    return { ...user, example: true };
-  } catch {
-    return null;
-  }
+async function readError(response: Response) {
+  const body = (await response.json().catch(() => ({}))) as { error?: string };
+  throw new Error(body.error || "Could not sign in.");
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [providers, setProviders] = useState<Providers>({ google: false, discord: false });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setUser(readSession());
-      setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    void fetch("/api/auth/session")
+      .then((response) => response.json())
+      .then((body) => {
+        if (cancelled) return;
+        setUser(body.user ?? null);
+        setProviders(body.providers ?? { google: false, discord: false });
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    if (user) localStorage.setItem(storageKey, JSON.stringify(user));
-    else localStorage.removeItem(storageKey);
-  }, [user, ready]);
 
   const value = useMemo<AuthValue>(
     () => ({
       user,
       ready,
-      signInWithPassword: (email, password) => {
-        const trimmed = email.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) || password.length === 0) {
-          throw new Error("Enter an email and a password. Any password works on this demo.");
-        }
-        setUser({
-          id: crypto.randomUUID(),
-          email: trimmed,
-          name: nameFromEmail(trimmed),
-          provider: "password",
-          example: true,
+      providers,
+      signInWithPassword: async (email, password) => {
+        const response = await fetch("/api/auth/sign-in", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, password }),
         });
+        if (!response.ok) await readError(response);
+        const body = (await response.json()) as { user: AuthUser };
+        setUser(body.user);
       },
-      signInWithProvider: (provider) => {
-        setUser({ id: crypto.randomUUID(), ...providerUsers[provider] });
-      },
-      signUp: ({ name, email, password }) => {
-        const trimmed = email.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) || password.length === 0) {
-          throw new Error("Enter an email and a password. Any password works on this demo.");
-        }
-        setUser({
-          id: crypto.randomUUID(),
-          email: trimmed,
-          name: name.trim() || nameFromEmail(trimmed),
-          provider: "password",
-          example: true,
+      signUp: async ({ name, email, password }) => {
+        const response = await fetch("/api/auth/sign-up", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
         });
+        if (!response.ok) await readError(response);
+        const body = (await response.json()) as { user: AuthUser };
+        setUser(body.user);
       },
-      signOut: () => setUser(null),
+      signOut: async () => {
+        await fetch("/api/auth/sign-out", { method: "POST" });
+        setUser(null);
+      },
     }),
-    [user, ready],
+    [user, ready, providers],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

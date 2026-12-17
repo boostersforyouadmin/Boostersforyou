@@ -1,4 +1,3 @@
-import { PlaceholderNote } from "@/components/placeholder-note";
 import { SectionHeading } from "@/components/section-heading";
 import { testimonials } from "@/lib/content";
 
@@ -6,17 +5,9 @@ export function Testimonials() {
   return (
     <section id="reviews" className="scroll-mt-20 border-y border-white/8 bg-white/2 py-20">
       <div className="mx-auto w-full max-w-6xl px-5">
-        <SectionHeading eyebrow="Testimonials" title="A review row, with nothing invented inside it.">
-          These cards are example placeholders for the layout. They are not
-          customers, not quotes, and not a star rating.
+        <SectionHeading eyebrow="Reviews" title="What players say">
+          Verified reviews will be published here. The cards below are not customer reviews.
         </SectionHeading>
-        <div className="mt-8">
-          <PlaceholderNote>
-            Example placeholders only. Do not treat any sentence below as a
-            review, a result, or a statistic. Real reviews will be published
-            only with permission, and only when they are real.
-          </PlaceholderNote>
-        </div>
         <ul className="mt-6 grid gap-4 lg:grid-cols-3">
           {testimonials.map((item) => (
             <li

@@ -8,7 +8,7 @@ export default function SettingsPage() {
   return (
     <AccountPlaceholder
       title="Settings"
-      body="Settings are not live yet. Prices follow the currency in the header. A real sign-in provider can replace the demo session later."
+      body="Prices follow the currency selected in the header."
     />
   );
 }

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import { PlaceholderNote } from "@/components/placeholder-note";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,12 +74,12 @@ export function OrderForm({
     if (!server) next.server = "Choose a server.";
     if (!mode) next.mode = "Choose piloted, duo, or coaching.";
     if (!consent) {
-      next.consent = "Confirm you understand this form does not place an order.";
+      next.consent = "Confirm this form requests a quote and does not place an order.";
     }
     return next;
   }
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = validate();
     setErrors(next);
@@ -89,7 +88,18 @@ export function OrderForm({
       return;
     }
     setStatus("checking");
-    window.setTimeout(() => setStatus("saved"), 400);
+    const response = await fetch("/api/enquiries", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, email, discord, game: selected?.name ?? game, service: serviceItems[service] ?? service, currentRank, goal, server, mode, notes }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      setErrors({ form: body.error ?? "Could not send that request." });
+      setStatus("idle");
+      return;
+    }
+    setStatus("saved");
   }
 
   function reset() {
@@ -103,20 +113,13 @@ export function OrderForm({
       <section id="order" className="scroll-mt-20 py-20">
         <div className="mx-auto w-full max-w-3xl px-5">
           <div className="rounded-2xl bg-card p-6 ring-1 ring-primary/40 sm:p-8">
-            <p className="font-mono text-[0.68rem] tracking-[0.18em] text-primary uppercase">
-              Stayed in this browser
-            </p>
-            <h2 className="mt-3 font-heading text-3xl font-medium tracking-tight">
-              The form checked out. Nothing was sent.
-            </h2>
+            <p className="font-mono text-[0.68rem] tracking-[0.18em] text-primary uppercase">Request received</p>
+            <h2 className="mt-3 font-heading text-3xl font-medium tracking-tight">We have your quote request.</h2>
             <p className="mt-4 text-base leading-7 text-muted-foreground">
-              Checkout is not connected, and this page has no inbox. Your
-              details were not stored and were not emailed to the Boostersforyou team. When a
-              real enquiry path exists, you will get a written quote
-              before anyone queues.
+              It is saved. The desk will reply in writing with a price before any work starts. Do not send a game password.
             </p>
             <Button type="button" className="mt-6 h-11 px-4" onClick={reset}>
-              Edit the example again
+              Send another request
             </Button>
           </div>
         </div>
@@ -131,15 +134,8 @@ export function OrderForm({
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
           <SectionHeading eyebrow="Quote request" title={heading}>
-            Front end only. Submitting checks the fields on your device and
-            then stops. Do not put a password in the notes.
+            Send the details and the desk replies with a written price. Do not put a password in the notes.
           </SectionHeading>
-          <div className="mt-6">
-            <PlaceholderNote>
-              No payment, no account login, no message leaves the browser.
-              This is a preview of the questions we ask.
-            </PlaceholderNote>
-          </div>
         </div>
 
         <form
@@ -153,8 +149,8 @@ export function OrderForm({
               className="mb-5 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground"
             >
               {errorCount === 1
-                ? "One field needs a fix before this preview can finish."
-                : `${errorCount} fields need a fix before this preview can finish.`}
+                ? "One field needs a fix before this can be sent."
+                : `${errorCount} fields need a fix before this can be sent.`}
             </div>
           ) : null}
 
@@ -287,7 +283,7 @@ export function OrderForm({
               />
               <span>
                 I understand boosting can breach a publisher’s rules, and that
-                this form does not place an order or send my details anywhere.
+                this form requests a written quote and does not place an order by itself.
               </span>
             </label>
             {errors.consent ? (
@@ -302,7 +298,7 @@ export function OrderForm({
             className="mt-6 h-12 w-full text-base sm:w-auto sm:px-6"
             disabled={status === "checking"}
           >
-            {status === "checking" ? "Checking the form…" : "Check this request"}
+            {status === "checking" ? "Sending…" : "Send request"}
           </Button>
         </form>
       </div>

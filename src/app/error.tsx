@@ -12,8 +12,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
         This page did not finish rendering.
       </h1>
       <p className="mt-4 text-base leading-7 text-muted-foreground">
-        Try it again. If you were filling the quote form, it had not been sent
-        — this demo never sends it.
+        Try it again. If you were filling the quote form, send it once the page loads.
       </p>
       <Button type="button" className="mt-8 h-11 px-4" onClick={() => reset()}>
         Try again

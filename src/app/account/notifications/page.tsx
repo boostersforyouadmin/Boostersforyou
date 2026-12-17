@@ -8,7 +8,7 @@ export default function NotificationsPage() {
   return (
     <AccountPlaceholder
       title="Notifications"
-      body="Order updates are not sent yet. This page is a placeholder until a real account provider is connected."
+      body="Order updates will appear here."
     />
   );
 }

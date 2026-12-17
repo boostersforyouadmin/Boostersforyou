@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useAuth, type AuthProviderName } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 
 function GoogleMark() {
   return (
@@ -39,20 +39,16 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
     router.push(safe);
   }
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
+    setError("");
     try {
-      if (mode === "sign-up") auth.signUp({ name, email, password });
-      else auth.signInWithPassword(email, password);
+      if (mode === "sign-up") await auth.signUp({ name, email, password });
+      else await auth.signInWithPassword(email, password);
       finish();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not sign in.");
     }
-  }
-
-  function provider(next: Extract<AuthProviderName, "google" | "discord">) {
-    auth.signInWithProvider(next);
-    finish();
   }
 
   return (
@@ -61,9 +57,8 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
         {mode === "sign-in" ? "Sign in" : "Create an account"}
       </h1>
       <p className="mt-2 text-center text-sm text-[#c5ced6]">
-        {mode === "sign-in" ? "Track your orders and chat with your booster." : "Demo account on this device only."}
+        {mode === "sign-in" ? "Track your orders and chat with your booster." : "Create an account with your email and a password."}
       </p>
-      <p className="mt-3 text-center text-xs text-[#8b98a5]">Demo sign-in. Any email and password works. Nothing is sent to a server.</p>
       <form onSubmit={submit} className="mt-6" noValidate>
         {mode === "sign-up" ? (
           <>
@@ -74,7 +69,7 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
               id="name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Alex P."
+              placeholder="Your name"
               className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[#171a21] px-3"
             />
           </>
@@ -115,27 +110,27 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
           {mode === "sign-in" ? "Sign in" : "Create account"}
         </button>
       </form>
-      <div className="my-5 flex items-center gap-3 text-xs text-[#8b98a5]">
-        <span className="h-px flex-1 bg-white/10" />
-        or
-        <span className="h-px flex-1 bg-white/10" />
-      </div>
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={() => provider("google")}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold"
-        >
-          <GoogleMark /> Continue with Google
-        </button>
-        <button
-          type="button"
-          onClick={() => provider("discord")}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold"
-        >
-          <DiscordMark /> Continue with Discord
-        </button>
-      </div>
+      {auth.providers?.google || auth.providers?.discord ? (
+        <>
+          <div className="my-5 flex items-center gap-3 text-xs text-[#8b98a5]">
+            <span className="h-px flex-1 bg-white/10" />
+            or
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+          <div className="space-y-3">
+            {auth.providers?.google ? (
+              <a href="/api/auth/google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold">
+                <GoogleMark /> Continue with Google
+              </a>
+            ) : null}
+            {auth.providers?.discord ? (
+              <a href="/api/auth/discord" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold">
+                <DiscordMark /> Continue with Discord
+              </a>
+            ) : null}
+          </div>
+        </>
+      ) : null}
       <p className="mt-6 text-center text-sm text-[#c5ced6]">
         {mode === "sign-in" ? (
           <>

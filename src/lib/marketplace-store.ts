@@ -77,6 +77,8 @@ export type CoachingListing = {
   language?: string;
   rank?: string;
   availability?: string;
+  screenshots?: string[];
+  privateNote?: string;
   paused: boolean;
   createdAt: string;
 };
@@ -121,6 +123,8 @@ export type BoostListing = {
   service: string;
   description?: string;
   eta?: string;
+  screenshots?: string[];
+  privateNote?: string;
   paused: boolean;
   createdAt: string;
 };
@@ -194,6 +198,7 @@ export type SellerListing = {
   minOrder: number;
   deliveryMethod: string;
   deliveryTime: string;
+  screenshots?: string[];
   paused: boolean;
   createdAt: string;
 };
@@ -530,7 +535,10 @@ function currencyUnit(slug: string) {
 }
 
 function httpsShots(value: string[] | undefined) {
-  return (value ?? []).map((item) => item.trim()).filter((item) => item.startsWith("https://") && item.length <= 500).slice(0, 5);
+  return (value ?? [])
+    .map((item) => item.trim())
+    .filter((item) => (item.startsWith("https://") && item.length <= 500) || /^\/api\/listing-photos\/[A-Za-z0-9_-]+$/.test(item))
+    .slice(0, 5);
 }
 
 export async function saveListing(email: string, input: Omit<SellerListing, "id" | "sellerEmail" | "sellerName" | "createdAt" | "paused"> & { id?: string; paused?: boolean }) {
@@ -554,6 +562,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
       minOrder: input.minOrder,
       deliveryMethod: input.deliveryMethod.trim(),
       deliveryTime: input.deliveryTime.trim(),
+      screenshots: httpsShots(input.screenshots),
         paused: input.paused ?? listing.paused,
       });
       return { ok: true as const, listing };
@@ -570,6 +579,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
     minOrder: input.minOrder,
     deliveryMethod: input.deliveryMethod.trim(),
     deliveryTime: input.deliveryTime.trim(),
+    screenshots: httpsShots(input.screenshots),
     paused: false,
     createdAt: new Date().toISOString(),
   };
@@ -768,7 +778,7 @@ export async function coachingSellerStatus(email: string) {
   });
 }
 
-export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number; description?: string; region?: string; language?: string; rank?: string; availability?: string }) {
+export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number; description?: string; region?: string; language?: string; rank?: string; availability?: string; screenshots?: string[]; privateNote?: string }) {
   return mutateStore((store) => {
     settle(store);
     const sellerEmail = email.trim().toLowerCase();
@@ -794,6 +804,8 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
       language: input.language?.trim() ?? existing?.language ?? "",
       rank: input.rank?.trim() ?? existing?.rank ?? "",
       availability: input.availability?.trim() ?? existing?.availability ?? "",
+      screenshots: httpsShots(input.screenshots ?? existing?.screenshots),
+      privateNote: input.privateNote?.trim() ?? existing?.privateNote ?? "",
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
@@ -1277,7 +1289,7 @@ function ensureBoostingDesk(store: Store, email: string) {
 
 export async function saveBoostListing(
   email: string,
-  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string; description?: string; eta?: string },
+  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string; description?: string; eta?: string; screenshots?: string[]; privateNote?: string },
 ) {
   return mutateStore((store) => {
     settle(store);
@@ -1305,6 +1317,8 @@ export async function saveBoostListing(
       service: input.service.trim(),
       description: input.description?.trim() ?? "",
       eta: input.eta?.trim() ?? "",
+      screenshots: httpsShots(input.screenshots),
+      privateNote: input.privateNote?.trim() ?? "",
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };

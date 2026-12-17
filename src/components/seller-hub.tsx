@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { CreateListing, type ListingDraft, type ListingMode } from "@/components/create-listing";
 import { Price } from "@/components/price";
-import { useAuth } from "@/lib/auth";
+import { initials, useAuth } from "@/lib/auth";
 import { games as siteGames } from "@/lib/catalog";
-import { listCurrency, type CurrencyListing } from "@/lib/currency-market";
 import { PAYOUT, keepPercent } from "@/lib/marketplace-config";
 import type { PayoutBalance } from "@/lib/payouts";
+import { realArt } from "@/lib/real-art";
 
-type View = "overview" | "listings" | "orders" | "payouts" | "messages";
-type Tab = "overall" | "currency" | "accounts" | "coaching" | "boosting";
+type View = "listings" | "orders" | "payouts" | "messages";
 
 type CurrencyRow = {
   id: string;
@@ -24,6 +22,7 @@ type CurrencyRow = {
   minOrder: number;
   deliveryMethod: string;
   deliveryTime: string;
+  screenshots?: string[];
   paused: boolean;
 };
 
@@ -36,21 +35,14 @@ type AccountRow = {
   region: string;
   platform?: string;
   server?: string;
-  highlights?: string;
-  skins: string;
-  agents: string;
   screenshots?: string[];
   stock?: number;
   priceUsd: number;
-  deliveryMode?: "manual" | "instant";
-  deliveryEta?: string;
-  privateNote?: string;
-  deliveryMethod: string;
   paused: boolean;
 };
 
-type CoachRow = { id: string; gameSlug: string; title: string; description?: string; priceUsd: number; region?: string; language?: string; rank?: string; availability?: string; paused: boolean };
-type BoostRow = { id: string; gameSlug: string; title: string; description?: string; server: string; service: string; priceUsd: number; currentRank?: string; targetRank?: string; eta?: string; paused: boolean };
+type CoachRow = { id: string; gameSlug: string; title: string; priceUsd: number; screenshots?: string[]; paused: boolean };
+type BoostRow = { id: string; gameSlug: string; title: string; server: string; service: string; priceUsd: number; screenshots?: string[]; paused: boolean };
 
 type CurrencyOrder = {
   id: string;
@@ -68,7 +60,7 @@ type CurrencyOrder = {
   status: "pending_payment" | "paid" | "in_progress" | "delivered" | "completed" | "refunded" | "disputed" | "held" | "delivering" | "released";
 };
 
-type CoachOrder = CurrencyOrder & { title?: string };
+type CoachOrder = CurrencyOrder & { title?: string; sellerEmail?: string };
 
 type SellerData = {
   application: { status: string; desk?: string } | null;
@@ -86,33 +78,24 @@ type CoachData = {
   application: { status: string } | null;
   balance?: PayoutBalance;
   listings: CoachRow[];
-  orders: Array<CoachOrder & { sellerEmail?: string; status: string }>;
+  orders: CoachOrder[];
 };
 
 function gameName(slug: string) {
   return siteGames.find((game) => game.slug === slug)?.name ?? slug;
 }
 
-function modeFor(tab: Tab): ListingMode | null {
-  if (tab === "accounts") return "account";
-  if (tab === "coaching") return "session";
-  if (tab === "boosting") return "boost";
-  if (tab === "currency") return "currency";
-  return null;
+function artFor(slug: string, shots?: string[]) {
+  return shots?.find((item) => item.startsWith("/") || item.startsWith("https://")) || realArt(slug).hero?.path || "";
 }
 
-const holdNote = "Account sales clear 7 days after confirmation. Other sales release on confirmation or 24 hours after delivery.";
-const paidNote = "Paid through Stripe after the hold";
+const holdNote = "Account sales clear 7 days after the buyer confirms. Boosting, currency, and coaching release on confirmation or 24 hours after delivery.";
 
 export function SellerHub() {
   const { user, ready } = useAuth();
-  const [view, setView] = useState<View>("overview");
-  const [tab, setTab] = useState<Tab>("overall");
+  const [view, setView] = useState<View>("listings");
   const [seller, setSeller] = useState<SellerData | null>(null);
   const [coach, setCoach] = useState<CoachData | null>(null);
-  const [creating, setCreating] = useState<ListingMode | null>(null);
-  const [draft, setDraft] = useState<ListingDraft | null>(null);
-  const [error, setError] = useState("");
 
   async function load() {
     const [sellerResponse, coachResponse] = await Promise.all([
@@ -129,228 +112,99 @@ export function SellerHub() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("view");
-    if (requested === "overview" || requested === "listings" || requested === "orders" || requested === "payouts" || requested === "messages") {
-      setView(requested);
-    }
+    if (requested === "listings" || requested === "orders" || requested === "payouts" || requested === "messages") setView(requested);
   }, []);
 
-  useEffect(() => {
-    if (!creating) return;
-    const next = modeFor(tab);
-    if (next && next !== creating) {
-      setDraft(null);
-      setCreating(next);
-    }
-  }, [tab, creating]);
-
-  const currencyGames = listCurrency();
   const accounts = seller?.accountListings ?? [];
   const currencies = seller?.listings ?? [];
   const sessions = coach?.listings ?? [];
+  const boosts = seller?.boostListings ?? [];
   const currencyOrders = seller?.orders ?? [];
   const accountOrders = seller?.accountOrders ?? [];
   const boostOrders = seller?.boostOrders ?? [];
   const coachOrders = (coach?.orders ?? []).filter((order) => order.sellerEmail === user?.email);
   const toDeliver = [...currencyOrders, ...accountOrders, ...boostOrders, ...coachOrders].filter((order) => order.status === "held" || order.status === "paid");
   const approved = seller?.application?.status === "approved" || coach?.application?.status === "approved";
+  const activeAccounts = accounts.filter((row) => !row.paused).length;
+  const activeBoosts = boosts.filter((row) => !row.paused).length;
+  const activeCurrency = currencies.filter((row) => !row.paused).length;
+  const activeCoach = sessions.filter((row) => !row.paused).length;
+  const active = activeAccounts + activeBoosts + activeCurrency + activeCoach;
 
   if (!ready) return <p className="px-4 py-16 text-sm text-[#c5ced6]">Loading…</p>;
   if (!user) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <h1 className="text-3xl font-extrabold text-white">Seller desk</h1>
-        <p className="mt-3 text-sm text-[#c5ced6]">Create a seller account to post listings. No application, and no waiting for approval.</p>
+        <h1 className="text-3xl font-extrabold text-white">Seller Desk</h1>
+        <p className="mt-3 text-sm text-[#c5ced6]">Create a seller account to post listings.</p>
         <Link href="/become-a-seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Create a seller account</Link>
       </div>
     );
   }
 
+  const tabs: Array<[View, string]> = [["listings", "Listings"], ["orders", "Orders"], ["payouts", "Payouts"], ["messages", "Messages"]];
+
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="min-w-0">
-        <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">SELLER</p>
-        <p className="mt-1 text-lg font-extrabold text-white">Seller desk</p>
-        <p className="text-xs text-[#8b98a5]">Approved boosting, accounts, currency, coaching</p>
-        <nav className="mt-4 flex max-w-full gap-2 overflow-x-auto lg:flex-col">
-          <NavButton current={view} id="overview" onClick={setView}>Overview</NavButton>
-          <NavButton current={view} id="listings" onClick={setView}>My listings</NavButton>
-          <NavButton current={view} id="orders" onClick={setView} badge={toDeliver.length}>Sold orders</NavButton>
-          <NavButton current={view} id="payouts" onClick={setView}>Payouts</NavButton>
-          <NavButton current={view} id="messages" onClick={setView}>Messages</NavButton>
-        </nav>
-      </aside>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs tab={tab} onChange={setTab} />
-          {view !== "orders" && view !== "payouts" && view !== "messages" ? (
-            <button
-              type="button"
-              onClick={() => { setDraft(null); setCreating(modeFor(tab) ?? "currency"); if (tab === "overall") setTab("currency"); }}
-              className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]"
-            >
-              {tab === "coaching" ? "Create session" : "Create listing"}
-            </button>
-          ) : null}
+    <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 pb-28">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold text-white sm:text-4xl">Seller Desk</h1>
+          <p className="mt-1 text-sm text-[#c5ced6]">Manage your listings, orders, and payouts in one place.</p>
         </div>
-        {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Activate your seller account</Link>.</p> : null}
-        {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
-        {creating && user ? (
-          <CreateListing
-            key={`${creating}-${draft?.id ?? "new"}`}
-            mode={creating}
-            draft={draft}
-            onCategory={(next) => { setDraft(null); setCreating(next); setTab(next === "account" ? "accounts" : next === "session" ? "coaching" : next === "boost" ? "boosting" : "currency"); }}
-            onClose={() => { setCreating(null); setDraft(null); }}
-            onSaved={async () => { setCreating(null); setDraft(null); await load(); setView("listings"); }}
-            onError={setError}
-          />
-        ) : null}
-        {view === "overview" && tab === "overall" ? <Overall seller={seller} accounts={accounts} currencies={currencies} sessions={sessions} boosts={seller?.boostListings ?? []} currencyOrders={currencyOrders} accountOrders={accountOrders} boostOrders={boostOrders} coachOrders={coachOrders} /> : null}
-        {view === "overview" && tab === "currency" ? <TypeOverview title="Currency" blurb="Only your currency sales." active={currencies.filter((row) => !row.paused).length} paused={currencies.filter((row) => row.paused).length} deliver={currencyOrders.filter((order) => order.status === "held" || order.status === "paid").length} balance={seller?.balance} pendingNote="Releases on confirmation or 24 hours after delivery" /> : null}
-        {view === "overview" && tab === "accounts" ? <TypeOverview title="Accounts" blurb="Only your account sales." active={accounts.filter((row) => !row.paused).length} paused={accounts.filter((row) => row.paused).length} deliver={accountOrders.filter((order) => order.status === "held" || order.status === "paid").length} balance={seller?.balance} pendingNote="Clears 7 days after the buyer confirms" /> : null}
-        {view === "overview" && tab === "boosting" ? <TypeOverview title="Boosting" blurb="Only your boosting offers." active={(seller?.boostListings ?? []).filter((row) => !row.paused).length} paused={(seller?.boostListings ?? []).filter((row) => row.paused).length} deliver={boostOrders.filter((order) => order.status === "held" || order.status === "paid").length} balance={seller?.balance} pendingNote="Releases on confirmation or 24 hours after delivery" /> : null}
-        {view === "overview" && tab === "coaching" ? <CoachOverview sessions={sessions} orders={coachOrders} balance={coach?.balance} /> : null}
-        {view === "listings" ? (
-          <Listings
-            tab={tab}
-            currencies={currencies}
-            accounts={accounts}
-            sessions={sessions}
-            boosts={seller?.boostListings ?? []}
-            games={currencyGames}
-            onEdit={(next) => { setDraft(next); setCreating(next.mode); setView("listings"); }}
-            onChange={() => load()}
-          />
-        ) : null}
-        {view === "orders" ? <Orders currencyOrders={currencyOrders} accountOrders={accountOrders} boostOrders={boostOrders} coachOrders={coachOrders} onChange={() => load()} /> : null}
-        {view === "payouts" ? <Payouts seller={seller?.balance} coach={coach?.balance} top={seller?.stats.topRanked} orders={[...currencyOrders, ...accountOrders, ...boostOrders, ...coachOrders]} /> : null}
-        {view === "messages" ? (
-          <section className="mt-6">
-            <h1 className="text-4xl font-extrabold text-white">Messages</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#c5ced6]">Order messages are not stored on this desk yet. When a buyer writes about an order, it will show here. Delivery notes stay on the order itself.</p>
-          </section>
-        ) : null}
+        <p className="flex items-center gap-2 text-sm text-white">
+          <span className="grid size-9 place-items-center rounded-full bg-[#134e4a] text-xs font-bold text-[#22d3ee]">{initials(user.name)}</span>
+          <span>{user.name}<span className="block text-xs text-[#8b98a5]">Seller account</span></span>
+        </p>
       </div>
-    </div>
-  );
-}
-
-function NavButton({ current, id, onClick, badge, children }: { current: View; id: View; onClick: (id: View) => void; badge?: number; children: string }) {
-  const on = current === id;
-  return (
-    <button type="button" onClick={() => onClick(id)} className={`flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold lg:shrink ${on ? "bg-[#134e4a] text-white" : "text-[#c5ced6]"}`}>
-      {children}
-      {badge ? <span className="ml-2 rounded-full bg-[#22d3ee] px-1.5 text-xs font-bold text-[#041316]">{badge}</span> : null}
-    </button>
-  );
-}
-
-function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
-  const items: Array<[Tab, string]> = [["overall", "Overall"], ["currency", "Currency"], ["accounts", "Accounts"], ["coaching", "Coaching"], ["boosting", "Boosting"]];
-  return (
-    <div className="grid w-full max-w-3xl grid-cols-2 gap-1 rounded-xl bg-[#171a21] p-1 sm:grid-cols-5">
-      {items.map(([id, label]) => (
-        <button key={id} type="button" onClick={() => onChange(id)} className={`h-10 rounded-lg text-sm font-semibold ${tab === id ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}>{label}</button>
-      ))}
+      <Link href="/seller/new" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] sm:hidden">+ New Listing</Link>
+      {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Activate your seller account</Link>.</p> : null}
+      <div className="mt-5 flex items-center justify-between gap-3 border-b border-white/10">
+        <div className="flex min-w-0 gap-1 overflow-x-auto">
+          {tabs.map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setView(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${view === id ? "border-[#22d3ee] text-white" : "border-transparent text-[#8b98a5]"}`}>
+              {label}{id === "listings" ? ` ${active}` : ""}
+            </button>
+          ))}
+        </div>
+        <Link href="/seller/new" className="mb-2 hidden h-11 shrink-0 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316] sm:inline-flex">+ New Listing</Link>
+      </div>
+      {view === "listings" ? (
+        <>
+          <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Stat label="Active listings" value={String(active)} note={[activeAccounts ? `${activeAccounts} Account` : "", activeBoosts ? `${activeBoosts} Boosting` : "", activeCurrency ? `${activeCurrency} Currency` : "", activeCoach ? `${activeCoach} Coaching` : ""].filter(Boolean).join(" · ") || "None yet"} />
+            <Stat label="Orders to deliver" value={String(toDeliver.length)} note={toDeliver.length ? "Paid, waiting on you" : "Nothing waiting right now"} />
+            <Stat label="Pending" value={<Price usd={(seller?.balance?.pendingUsd ?? 0) + (coach?.balance?.pendingUsd ?? 0)} />} note="7d Accounts · 24h Other" />
+            <Stat label="Available" value={<Price usd={(seller?.balance?.availableUsd ?? 0) + (coach?.balance?.availableUsd ?? 0)} />} note="Ready to withdraw" />
+          </div>
+          <Listings accounts={accounts} currencies={currencies} sessions={sessions} boosts={boosts} onChange={() => load()} />
+          <p className="mt-3 text-xs text-[#8b98a5]">{holdNote}</p>
+        </>
+      ) : null}
+      {view === "orders" ? <Orders currencyOrders={currencyOrders} accountOrders={accountOrders} boostOrders={boostOrders} coachOrders={coachOrders} onChange={() => load()} /> : null}
+      {view === "payouts" ? <Payouts seller={seller?.balance} coach={coach?.balance} top={seller?.stats.topRanked} orders={[...currencyOrders, ...accountOrders, ...boostOrders, ...coachOrders]} /> : null}
+      {view === "messages" ? (
+        <section className="mt-6">
+          <h2 className="text-2xl font-extrabold text-white">Messages</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#c5ced6]">Order messages are not stored on this desk yet. When a buyer writes about an order, it will show here.</p>
+        </section>
+      ) : null}
     </div>
   );
 }
 
 function Stat({ label, value, note }: { label: string; value: React.ReactNode; note: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+    <div className="min-w-0 rounded-2xl border border-white/10 bg-[#171a21] p-4">
       <p className="text-sm text-[#8b98a5]">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold text-white">{value}</p>
+      <p className="mt-1 truncate text-2xl font-extrabold text-white">{value}</p>
       <p className="mt-1 text-xs text-[#8b98a5]">{note}</p>
     </div>
   );
 }
 
-function Overall({ seller, accounts, currencies, sessions, boosts, currencyOrders, accountOrders, boostOrders, coachOrders }: { seller: SellerData | null; accounts: AccountRow[]; currencies: CurrencyRow[]; sessions: CoachRow[]; boosts: BoostRow[]; currencyOrders: CurrencyOrder[]; accountOrders: CurrencyOrder[]; boostOrders: CurrencyOrder[]; coachOrders: CoachOrder[] }) {
-  const active = currencies.filter((row) => !row.paused).length + accounts.filter((row) => !row.paused).length + sessions.filter((row) => !row.paused).length + boosts.filter((row) => !row.paused).length;
-  const deliver = [...currencyOrders, ...accountOrders, ...boostOrders, ...coachOrders].filter((order) => order.status === "held" || order.status === "paid").length;
-  const pending = (seller?.balance?.pendingUsd ?? 0);
-  const available = seller?.balance?.availableUsd ?? 0;
-  return (
-    <section className="mt-6">
-      <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">SELLER</p>
-      <h1 className="mt-1 text-4xl font-extrabold text-white">Overall</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">Everything you sell, across boosting, accounts, currency, and coaching.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Active listings" value={String(active)} note="Across all four" />
-        <Stat label="Orders to deliver" value={String(deliver)} note="Paid, waiting on you" />
-        <Stat label="Pending" value={<Price usd={pending} />} note={holdNote} />
-        <Stat label="Available" value={<Price usd={available} />} note={paidNote} />
-      </div>
-      <TypeTable currencies={currencies} accounts={accounts} sessions={sessions} boosts={boosts} currencyOrders={currencyOrders} accountOrders={accountOrders} boostOrders={boostOrders} coachOrders={coachOrders} seller={seller} />
-    </section>
-  );
-}
-
-function waiting(orders: { status: string }[]) {
-  return orders.filter((order) => order.status === "held" || order.status === "paid").length;
-}
-
-function TypeTable({ currencies, accounts, sessions, boosts, currencyOrders, accountOrders, boostOrders, coachOrders, seller }: { currencies: CurrencyRow[]; accounts: AccountRow[]; sessions: CoachRow[]; boosts: BoostRow[]; currencyOrders: CurrencyOrder[]; accountOrders: CurrencyOrder[]; boostOrders: CurrencyOrder[]; coachOrders: CoachOrder[]; seller: SellerData | null }) {
-  const keep = `${keepPercent(seller?.stats.topRanked ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%`;
-  const rows = [
-    ["Boosting", boosts.filter((row) => !row.paused).length, waiting(boostOrders), 0, 0, keep],
-    ["Accounts", accounts.filter((row) => !row.paused).length, waiting(accountOrders), 0, 0, keep],
-    ["Currency", currencies.filter((row) => !row.paused).length, waiting(currencyOrders), seller?.balance?.pendingUsd ?? 0, seller?.balance?.availableUsd ?? 0, keep],
-    ["Coaching", sessions.filter((row) => !row.paused).length, waiting(coachOrders), 0, 0, keep],
-  ] as const;
-  return (
-    <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
-      <table className="w-full text-left text-sm">
-        <thead className="text-[#8b98a5]"><tr><th className="px-3 py-3">Type</th><th>Active listings</th><th>Orders to deliver</th><th>Pending</th><th>Available</th><th>You keep</th></tr></thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row[0]} className="border-t border-white/10 text-white">
-              <td className="px-3 py-3"><span className="rounded-full bg-[#134e4a] px-2 py-1 text-xs font-bold text-[#22d3ee]">{row[0]}</span></td>
-              <td>{row[1]}</td><td>{row[2]}</td><td><Price usd={row[3]} /></td><td><Price usd={row[4]} /></td><td>{row[5]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function TypeOverview({ title, blurb, active, paused, deliver, balance, pendingNote }: { title: string; blurb: string; active: number; paused: number; deliver: number; balance?: PayoutBalance; pendingNote: string }) {
-  return (
-    <section className="mt-6">
-      <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">{title.toUpperCase()}</p>
-      <h1 className="mt-1 text-4xl font-extrabold text-white">{title}</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">{blurb}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Active listings" value={String(active)} note={paused ? `${paused} paused` : "None paused"} />
-        <Stat label="Orders to deliver" value={String(deliver)} note="Paid, waiting on you" />
-        <Stat label="Pending" value={<Price usd={balance?.pendingUsd ?? 0} />} note={pendingNote} />
-        <Stat label="Available" value={<Price usd={balance?.availableUsd ?? 0} />} note={paidNote} />
-      </div>
-    </section>
-  );
-}
-
-function CoachOverview({ sessions, orders, balance }: { sessions: CoachRow[]; orders: CoachOrder[]; balance?: PayoutBalance }) {
-  return (
-    <section className="mt-6">
-      <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">COACHING</p>
-      <h1 className="mt-1 text-4xl font-extrabold text-white">Coaching</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">Only your coaching sessions. You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%. Coaching releases when the buyer confirms, or 24 hours after delivery.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Active sessions" value={String(sessions.filter((row) => !row.paused).length)} note="Listed for buyers" />
-        <Stat label="Sessions booked" value={String(orders.filter((order) => order.status === "held" || order.status === "paid").length)} note="Waiting to be delivered" />
-        <Stat label="Pending" value={<Price usd={balance?.pendingUsd ?? 0} />} note="Releases on confirmation or 24 hours after delivery" />
-        <Stat label="Available" value={<Price usd={balance?.availableUsd ?? 0} />} note={paidNote} />
-      </div>
-    </section>
-  );
-}
-
-function Listings({ tab, currencies, accounts, sessions, boosts, games, onEdit, onChange }: { tab: Tab; currencies: CurrencyRow[]; accounts: AccountRow[]; sessions: CoachRow[]; boosts: BoostRow[]; games: CurrencyListing[]; onEdit: (draft: ListingDraft) => void; onChange: () => void }) {
+function Listings({ accounts, currencies, sessions, boosts, onChange }: { accounts: AccountRow[]; currencies: CurrencyRow[]; sessions: CoachRow[]; boosts: BoostRow[]; onChange: () => void }) {
   const [filter, setFilter] = useState("All");
-  const filters = ["All", "Active", "Paused", "Boosting", "Accounts", "Currency", "Coaching"];
+  const [query, setQuery] = useState("");
   async function pause(kind: "currency" | "account" | "boost" | "session", id: string, paused: boolean) {
     await fetch(kind === "session" ? "/api/coaching" : "/api/marketplace", {
       method: "POST",
@@ -367,60 +221,87 @@ function Listings({ tab, currencies, accounts, sessions, boosts, games, onEdit, 
     });
     onChange();
   }
-  const rows = [
-    ...currencies.map((row) => ({ id: row.id, kind: "Currency" as const, name: games.find((game) => game.slug === row.gameSlug)?.name ?? gameName(row.gameSlug), detail: `${row.server}${row.faction ? ` · ${row.faction}` : ""} · ${row.deliveryMethod}`, price: `$${row.rateUsd}`, stock: String(row.stock), paused: row.paused, draft: { id: row.id, mode: "currency" as const, gameSlug: row.gameSlug, server: row.server, faction: row.faction, rateUsd: row.rateUsd, stock: row.stock, minOrder: row.minOrder, deliveryMethod: row.deliveryMethod, deliveryTime: row.deliveryTime } })),
-    ...accounts.map((row) => ({ id: row.id, kind: "Account" as const, name: row.title, detail: `${row.region} · ${row.rank}`, price: `$${row.priceUsd.toFixed(2)}`, stock: String(row.stock ?? 1), paused: row.paused, draft: { id: row.id, mode: "account" as const, gameSlug: row.gameSlug, title: row.title, description: row.description, rank: row.rank, region: row.region, platform: row.platform, server: row.server, highlights: row.highlights, skins: row.skins, agents: row.agents, screenshots: row.screenshots, stock: row.stock, priceUsd: row.priceUsd, deliveryMode: row.deliveryMode, deliveryEta: row.deliveryEta, privateNote: row.privateNote, deliveryMethod: row.deliveryMethod } })),
-    ...boosts.map((row) => ({ id: row.id, kind: "Boosting" as const, name: row.title, detail: `${row.server} · ${row.service}`, price: `$${row.priceUsd.toFixed(2)}`, stock: "1", paused: row.paused, draft: { id: row.id, mode: "boost" as const, gameSlug: row.gameSlug, title: row.title, description: row.description, server: row.server, service: row.service, priceUsd: row.priceUsd, currentRank: row.currentRank, targetRank: row.targetRank, eta: row.eta } })),
-    ...sessions.map((row) => ({ id: row.id, kind: "Coaching" as const, name: row.title, detail: gameName(row.gameSlug), price: `$${row.priceUsd.toFixed(2)}`, stock: "1", paused: row.paused, draft: { id: row.id, mode: "session" as const, gameSlug: row.gameSlug, title: row.title, description: row.description, priceUsd: row.priceUsd, region: row.region, language: row.language, rank: row.rank, availability: row.availability } })),
-  ].filter((row) => {
-    if (tab === "currency") return row.kind === "Currency";
-    if (tab === "accounts") return row.kind === "Account";
-    if (tab === "boosting") return row.kind === "Boosting";
-    if (tab === "coaching") return row.kind === "Coaching";
-    if (filter === "Active") return !row.paused;
-    if (filter === "Paused") return row.paused;
-    if (filter === "Currency") return row.kind === "Currency";
-    if (filter === "Accounts") return row.kind === "Account";
-    if (filter === "Boosting") return row.kind === "Boosting";
-    if (filter === "Coaching") return row.kind === "Coaching";
-    return true;
+  const rows = useMemo(() => [
+    ...currencies.map((row) => ({ id: row.id, kind: "Currency" as const, key: "currency" as const, name: gameName(row.gameSlug), detail: `${row.server}${row.faction ? ` · ${row.faction}` : ""}`, price: row.rateUsd, paused: row.paused, image: artFor(row.gameSlug, row.screenshots) })),
+    ...accounts.map((row) => ({ id: row.id, kind: "Accounts" as const, key: "account" as const, name: row.title, detail: `${gameName(row.gameSlug)} · ${row.platform || "PC"} · ${row.region}`, price: row.priceUsd, paused: row.paused, image: artFor(row.gameSlug, row.screenshots) })),
+    ...boosts.map((row) => ({ id: row.id, kind: "Boosting" as const, key: "boost" as const, name: row.title, detail: `${gameName(row.gameSlug)} · ${row.server}`, price: row.priceUsd, paused: row.paused, image: artFor(row.gameSlug, row.screenshots) })),
+    ...sessions.map((row) => ({ id: row.id, kind: "Coaching" as const, key: "session" as const, name: row.title, detail: gameName(row.gameSlug), price: row.priceUsd, paused: row.paused, image: artFor(row.gameSlug, row.screenshots) })),
+  ], [accounts, currencies, sessions, boosts]);
+  const needle = query.trim().toLowerCase();
+  const visible = rows.filter((row) => {
+    if (filter !== "All" && row.kind !== filter) return false;
+    if (!needle) return true;
+    return `${row.name} ${row.detail}`.toLowerCase().includes(needle);
   });
-  const kindKey = (kind: string) => kind === "Currency" ? "currency" : kind === "Boosting" ? "boost" : kind === "Coaching" ? "session" : "account";
   return (
-    <section className="mt-6">
-      <h1 className="text-4xl font-extrabold text-white">My listings</h1>
-      {tab === "overall" ? (
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-          {filters.map((item) => <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-[#22d3ee] text-[#041316]" : "bg-[#171a21] text-white"}`}>{item}</button>)}
+    <section className="mt-4 min-w-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {["All", "Boosting", "Accounts", "Currency", "Coaching"].map((item) => (
+            <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-white text-[#041316]" : "bg-[#171a21] text-white"}`}>{item}</button>
+          ))}
         </div>
-      ) : null}
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="text-[#8b98a5]"><tr><th className="px-3 py-3">Listing</th><th>Type</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>
-            {rows.length === 0 ? <tr><td className="px-3 py-4 text-[#c5ced6]" colSpan={6}>No listings yet.</td></tr> : null}
-            {rows.map((row) => (
-              <tr key={`${row.kind}-${row.id}`} className="border-t border-white/10 text-white">
-                <td className="px-3 py-3">{row.name}<span className="block text-xs text-[#8b98a5]">{row.detail}</span></td>
-                <td><span className="rounded-full bg-[#134e4a] px-2 py-1 text-xs font-bold text-[#22d3ee]">{row.kind}</span></td>
-                <td>{row.price}</td>
-                <td>{row.stock}</td>
-                <td className={row.paused ? "text-[#8b98a5]" : "text-emerald-300"}>{row.paused ? "Paused" : "Active"}</td>
-                <td className="space-x-3 whitespace-nowrap">
-                  <button type="button" onClick={() => onEdit(row.draft)} className="text-[#22d3ee]">Edit</button>
-                  <button type="button" onClick={() => pause(kindKey(row.kind), row.id, !row.paused)} className="text-[#22d3ee]">{row.paused ? "Resume" : "Pause"}</button>
-                  <button type="button" onClick={() => remove(kindKey(row.kind), row.id)} className="text-amber-200">Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your listings" className="h-10 w-full rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm text-white sm:max-w-xs" />
       </div>
+      {visible.length === 0 ? (
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-10 text-center">
+          <p className="text-sm text-[#c5ced6]">{rows.length === 0 ? "You have no listings yet." : "No listings match that filter."}</p>
+          {rows.length === 0 ? <Link href="/seller/new" className="mt-4 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">+ Create your first listing</Link> : null}
+        </div>
+      ) : (
+        <>
+          <ul className="mt-4 space-y-3 md:hidden">
+            {visible.map((row) => (
+              <li key={`${row.kind}-${row.id}`} className="rounded-2xl border border-white/10 bg-[#171a21] p-3">
+                <div className="flex gap-3">
+                  {row.image ? <img src={row.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" /> : <span className="size-16 shrink-0 rounded-lg bg-[#0f1115]" />}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white">{row.name}</p>
+                    <p className="text-xs text-[#8b98a5]">{row.detail}</p>
+                    <p className="mt-1 text-sm text-white"><Price usd={row.price} /> · <span className={row.paused ? "text-[#8b98a5]" : "text-emerald-300"}>{row.paused ? "Paused" : "Active"}</span></p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <Link href={`/seller/new?id=${row.id}&kind=${row.key}`} className="inline-flex h-10 items-center justify-center rounded-lg border border-white/10 text-sm font-semibold text-white">Edit</Link>
+                  <button type="button" onClick={() => pause(row.key, row.id, !row.paused)} className="h-10 rounded-lg border border-white/10 text-sm font-semibold text-white">{row.paused ? "Resume" : "Pause"}</button>
+                  <button type="button" onClick={() => remove(row.key, row.id)} className="h-10 rounded-lg border border-red-400/40 text-sm font-semibold text-red-300">Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-white/10 md:block">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="text-xs text-[#8b98a5]"><tr><th className="px-3 py-3">Listing</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                {visible.map((row) => (
+                  <tr key={`${row.kind}-${row.id}`} className="border-t border-white/10 text-white">
+                    <td className="px-3 py-3">
+                      <span className="flex items-center gap-3">
+                        {row.image ? <img src={row.image} alt="" className="size-12 rounded-lg object-cover" /> : <span className="size-12 rounded-lg bg-[#0f1115]" />}
+                        <span>{row.name}<span className="block text-xs text-[#8b98a5]">{row.detail}</span></span>
+                      </span>
+                    </td>
+                    <td><span className="rounded-full bg-[#134e4a] px-2 py-1 text-xs font-bold text-[#22d3ee]">{row.kind}</span></td>
+                    <td><Price usd={row.price} /></td>
+                    <td className={row.paused ? "text-[#8b98a5]" : "text-emerald-300"}>{row.paused ? "Paused" : "Active"}</td>
+                    <td className="space-x-2 whitespace-nowrap">
+                      <Link href={`/seller/new?id=${row.id}&kind=${row.key}`} className="inline-flex h-9 items-center rounded-lg border border-white/10 px-3">Edit</Link>
+                      <button type="button" onClick={() => pause(row.key, row.id, !row.paused)} className="h-9 rounded-lg border border-white/10 px-3">{row.paused ? "Resume" : "Pause"}</button>
+                      <button type="button" onClick={() => remove(row.key, row.id)} className="h-9 rounded-lg border border-red-400/40 px-3 text-red-300">Delete</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   );
 }
 
-function Orders({ currencyOrders, accountOrders, boostOrders, coachOrders, onChange }: { currencyOrders: CurrencyOrder[]; accountOrders: CurrencyOrder[]; boostOrders: CurrencyOrder[]; coachOrders: CoachOrder[]; onChange: () => void }) {
+function Orders(
+{ currencyOrders, accountOrders, boostOrders, coachOrders, onChange }: { currencyOrders: CurrencyOrder[]; accountOrders: CurrencyOrder[]; boostOrders: CurrencyOrder[]; coachOrders: CoachOrder[]; onChange: () => void }) {
   const [filter, setFilter] = useState("All");
   const rows = [
     ...currencyOrders.map((order) => ({ ...order, kind: "currency" as const, item: `${order.gameName} ${order.currency ?? ""}`.trim(), detail: `${(order.amount ?? 0).toLocaleString()} · ${order.deliveryMethod ?? "Delivery"}` })),
@@ -555,7 +436,7 @@ function Payouts({ seller, coach, top, orders }: { seller?: PayoutBalance; coach
       <p className="mt-2">{holdNote}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stat label="Pending" value={<Price usd={pending} />} note="Waiting on the hold" />
-        <Stat label="Available" value={<Price usd={available} />} note={seller?.nextPayout ?? coach?.nextPayout ?? paidNote} />
+        <Stat label="Available" value={<Price usd={available} />} note={seller?.nextPayout ?? coach?.nextPayout ?? "Paid through Stripe after the hold"} />
       </div>
       <p className="mt-3">{seller?.reason ?? coach?.reason ?? holdNote}</p>
       <PayoutSetup orders={orders} />

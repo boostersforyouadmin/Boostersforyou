@@ -40,6 +40,7 @@ yarn-error.log*
 /data/users.json
 /data/sessions.json
 /data/enquiries.json
+/data/listing-photos/
 
 # env files (can opt-in for committing if needed)
 .env*

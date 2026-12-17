@@ -80,6 +80,8 @@ export async function POST(request: Request) {
       language: text(body.language),
       rank: text(body.rank),
       availability: text(body.availability),
+      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      privateNote: text(body.privateNote),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });

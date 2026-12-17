@@ -107,6 +107,7 @@ export async function POST(request: Request) {
       minOrder: num(body.minOrder),
       deliveryMethod: text(body.deliveryMethod),
       deliveryTime: text(body.deliveryTime),
+      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
       paused: typeof body.paused === "boolean" ? body.paused : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
@@ -156,6 +157,8 @@ export async function POST(request: Request) {
       service: text(body.service),
       description: text(body.description),
       eta: text(body.eta),
+      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      privateNote: text(body.privateNote),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });

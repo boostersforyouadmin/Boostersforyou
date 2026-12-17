@@ -184,6 +184,10 @@ function siteCards(gameSlug: string): MarketCard[] {
   });
 }
 
+function publicShots(list: string[] | undefined) {
+  return (list ?? []).filter((item) => item.startsWith("https://") || item.startsWith("/api/listing-photos/"));
+}
+
 function listingCards(store: Store, gameSlug?: string, presence: Map<string, string> = new Map()): MarketCard[] {
   const cards: MarketCard[] = [];
   for (const listing of store.listings) {
@@ -290,6 +294,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         { label: "Stock", value: String(listing.stock) },
         { label: "Minimum", value: String(listing.minOrder) },
       ],
+      screenshots: publicShots(listing.screenshots),
       buy: "currency",
       currency: {
         min: listing.minOrder,
@@ -319,7 +324,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         ...(listing.skins ? [{ label: "Skins", value: listing.skins }] : []),
         ...(listing.agents ? [{ label: "Agents", value: listing.agents }] : []),
       ],
-      screenshots: (listing.screenshots ?? []).filter((item) => item.startsWith("https://")),
+      screenshots: publicShots(listing.screenshots),
       buy: "account",
     };
   }
@@ -340,6 +345,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         { label: "Rank", value: listing.rank || "—" },
         { label: "Availability", value: listing.availability || "—" },
       ],
+      screenshots: publicShots(listing.screenshots),
       buy: "coaching",
     };
   }
@@ -359,6 +365,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         { label: "Target rank", value: listing.targetRank || "—" },
         { label: "ETA", value: listing.eta || "—" },
       ],
+      screenshots: publicShots(listing.screenshots),
       buy: "boosting",
     };
   }

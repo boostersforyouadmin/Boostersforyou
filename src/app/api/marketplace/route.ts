@@ -25,6 +25,8 @@ import {
   updateOrder,
 } from "@/lib/marketplace-store";
 import { markUserSeller } from "@/lib/account-auth";
+import type { ListingSpec } from "@/lib/game-schemas";
+import { replaceRaidRuns } from "@/lib/raid-runs";
 import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 
@@ -62,6 +64,8 @@ export async function POST(request: Request) {
   const action = typeof body.action === "string" ? body.action : "";
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
+  const spec = (value: unknown) => (value && typeof value === "object" ? (value as ListingSpec) : undefined);
+  const shots = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 
   if (action === "register-seller") {
     if (!email) return Response.json({ error: "Sign in first." }, { status: 401 });
@@ -107,7 +111,8 @@ export async function POST(request: Request) {
       minOrder: num(body.minOrder),
       deliveryMethod: text(body.deliveryMethod),
       deliveryTime: text(body.deliveryTime),
-      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      screenshots: shots(body.screenshots),
+      spec: spec(body.spec),
       paused: typeof body.paused === "boolean" ? body.paused : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
@@ -125,7 +130,8 @@ export async function POST(request: Request) {
       skins: text(body.skins),
       agents: text(body.agents),
       description: text(body.description),
-      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      screenshots: shots(body.screenshots),
+      spec: spec(body.spec),
       platform: text(body.platform),
       server: text(body.server),
       highlights: text(body.highlights),
@@ -157,10 +163,12 @@ export async function POST(request: Request) {
       service: text(body.service),
       description: text(body.description),
       eta: text(body.eta),
-      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      screenshots: shots(body.screenshots),
       privateNote: text(body.privateNote),
+      spec: spec(body.spec),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    await replaceRaidRuns(email, result.listing.gameSlug, result.listing.id, result.listing.spec?.raidRuns ?? []);
     return Response.json({ listing: result.listing });
   }
 
@@ -191,6 +199,7 @@ export async function POST(request: Request) {
       listingId: text(body.listingId),
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
       method: body.method,
+      raidRunId: text(body.raidRunId) || undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });

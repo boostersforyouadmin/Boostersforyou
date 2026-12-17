@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { supportsCategory, type CategoryId } from "@/lib/game-schemas";
 import { Suspense } from "react";
 
 import { Configurator } from "@/components/configurator";
@@ -33,6 +34,8 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
 
 export default async function ServicePage({ params }: ServicePageProps) {
   const { slug, service } = await params;
+  const category = service === "currency" || service === "accounts" || service === "coaching" || service === "boosting" ? (service as CategoryId) : null;
+  if (category && !supportsCategory(slug, category)) redirect(`/games/${slug}`);
   const catalogueOffer = getCatalogueService(slug, service);
   if (catalogueOffer) return <ServiceOffer game={catalogueOffer.game} service={catalogueOffer.service} />;
   const offer = getOffer(slug, service);

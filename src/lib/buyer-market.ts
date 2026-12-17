@@ -6,6 +6,7 @@ import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-ca
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
+import { getGameSchema, specSummary, supportsCategory, type RaidRun } from "@/lib/game-schemas";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
 
@@ -44,6 +45,7 @@ export type MarketOffer = MarketCard & {
   buy: "currency" | "coaching" | "account" | "boosting";
   currency?: { min: number; stock: number; per: number; perLabel: string };
   screenshots?: string[];
+  raidRuns?: RaidRun[];
 };
 
 export type SellerProfile = {
@@ -192,9 +194,11 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   const cards: MarketCard[] = [];
   for (const listing of store.listings) {
     if (listing.paused) continue;
+    if (!supportsCategory(listing.gameSlug, "currency")) continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
-    const chips = [listing.server, listing.faction, listing.deliveryTime].filter((item) => item && item.trim().length > 0);
+    const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
+    const chips = [...new Set([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)].filter((item) => item && item.trim().length > 0))] as string[];
     cards.push({
       id: listing.id,
       kind: "currency",
@@ -207,13 +211,14 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceUsd: listing.rateUsd,
       priceAud: null,
       priceFrom: false,
-      priceNote: game ? `per ${game.perLabel}` : "per unit",
+      priceNote: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
       href: `/offers/currency/${listing.id}`,
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
   for (const listing of store.accountListings ?? []) {
     if (listing.paused) continue;
+    if (!supportsCategory(listing.gameSlug, "accounts")) continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     cards.push({
       id: listing.id,
@@ -221,7 +226,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod].filter((item): item is string => Boolean(item && item.trim())),
+      chips: [...new Set([...[listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
       server: listing.region,
       service: "Accounts",
       priceUsd: listing.priceUsd,
@@ -234,6 +239,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   }
   for (const listing of store.coachingListings ?? []) {
     if (listing.paused) continue;
+    if (!supportsCategory(listing.gameSlug, "coaching")) continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     cards.push({
       id: listing.id,
@@ -241,7 +247,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: ["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim())),
+      chips: [...new Set([...["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
       server: null,
       service: "Coaching",
       priceUsd: listing.priceUsd,
@@ -254,6 +260,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   }
   for (const listing of store.boostListings ?? []) {
     if (listing.paused) continue;
+    if (!supportsCategory(listing.gameSlug, "boosting")) continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const rank = listing.currentRank && listing.targetRank ? `${listing.currentRank} to ${listing.targetRank}` : "";
     cards.push({
@@ -262,7 +269,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [listing.server, listing.service, rank, listing.eta].filter((item): item is string => Boolean(item && item.trim())),
+      chips: [...new Set([...[listing.server, listing.service, rank, listing.eta].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
       server: listing.server,
       service: listing.service,
       priceUsd: listing.priceUsd,
@@ -366,6 +373,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         { label: "ETA", value: listing.eta || "—" },
       ],
       screenshots: publicShots(listing.screenshots),
+      raidRuns: (listing.spec?.raidRuns ?? []).filter((run) => run.openSlots > 0 && Date.parse(run.startUtc) > Date.now()),
       buy: "boosting",
     };
   }
@@ -403,10 +411,10 @@ export async function loadSectionStats(): Promise<Record<OfferKind, Record<strin
       row.fromUsd = row.fromUsd == null ? priceUsd : Math.min(row.fromUsd, priceUsd);
       stats[kind][slug] = row;
     };
-    for (const listing of store.boostListings ?? []) if (!listing.paused) add("boosting", listing.gameSlug, listing.priceUsd);
-    for (const listing of store.accountListings ?? []) if (!listing.paused) add("accounts", listing.gameSlug, listing.priceUsd);
-    for (const listing of store.listings) if (!listing.paused) add("currency", listing.gameSlug, listing.rateUsd);
-    for (const listing of store.coachingListings ?? []) if (!listing.paused) add("coaching", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.boostListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "boosting")) add("boosting", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.accountListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "accounts")) add("accounts", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.listings) if (!listing.paused && supportsCategory(listing.gameSlug, "currency")) add("currency", listing.gameSlug, listing.rateUsd);
+    for (const listing of store.coachingListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "coaching")) add("coaching", listing.gameSlug, listing.priceUsd);
     return stats;
   });
 }

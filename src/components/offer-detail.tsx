@@ -82,11 +82,13 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
   const { user } = useAuth();
   const router = useRouter();
   const [qty, setQty] = useState(offer.currency?.min ?? 1);
+  const [raidRunId, setRaidRunId] = useState(offer.raidRuns?.[0]?.id ?? "");
   const [method, setMethod] = useState<BuyerPaymentMethod>("card");
   const [payments, setPayments] = useState<{ payments: boolean; currency: boolean; accounts: boolean } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const unitPrice = offer.priceUsd ?? 0;
+  const selectedRun = offer.raidRuns?.find((run) => run.id === raidRunId);
+  const unitPrice = selectedRun?.pricePerSlotUsd ?? offer.priceUsd ?? 0;
   const total = offer.currency ? (qty / offer.currency.per) * unitPrice : unitPrice;
   const quote = checkoutQuote(total, method);
   const closed = offer.buy === "currency" ? payments?.currency === false : offer.buy === "account" ? payments?.accounts === false : false;
@@ -118,7 +120,7 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
         offer.buy === "currency"
           ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name, method }
           : offer.buy === "boosting"
-            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method }
+            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method, raidRunId: selectedRun?.id }
             : offer.buy === "account"
               ? { action: "buy-account", listingId: offer.id, buyerName: user.name, method }
               : { action: "book", listingId: offer.id, buyerName: user.name, method },
@@ -143,6 +145,17 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
         Subtotal <Price usd={quote.subtotalUsd} /> · handling <Price usd={quote.handlingFeeUsd} /> · payment fee <Price usd={quote.paymentFeeUsd} />
       </p>
       {offer.priceNote ? <p className="mt-1 text-xs text-[#c5ced6]">{offer.priceNote}</p> : null}
+      {offer.raidRuns && offer.raidRuns.length > 0 ? (
+        <div className="mt-3 space-y-2">
+          <p className="text-xs font-bold tracking-wide text-[#8b98a5] uppercase">Raid calendar</p>
+          {offer.raidRuns.map((run) => (
+            <button key={run.id} type="button" onClick={() => setRaidRunId(run.id)} className={`block w-full rounded-xl border px-3 py-2 text-left text-sm ${raidRunId === run.id ? "border-[#22d3ee] text-white" : "border-white/10 text-[#c5ced6]"}`}>
+              <span className="block font-semibold text-white">{run.raidName} · {run.difficulty}</span>
+              <span className="block text-xs">{new Date(run.startUtc).toLocaleString()} · {run.lootType} · {run.openSlots} slots · ${run.pricePerSlotUsd}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <label className="mt-3 block text-xs text-[#c5ced6]">
         Payment method
         <select value={method} onChange={(event) => setMethod(event.target.value as BuyerPaymentMethod)} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-[#10141b] px-2 text-sm text-white">

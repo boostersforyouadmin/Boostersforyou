@@ -10,6 +10,7 @@ import { SectionSearch } from "@/components/section-search";
 import { ScrollFade } from "@/components/scroll-fade";
 import { SectionTabs } from "@/components/section-tabs";
 import { games, genres } from "@/lib/catalog";
+import { supportsCategory } from "@/lib/game-schemas";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 
@@ -126,7 +127,7 @@ export function SectionBrowse({
       const genreOk = genre === "All" || game.genre === genre;
       const services = game.services.map((service) => service.name).join(" ");
       const text = `${game.name} ${game.genre} ${services}`.toLowerCase();
-      return genreOk && (needle.length === 0 || text.includes(needle) || gameMatchesQuery(game, needle));
+      return genreOk && supportsCategory(game.slug, section) && (needle.length === 0 || text.includes(needle) || gameMatchesQuery(game, needle));
     });
   }, [query, genre]);
   const narrowed = query.trim().length > 0 || genre !== "All";

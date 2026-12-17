@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Coins, GraduationCap, Swords, UserRound } from "lucide-react";
 
+import { SchemaFields, categoryOf } from "@/components/schema-fields";
 import { games as siteGames, ladders } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
+import { getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 import { realArt } from "@/lib/real-art";
 
@@ -86,6 +88,7 @@ export function NewListingForm() {
   const [deliveryMode, setDeliveryMode] = useState<"manual" | "instant">("manual");
   const [deliveryTime, setDeliveryTime] = useState(times[1]);
   const [privateNote, setPrivateNote] = useState("");
+  const [spec, setSpec] = useState<ListingSpec>({});
   const [top, setTop] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -127,6 +130,7 @@ export function NewListingForm() {
         setDeliveryMode(account.deliveryMode === "instant" ? "instant" : "manual");
         setDeliveryTime(account.deliveryEta || times[1]);
         setPrivateNote(account.privateNote ?? "");
+        if (account.spec) setSpec(account.spec);
       } else if (boost && row === boost) {
         setMode("boost");
         setGameSlug(boost.gameSlug);
@@ -140,6 +144,7 @@ export function NewListingForm() {
         setPrice(String(boost.priceUsd ?? ""));
         setDeliveryTime(boost.eta || times[1]);
         setPrivateNote(boost.privateNote ?? "");
+        if (boost.spec) setSpec(boost.spec);
       } else if (currency && row === currency) {
         setMode("currency");
         setGameSlug(currency.gameSlug);
@@ -151,6 +156,7 @@ export function NewListingForm() {
         setStock(String(currency.stock ?? 1));
         setMinOrder(String(currency.minOrder ?? 1));
         setDeliveryTime(currency.deliveryTime || times[1]);
+        if (currency.spec) setSpec(currency.spec);
       } else if (session && row === session) {
         setMode("session");
         setGameSlug(session.gameSlug);
@@ -163,10 +169,18 @@ export function NewListingForm() {
         setPhotos(session.screenshots ?? []);
         setPrice(String(session.priceUsd ?? ""));
         setPrivateNote(session.privateNote ?? "");
+        if (session.spec) setSpec(session.spec);
       }
       setReady(true);
     });
   }, [router]);
+
+  useEffect(() => {
+    if (!supportsCategory(gameSlug, categoryOf[mode])) {
+      const next = siteGames.find((game) => supportsCategory(game.slug, categoryOf[mode]));
+      if (next) setGameSlug(next.slug);
+    }
+  }, [mode, gameSlug]);
 
   useEffect(() => {
     const servers = serversFor(gameSlug);
@@ -178,8 +192,10 @@ export function NewListingForm() {
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return siteGames.filter((game) => !needle || game.name.toLowerCase().includes(needle)).slice(0, 12);
-  }, [query]);
+    const category = categoryOf[mode];
+    return siteGames.filter((game) => supportsCategory(game.slug, category) && (!needle || game.name.toLowerCase().includes(needle))).slice(0, 12);
+  }, [query, mode]);
+  const allowedCategories = categories.filter((item) => supportsCategory(gameSlug, categoryOf[item.id]));
   const selected = siteGames.find((game) => game.slug === gameSlug);
   const factions = factionsFor(gameSlug);
   const amount = Number(price);
@@ -215,14 +231,16 @@ export function NewListingForm() {
     setSending(true);
     setError("");
     const id = editing || undefined;
+    const place = spec.realm || spec.world || spec.server || spec.league || spec.ruleset || spec.region || spec.platform || "Global";
+    const delivery = spec.highlights?.delivery || methods.join(", ") || getGameSchema(gameSlug)?.currency?.deliveryMethods?.[0] || "Trade";
     const payload =
       mode === "currency"
-        ? { action: "save-listing", id, gameSlug, server, faction: factions.length ? faction : "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: methods.join(", ") || "Trade", deliveryTime, screenshots: photos }
+        ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
         : mode === "boost"
-          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: amount, server, currentRank, targetRank, service: service.trim() || "Custom boost", eta: deliveryMode === "instant" ? "Instant" : deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "" }
+          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : amount, server: place, currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryMode === "instant" ? "Instant" : deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "", spec }
           : mode === "session"
-            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region, language, rank: experience, availability: deliveryMode === "instant" ? `Instant · ${availability}`.trim() : availability || deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "" }
-            : { action: "save-account", id, gameSlug, title, description, rank: rank || ranksFor(gameSlug)[0] || "Unranked", region, platform, server, highlights, stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery" };
+            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "", spec }
+            : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
     const response = await fetch(mode === "session" ? "/api/coaching" : "/api/marketplace", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -265,7 +283,7 @@ export function NewListingForm() {
             <h2 className="text-sm font-bold text-white">1. Category & game</h2>
             <p className="mt-3 text-xs font-semibold text-[#8b98a5]">Category</p>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {categories.map((item) => {
+              {allowedCategories.map((item) => {
                 const Icon = item.icon;
                 const on = mode === item.id;
                 return (
@@ -312,76 +330,7 @@ export function NewListingForm() {
                 <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 py-2 text-sm text-white" />
               </label>
             ) : null}
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {mode === "account" ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Platform
-                  <select value={platform} onChange={(event) => setPlatform(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{platforms.map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-              ) : null}
-              {mode === "account" || mode === "session" ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Region
-                  <select value={region} onChange={(event) => setRegion(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{regions.map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-              ) : null}
-              {mode === "currency" || mode === "boost" || mode === "account" ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Server
-                  <select value={server} onChange={(event) => setServer(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{serversFor(gameSlug).map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-              ) : null}
-              {mode === "currency" && factions.length > 0 ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Faction
-                  <select value={faction} onChange={(event) => setFaction(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{factions.map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-              ) : null}
-              {mode === "boost" ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Service
-                  <input value={service} onChange={(event) => setService(event.target.value)} placeholder="Rank boost, placements, wins" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
-                </label>
-              ) : null}
-              {mode === "session" ? (
-                <label className="text-xs font-semibold text-[#8b98a5]">Language
-                  <input value={language} onChange={(event) => setLanguage(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
-                </label>
-              ) : null}
-            </div>
-            {mode === "account" ? (
-              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Highlights
-                <input value={highlights} onChange={(event) => setHighlights(event.target.value)} placeholder="Optional account highlights" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
-              </label>
-            ) : null}
-            {mode === "boost" ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-[#8b98a5]">Current rank
-                  <select value={currentRank} onChange={(event) => setCurrentRank(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white"><option value="">Optional</option>{ranksFor(gameSlug).map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-                <label className="text-xs font-semibold text-[#8b98a5]">Target rank
-                  <select value={targetRank} onChange={(event) => setTargetRank(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white"><option value="">Optional</option>{ranksFor(gameSlug).map((item) => <option key={item}>{item}</option>)}</select>
-                </label>
-              </div>
-            ) : null}
-            {mode === "session" ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-[#8b98a5]">Experience
-                  <input value={experience} onChange={(event) => setExperience(event.target.value)} placeholder="Rank or coaching experience" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
-                </label>
-                <label className="text-xs font-semibold text-[#8b98a5]">Availability
-                  <input value={availability} onChange={(event) => setAvailability(event.target.value)} placeholder="Evenings, weekends" className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
-                </label>
-              </div>
-            ) : null}
-            {mode === "currency" ? (
-              <fieldset className="mt-3 text-xs font-semibold text-[#8b98a5]">
-                <legend>Delivery methods</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {["Trade", "Mail", "Face to face", "Guild bank"].map((method) => (
-                    <label key={method} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm font-medium text-white">
-                      <input type="checkbox" checked={methods.includes(method)} onChange={() => setMethods((current) => current.includes(method) ? current.filter((item) => item !== method) : [...current, method])} />
-                      {method}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            ) : null}
+            <SchemaFields mode={mode} gameSlug={gameSlug} value={spec} onChange={setSpec} />
             <div className="mt-4">
               <p className="text-xs font-semibold text-[#8b98a5]">Photos (optional, up to 5)</p>
               <label
@@ -409,7 +358,7 @@ export function NewListingForm() {
           <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
             <h2 className="text-sm font-bold text-white">3. Pricing & delivery</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? "Price per unit" : mode === "session" ? "Hourly price" : "Price"}
+              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : mode === "session" ? "Hourly price" : "Price"}
                 <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
               </label>
               <label className="text-xs font-semibold text-[#8b98a5]">Stock

@@ -12,6 +12,7 @@ import {
   setCoachingListingPaused,
   updateCoachingOrder,
 } from "@/lib/marketplace-store";
+import type { ListingSpec } from "@/lib/game-schemas";
 import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 import { mutateStore } from "@/lib/marketplace-db";
@@ -82,6 +83,7 @@ export async function POST(request: Request) {
       availability: text(body.availability),
       screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
       privateNote: text(body.privateNote),
+      spec: body.spec && typeof body.spec === "object" ? (body.spec as ListingSpec) : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });

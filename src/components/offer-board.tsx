@@ -9,6 +9,7 @@ import { OfferCard } from "@/components/offer-card";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
+import { supportsCategory } from "@/lib/game-schemas";
 
 const tabs: { id: OfferKind; label: string }[] = [
   { id: "boosting", label: "Boosting" },
@@ -58,7 +59,8 @@ function OfferBoardInner({
   thumb: string;
   versions?: Version[];
 }) {
-  const requested = sectionTab(useSearchParams().get("tab"));
+  const requestedRaw = sectionTab(useSearchParams().get("tab"));
+  const requested = supportsCategory(gameSlug, requestedRaw) ? requestedRaw : (["boosting", "accounts", "currency", "coaching"] as OfferKind[]).find((item) => supportsCategory(gameSlug, item)) ?? "boosting";
   const [offers, setOffers] = useState<Record<OfferKind, MarketCard[]> | null>(null);
   const [tab, setTab] = useState<OfferKind>(requested);
   const [servers, setServers] = useState<string[]>([]);
@@ -173,8 +175,8 @@ function OfferBoardInner({
       </section>
 
       <div className="relative z-20 mx-auto -mt-7 w-full max-w-7xl px-4">
-        <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg">
-          {tabs.map((item) => (
+        <div className="grid w-full gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg" style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.filter((item) => supportsCategory(gameSlug, item.id)).length)}, minmax(0, 1fr))` }}>
+          {tabs.filter((item) => supportsCategory(gameSlug, item.id)).map((item) => (
             <button
               key={item.id}
               type="button"

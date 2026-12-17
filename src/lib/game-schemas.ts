@@ -1,0 +1,192 @@
+import data from "../../data/game-listing-schemas.json";
+
+export type CategoryId = "boosting" | "accounts" | "currency" | "coaching";
+
+export type RealmInfo = { name: string; type?: string; subregion?: string };
+
+export type RaidRun = {
+  id: string;
+  raidName: string;
+  difficulty: string;
+  startUtc: string;
+  displayTimeZone: string;
+  lootType: string;
+  openSlots: number;
+  pricePerSlotUsd: number;
+  region?: string;
+  realm?: string;
+  faction?: string;
+  playMode?: string;
+};
+
+export type ListingSpec = {
+  platform?: string;
+  region?: string;
+  realm?: string;
+  realmType?: string;
+  faction?: string;
+  ruleset?: string;
+  dataCenter?: string;
+  world?: string;
+  server?: string;
+  league?: string;
+  serviceType?: string;
+  playMode?: string;
+  currentRank?: string;
+  targetRank?: string;
+  lootOption?: string;
+  highlights?: Record<string, string>;
+  coachingFormat?: string;
+  currencyUnit?: string;
+  raidRuns?: RaidRun[];
+};
+
+type BoostingSchema = {
+  serviceTypes?: string[];
+  ranks?: string[] | null;
+  playModes?: string[];
+  lootOptions?: string[];
+  raids?: string[];
+  difficulties?: string[];
+  raidCalendar?: boolean;
+};
+
+export type GameSchema = {
+  slug: string;
+  name: string;
+  genre: string;
+  supportedCategories: CategoryId[];
+  platforms: string[];
+  regions: string[];
+  serverModel: string;
+  realms?: Record<string, RealmInfo[]>;
+  rulesets?: string[];
+  factions?: string[];
+  dataCenters?: Record<string, { region?: string; worlds: string[] }>;
+  servers?: Record<string, string[]> | string[];
+  leagues?: string[];
+  modes?: string[];
+  gameModes?: string[];
+  currency?: { unitName?: string; unitLabel?: string; deliveryMethods?: string[]; notes?: string };
+  boosting?: BoostingSchema;
+  accounts?: { highlightFields?: string[] };
+  coaching?: { formats?: string[]; topics?: string[] };
+  notes?: string;
+};
+
+export type ServerModel = "realm" | "ruleset" | "dataCenter" | "regionServer" | "league" | "none";
+
+const games = data.games as GameSchema[];
+const bySlug = new Map(games.map((game) => [game.slug, game]));
+
+export function listGameSchemas() {
+  return games;
+}
+
+export function getGameSchema(slug: string) {
+  return bySlug.get(slug) ?? null;
+}
+
+export function supportedCategories(slug: string): CategoryId[] {
+  return getGameSchema(slug)?.supportedCategories ?? ["boosting", "accounts", "coaching"];
+}
+
+export function supportsCategory(slug: string, category: CategoryId) {
+  return supportedCategories(slug).includes(category);
+}
+
+export function gamesForCategory(category: CategoryId) {
+  return games.filter((game) => game.supportedCategories.includes(category));
+}
+
+export function serverModelOf(schema: GameSchema | null): ServerModel {
+  const raw = schema?.serverModel ?? "";
+  if (raw === "realm" || raw.startsWith("realm")) return "realm";
+  if (raw === "ruleset") return "ruleset";
+  if (raw.includes("dataCenter")) return "dataCenter";
+  if (schema?.leagues?.length || schema?.modes?.length || schema?.gameModes?.length || raw.includes("league") || raw.includes("edition")) return "league";
+  if (schema?.servers && (Array.isArray(schema.servers) ? schema.servers.length > 0 : Object.keys(schema.servers).length > 0)) return "regionServer";
+  return "none";
+}
+
+export function showPlatform(schema: GameSchema | null) {
+  return (schema?.platforms.length ?? 0) > 1;
+}
+
+export function showRegion(schema: GameSchema | null) {
+  return (schema?.regions.length ?? 0) > 1 && !(schema?.regions.length === 1 && schema.regions[0] === "Global");
+}
+
+export function realmRegionKey(schema: GameSchema, region: string) {
+  const keys = Object.keys(schema.realms ?? {});
+  if (keys.includes(region)) return region;
+  const hit = keys.find((key) => region.startsWith(key) || region.includes(key));
+  return hit ?? keys[0] ?? "";
+}
+
+export function realmsFor(schema: GameSchema, region: string): RealmInfo[] {
+  const key = realmRegionKey(schema, region);
+  return schema.realms?.[key] ?? [];
+}
+
+export function dataCenterNames(schema: GameSchema) {
+  return Object.keys(schema.dataCenters ?? {});
+}
+
+export function worldsFor(schema: GameSchema, dataCenter: string) {
+  return schema.dataCenters?.[dataCenter]?.worlds ?? [];
+}
+
+export function serverGroups(schema: GameSchema): { region: string; servers: string[] }[] {
+  const servers = schema.servers;
+  if (!servers) return [];
+  if (Array.isArray(servers)) return [{ region: schema.regions[0] ?? "All", servers }];
+  return Object.entries(servers).map(([region, list]) => ({ region, servers: list }));
+}
+
+export function leaguesFor(schema: GameSchema) {
+  return schema.leagues ?? schema.modes ?? schema.gameModes ?? [];
+}
+
+export function allowCustomServer(schema: GameSchema) {
+  return (schema.notes ?? "").toLowerCase().includes("request a server") || schema.slug === "aion-2";
+}
+
+export function currencyOf(schema: GameSchema | null) {
+  return schema?.currency ?? null;
+}
+
+export function boostingOf(schema: GameSchema | null) {
+  return schema?.boosting ?? null;
+}
+
+export function raidCalendarEnabled(schema: GameSchema | null) {
+  return Boolean(schema?.boosting?.raidCalendar);
+}
+
+export function isRaidService(serviceType: string) {
+  return /raid/i.test(serviceType);
+}
+
+export function specSummary(spec: ListingSpec | undefined): string[] {
+  if (!spec) return [];
+  const highlights = spec.highlights ? Object.entries(spec.highlights).filter(([, value]) => value.trim()).map(([key, value]) => `${key}: ${value}`) : [];
+  return [
+    spec.platform,
+    spec.region,
+    spec.realm ? `${spec.realm}${spec.realmType ? ` (${spec.realmType})` : ""}` : "",
+    spec.ruleset,
+    spec.dataCenter,
+    spec.world,
+    spec.server,
+    spec.league,
+    spec.faction,
+    spec.serviceType,
+    spec.playMode,
+    spec.currentRank && spec.targetRank ? `${spec.currentRank} to ${spec.targetRank}` : spec.currentRank || spec.targetRank,
+    spec.lootOption,
+    spec.coachingFormat,
+    spec.currencyUnit,
+    ...highlights,
+  ].filter((item): item is string => Boolean(item && item.trim()));
+}

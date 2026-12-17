@@ -3,26 +3,26 @@ import { connection } from "next/server";
 import {
   applyToSell,
   coachingSellerStatus,
+  deleteCoachingListing,
   isAdminEmail,
   listApplications,
   listCoachingListings,
   addCoachingTip,
   saveCoachingListing,
+  setCoachingListingPaused,
   updateCoachingOrder,
 } from "@/lib/marketplace-store";
+import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 import { mutateStore } from "@/lib/marketplace-db";
-
-function emailOf(request: Request, body?: { email?: string }) {
-  return (request.headers.get("x-bfy-email") || body?.email || "").trim().toLowerCase();
-}
 
 export async function GET(request: Request) {
   await connection();
   const url = new URL(request.url);
   const view = url.searchParams.get("view");
   const orderId = url.searchParams.get("order");
-  const email = emailOf(request);
+  const actor = await sessionActor();
+  const email = actor?.email ?? "";
   if (orderId) {
     const order = await mutateStore((store) => (store.coachingOrders ?? []).find((item) => item.id === orderId || item.orderId === orderId) ?? null);
     if (!order || (email && (email === order.sellerEmail || isAdminEmail(email)))) return Response.json({ order });
@@ -32,9 +32,14 @@ export async function GET(request: Request) {
     void netUsd;
     return Response.json({ order: buyer });
   }
-  if (view === "seller") return Response.json(await coachingSellerStatus(email));
+  if (view === "seller") {
+    if (!actor) return Response.json({ error: "Sign in required." }, { status: 401 });
+    return Response.json(await coachingSellerStatus(email));
+  }
   if (view === "admin") {
-    if (!isAdminEmail(email)) return Response.json({ error: "Admin only." }, { status: 403 });
+    const admin = await requireAdmin();
+    if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
+    if (!isAdminEmail(admin.user.email)) return Response.json({ error: "Admin only." }, { status: 403 });
     const applications = (await listApplications()).filter((item) => (item.desk ?? "currency") === "coaching");
     return Response.json({ applications });
   }
@@ -44,7 +49,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   await connection();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const email = emailOf(request, { email: typeof body.email === "string" ? body.email : "" });
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
+  const email = actor.user.email;
   const action = typeof body.action === "string" ? body.action : "";
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
@@ -68,9 +75,26 @@ export async function POST(request: Request) {
       gameSlug: text(body.gameSlug),
       title: text(body.title),
       priceUsd: num(body.priceUsd),
+      description: text(body.description),
+      region: text(body.region),
+      language: text(body.language),
+      rank: text(body.rank),
+      availability: text(body.availability),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });
+  }
+
+  if (action === "pause-listing") {
+    const result = await setCoachingListingPaused(email, text(body.id), Boolean(body.paused));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ listing: result.listing });
+  }
+
+  if (action === "delete-listing") {
+    const result = await deleteCoachingListing(email, text(body.id));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ ok: true });
   }
 
   if (action === "book") {

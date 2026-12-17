@@ -44,8 +44,11 @@ export const SELLER_COMMISSION = {
   topRankedMinPositive: PAYOUT.seller.topMinPositive,
 } as const;
 
-/** Buyer payment hold before an unconfirmed order releases. Separate from seller clearing. */
+/** Buyer payment hold before an unconfirmed boosting, currency, or coaching order releases. */
 export const AUTO_RELEASE_HOURS = 24;
+
+/** Account sales stay pending this many days after the buyer confirms delivery. */
+export const ACCOUNT_PAYOUT_HOLD_DAYS = 7;
 
 /** Standard site fee, before a seller reaches the top rate. */
 export const COACHING_FEE_RATE = SELLER_COMMISSION.standardRate;

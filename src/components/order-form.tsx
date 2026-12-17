@@ -30,7 +30,9 @@ export function OrderForm({
   initialGame?: string;
   heading?: string;
 }) {
-  const presetGame = useSearchParams().get("game") ?? "";
+  const params = useSearchParams();
+  const presetGame = params.get("game") ?? "";
+  const presetNotes = params.get("notes") ?? "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [discord, setDiscord] = useState("");
@@ -40,7 +42,7 @@ export function OrderForm({
   const [goal, setGoal] = useState("");
   const [server, setServer] = useState("NA");
   const [mode, setMode] = useState("");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(presetNotes);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");

@@ -1,12 +1,8 @@
 import { connection } from "next/server";
 
 import { notifyDiscordStaffApplication } from "@/lib/discord-order";
-import { isAdminEmail } from "@/lib/marketplace-store";
+import { requireAdmin } from "@/lib/session-actor";
 import { listStaffApplications, reviewStaffApplication, submitStaffApplication, type StaffApplicationInput } from "@/lib/staff-applications";
-
-function emailOf(request: Request) {
-  return (request.headers.get("x-bfy-email") || "").trim().toLowerCase();
-}
 
 function clientIp(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -17,16 +13,18 @@ export async function GET(request: Request) {
   await connection();
   const view = new URL(request.url).searchParams.get("view");
   if (view !== "admin") return Response.json({ error: "Not found." }, { status: 404 });
-  const email = emailOf(request);
-  if (!isAdminEmail(email)) return Response.json({ error: "Admin only." }, { status: 403 });
+  const admin = await requireAdmin();
+  if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
   return Response.json({ applications: await listStaffApplications() });
 }
 
 export async function POST(request: Request) {
   await connection();
   const body = (await request.json().catch(() => ({}))) as Partial<StaffApplicationInput> & { action?: string; id?: string; status?: string };
-  const email = emailOf(request);
   if (body.action === "review") {
+    const admin = await requireAdmin();
+    if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
+    const email = admin.user.email;
     const status = body.status === "approved" || body.status === "rejected" ? body.status : null;
     if (!status || !body.id) return Response.json({ error: "Choose approve or reject." }, { status: 400 });
     const result = await reviewStaffApplication(body.id, status, email);

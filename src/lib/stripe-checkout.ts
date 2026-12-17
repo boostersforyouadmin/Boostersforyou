@@ -20,7 +20,7 @@ import {
   stampPendingPayment,
   withStore,
 } from "@/lib/marketplace-store";
-import { readSellerConnect, saveSellerConnect, sellerCanReceiveOrders } from "@/lib/seller-connect";
+import { readSellerConnect, recordPayoutEvent, saveSellerConnect, sellerCanReceiveOrders } from "@/lib/seller-connect";
 import { paymentsConfigured, siteOrigin, stripe } from "@/lib/stripe";
 
 export type CheckoutKind = "boosting" | "coaching" | "currency" | "accounts";
@@ -177,7 +177,24 @@ export async function processDuePayouts() {
       { idempotencyKey: `transfer_${item.id}` },
     );
     await recordStripeTransfer(item.id, transfer.id);
+    await recordPayoutEvent({
+      id: transfer.id,
+      sellerEmail: item.sellerEmail,
+      orderId: item.orderId,
+      kind: "sale",
+      amountUsd: item.amountUsd,
+      stripeTransferId: transfer.id,
+      createdAt: new Date().toISOString(),
+    });
   }
+}
+
+export async function expressDashboardLink(email: string) {
+  if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
+  const row = await readSellerConnect(email);
+  if (!row?.stripeAccountId || !row.detailsSubmitted) return { ok: false as const, error: "Finish payout setup before opening the Stripe dashboard." };
+  const link = await stripe().accounts.createLoginLink(row.stripeAccountId);
+  return { ok: true as const, url: link.url };
 }
 
 export async function refundUntransferredOrder(id: string) {

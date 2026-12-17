@@ -52,6 +52,15 @@ export function OfferDetail({ kind, id }: { kind: string; id: string }) {
         <p className="mt-4 text-xs font-bold tracking-[0.16em] text-[#22d3ee] uppercase">{offer.kind}</p>
         <h1 className="mt-1 text-3xl font-extrabold text-white">{offer.title}</h1>
         <p className="mt-2 text-sm leading-6 text-[#c5ced6]">{offer.detail}</p>
+        {offer.screenshots && offer.screenshots.length > 0 ? (
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {offer.screenshots.map((src) => (
+              <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-white/10">
+                <img src={src} alt="" className="h-24 w-full object-cover" />
+              </a>
+            ))}
+          </div>
+        ) : null}
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {offer.fields.map((field) => (
             <div key={field.label} className="rounded-xl bg-[#10141b] px-3 py-2">

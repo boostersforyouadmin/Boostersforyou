@@ -15,6 +15,17 @@ export type SellerConnect = {
 
 const file = path.join(process.cwd(), "data", "seller-connect.json");
 const eventsFile = path.join(process.cwd(), "data", "stripe-events.json");
+const payoutsFile = path.join(process.cwd(), "data", "payout-events.json");
+
+export type PayoutEvent = {
+  id: string;
+  sellerEmail: string;
+  orderId: string;
+  kind: string;
+  amountUsd: number;
+  stripeTransferId: string;
+  createdAt: string;
+};
 
 let schemaReady: Promise<void> | null = null;
 
@@ -44,6 +55,19 @@ function ensureSchema() {
             id text PRIMARY KEY,
             type text NOT NULL,
             received_at timestamptz NOT NULL DEFAULT now()
+          )
+        `,
+      )
+      .then(() =>
+        sql`
+          CREATE TABLE IF NOT EXISTS seller_payout_events (
+            id text PRIMARY KEY,
+            seller_email text NOT NULL,
+            order_id text NOT NULL,
+            kind text NOT NULL,
+            amount_usd numeric NOT NULL,
+            stripe_transfer_id text,
+            created_at timestamptz NOT NULL DEFAULT now()
           )
         `,
       )
@@ -161,6 +185,47 @@ export async function claimStripeEvent(id: string, type: string) {
     RETURNING id
   `;
   return inserted.length > 0;
+}
+
+export async function recordPayoutEvent(input: PayoutEvent) {
+  const row = { ...input, sellerEmail: input.sellerEmail.trim().toLowerCase() };
+  if (!databaseUrl()) {
+    const rows = readJson<PayoutEvent[]>(payoutsFile, []).filter((item) => item.id !== row.id);
+    rows.unshift(row);
+    writeJson(payoutsFile, rows.slice(0, 200));
+    return;
+  }
+  await ensureSchema();
+  await sqlClient()`
+    INSERT INTO seller_payout_events (id, seller_email, order_id, kind, amount_usd, stripe_transfer_id, created_at)
+    VALUES (${row.id}, ${row.sellerEmail}, ${row.orderId}, ${row.kind}, ${row.amountUsd}, ${row.stripeTransferId}, ${row.createdAt})
+    ON CONFLICT (id) DO NOTHING
+  `;
+}
+
+export async function listPayoutEvents(email: string): Promise<PayoutEvent[]> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return [];
+  if (!databaseUrl()) {
+    return readJson<PayoutEvent[]>(payoutsFile, []).filter((item) => item.sellerEmail === normalized);
+  }
+  await ensureSchema();
+  const rows = await sqlClient()`
+    SELECT id, seller_email, order_id, kind, amount_usd, stripe_transfer_id, created_at
+    FROM seller_payout_events
+    WHERE seller_email = ${normalized}
+    ORDER BY created_at DESC
+    LIMIT 50
+  `;
+  return (rows as Array<{ id: string; seller_email: string; order_id: string; kind: string; amount_usd: string | number; stripe_transfer_id: string | null; created_at: string | Date }>).map((row) => ({
+    id: row.id,
+    sellerEmail: row.seller_email,
+    orderId: row.order_id,
+    kind: row.kind,
+    amountUsd: Number(row.amount_usd),
+    stripeTransferId: row.stripe_transfer_id ?? "",
+    createdAt: new Date(row.created_at).toISOString(),
+  }));
 }
 
 export async function releaseStripeEvent(id: string) {

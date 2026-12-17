@@ -1,5 +1,5 @@
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
-import { nextPayoutLabel, type PayoutBalance } from "@/lib/payouts";
+import type { PayoutBalance } from "@/lib/payouts";
 
 import { Price } from "@/components/price";
 
@@ -20,7 +20,7 @@ export function PayoutModels() {
         <li>After {sales} completed sales in a category and a {rating}%+ rating, the fee drops to {topFee}%, so you keep {topKeep}%.</li>
         <li>Tips: you keep {keepPercent(PAYOUT.tips.keep)}%.</li>
       </ul>
-      <p className="mt-2">Withdrawals open after {PAYOUT.withdraw.minCompletedOrders} completed orders and {PAYOUT.withdraw.minAccountAgeDays} days on the account. Each order clears {PAYOUT.withdraw.clearingDays} days after completion. {nextPayoutLabel()} Paying out waits until Stripe is connected.</p>
+      <p className="mt-2">Boosting, currency, and coaching are released when the buyer confirms, or 24 hours after delivery. Account sales stay pending for 7 days after the buyer confirms. Stripe sends the payout once that hold ends.</p>
     </section>
   );
 }
@@ -43,7 +43,7 @@ export function PayoutPanel({
       <h2 className="text-lg font-extrabold text-white">Your payout</h2>
       <p className="mt-2">{share} Boosting, coaching, accounts, and currency use this same fee. Tips are yours in full. Buyers do not see these shares.</p>
       <p className="mt-2">
-        Withdrawals open after {PAYOUT.withdraw.minCompletedOrders} completed orders and {PAYOUT.withdraw.minAccountAgeDays} days on the account. Each order clears {PAYOUT.withdraw.clearingDays} days after completion. Payouts then run weekly.
+        Boosting, currency, and coaching are released when the buyer confirms, or 24 hours after delivery. Account sales stay pending for 7 days after the buyer confirms. Stripe sends the payout once that hold ends.
       </p>
       {balance ? (
         <>

@@ -12,9 +12,6 @@ export function agreementSections(): AgreementSection[] {
   const sellerTop = keepPercent(PAYOUT.seller.topKeep);
   const fee = feePercent(PAYOUT.seller.keep);
   const feeTop = feePercent(PAYOUT.seller.topKeep);
-  const orders = PAYOUT.withdraw.minCompletedOrders;
-  const age = PAYOUT.withdraw.minAccountAgeDays;
-  const clear = PAYOUT.withdraw.clearingDays;
   return [
     {
       heading: "1. Independent contractor",
@@ -33,9 +30,9 @@ export function agreementSections(): AgreementSection[] {
     {
       heading: "3. When you can be paid",
       paragraphs: [
-        `A balance becomes withdrawable only after you have at least ${orders} completed orders and your account is at least ${age} days old.`,
-        "After that, payouts run weekly, on Monday.",
-        `Each order's funds clear ${clear} days after completion, to cover disputes and chargebacks. Until then the amount stays pending. Available balance is what has cleared and is eligible for the next Monday payout.`,
+        "Boosting, currency, and coaching are released when the buyer confirms delivery, or 24 hours after you mark the order delivered.",
+        "Account sales stay pending for 7 days after the buyer confirms delivery. That hold covers chargebacks and account recovery.",
+        "Stripe sends the seller share once the hold ends and the connected account can receive payouts. There is no weekly Monday batch and no minimum number of completed orders.",
         "Moving money to a bank or card uses Stripe. A seller is paid only after their connected account can receive charges and payouts.",
       ],
     },

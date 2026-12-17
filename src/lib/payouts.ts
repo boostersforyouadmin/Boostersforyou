@@ -5,6 +5,8 @@ const DAY = 24 * 60 * 60 * 1000;
 export type CompletedEarning = {
   netUsd: number;
   completedAt: string;
+  /** When set, the amount stays pending until this time. Account sales use the 7-day hold. */
+  availableAt?: string;
 };
 
 export type PayoutBalance = {
@@ -34,30 +36,22 @@ export function payoutBalance(input: {
   const completedOrders = input.completed.length;
   const joined = input.joinedAt ? Date.parse(input.joinedAt) : Number.NaN;
   const accountAgeDays = Number.isFinite(joined) ? Math.max(0, Math.floor((now.getTime() - joined) / DAY)) : 0;
-  const oldEnough = accountAgeDays >= PAYOUT.withdraw.minAccountAgeDays;
-  const enoughOrders = completedOrders >= PAYOUT.withdraw.minCompletedOrders;
-  const eligible = oldEnough && enoughOrders;
   let pendingUsd = 0;
-  let clearedUsd = 0;
+  let availableUsd = 0;
   for (const earning of input.completed) {
-    const done = Date.parse(earning.completedAt);
-    const cleared = Number.isFinite(done) && now.getTime() >= done + PAYOUT.withdraw.clearingDays * DAY;
-    if (cleared) clearedUsd += earning.netUsd;
-    else pendingUsd += earning.netUsd;
+    const readyAt = Date.parse(earning.availableAt ?? earning.completedAt);
+    if (Number.isFinite(readyAt) && now.getTime() < readyAt) pendingUsd += earning.netUsd;
+    else availableUsd += earning.netUsd;
   }
-  const availableUsd = eligible ? roundMoney(clearedUsd) : 0;
-  if (!eligible) pendingUsd += clearedUsd;
-  const reason = eligible
-    ? "Cleared earnings can be paid on the next Monday. Card payouts wait until Stripe is connected."
-    : `Withdrawals open after ${PAYOUT.withdraw.minCompletedOrders} completed orders and ${PAYOUT.withdraw.minAccountAgeDays} days on the account. You have ${completedOrders} completed and ${accountAgeDays} day${accountAgeDays === 1 ? "" : "s"}.`;
   return {
     pendingUsd: roundMoney(pendingUsd),
-    availableUsd,
+    availableUsd: roundMoney(availableUsd),
     completedOrders,
     accountAgeDays,
-    eligible,
-    nextPayout: nextPayoutLabel(now),
-    reason,
+    eligible: true,
+    nextPayout: "Paid through Stripe after the hold",
+    reason:
+      "Boosting, currency, and coaching are released when the buyer confirms, or 24 hours after delivery. Account sales stay pending for 7 days after the buyer confirms. Stripe sends the payout once that hold ends.",
   };
 }
 

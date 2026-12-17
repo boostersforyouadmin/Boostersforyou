@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 
-import { isAdminEmail } from "@/lib/marketplace-store";
+import { requireAdmin } from "@/lib/session-actor";
 import { refundUntransferredOrder } from "@/lib/stripe-checkout";
 
 export async function POST(request: Request) {
   await connection();
-  const email = (request.headers.get("x-bfy-email") || "").trim().toLowerCase();
-  if (!isAdminEmail(email)) return Response.json({ error: "Admin only." }, { status: 403 });
+  const admin = await requireAdmin();
+  if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
   const body = (await request.json().catch(() => ({}))) as { id?: string };
   const id = (body.id || "").trim();
   if (!id) return Response.json({ error: "Enter an order id." }, { status: 400 });

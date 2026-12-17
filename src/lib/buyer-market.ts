@@ -43,6 +43,7 @@ export type MarketOffer = MarketCard & {
   fields: { label: string; value: string }[];
   buy: "currency" | "coaching" | "account" | "boosting";
   currency?: { min: number; stock: number; per: number; perLabel: string };
+  screenshots?: string[];
 };
 
 export type SellerProfile = {
@@ -195,14 +196,14 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       kind: "currency",
       gameSlug: listing.gameSlug,
       gameName: game?.name ?? gameName(listing.gameSlug),
-      title: game ? `${game.currency} · ${listing.server}` : listing.server,
+      title: game ? `${game.currency} · ${listing.server}` : `${gameName(listing.gameSlug)} · ${listing.server || "Any server"}`,
       chips,
       server: listing.server,
       service: "Currency",
       priceUsd: listing.rateUsd,
       priceAud: null,
       priceFrom: false,
-      priceNote: game ? `per ${game.perLabel}` : null,
+      priceNote: game ? `per ${game.perLabel}` : "per unit",
       href: `/offers/currency/${listing.id}`,
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
@@ -216,7 +217,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [listing.region, listing.rank, listing.deliveryMethod].filter(Boolean),
+      chips: [listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod].filter((item): item is string => Boolean(item && item.trim())),
       server: listing.region,
       service: "Accounts",
       priceUsd: listing.priceUsd,
@@ -236,7 +237,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: ["Coaching", "Session"],
+      chips: ["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim())),
       server: null,
       service: "Coaching",
       priceUsd: listing.priceUsd,
@@ -257,7 +258,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [listing.server, listing.service, rank].filter(Boolean),
+      chips: [listing.server, listing.service, rank, listing.eta].filter((item): item is string => Boolean(item && item.trim())),
       server: listing.server,
       service: listing.service,
       priceUsd: listing.priceUsd,
@@ -281,7 +282,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     return {
       ...card,
       art: gameArt(listing.gameSlug),
-      detail: "The seller delivers this currency. Payment stays held until you confirm it arrived, or it releases on the usual timer.",
+      detail: "The seller delivers this currency. Payment stays held until you confirm it arrived, or for 24 hours after it is marked delivered.",
       fields: [
         { label: "Server", value: listing.server },
         { label: "Faction", value: listing.faction || "Any" },
@@ -306,14 +307,19 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     return {
       ...card,
       art: gameArt(listing.gameSlug),
-      detail: [listing.rank, listing.skins, listing.agents].filter(Boolean).join(" · ") || listing.title,
+      detail: listing.description?.trim() || listing.title,
       fields: [
         { label: "Region", value: listing.region },
         { label: "Rank", value: listing.rank },
-        { label: "Delivery", value: listing.deliveryMethod },
-        { label: "Skins", value: listing.skins || "—" },
-        { label: "Agents", value: listing.agents || "—" },
+        { label: "Platform", value: listing.platform || "—" },
+        { label: "Server", value: listing.server || "—" },
+        { label: "Stock", value: String(listing.stock ?? 1) },
+        { label: "Delivery", value: listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryEta ? `Manual · ${listing.deliveryEta}` : listing.deliveryMethod },
+        ...(listing.highlights ? [{ label: "Highlights", value: listing.highlights }] : []),
+        ...(listing.skins ? [{ label: "Skins", value: listing.skins }] : []),
+        ...(listing.agents ? [{ label: "Agents", value: listing.agents }] : []),
       ],
+      screenshots: (listing.screenshots ?? []).filter((item) => item.startsWith("https://")),
       buy: "account",
     };
   }
@@ -325,10 +331,14 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     return {
       ...card,
       art: gameArt(listing.gameSlug),
-      detail: "A live coaching session with this seller. Payment stays held until you confirm the session.",
+      detail: listing.description?.trim() || "A live coaching session with this seller. Payment stays held until you confirm the session, or for 24 hours after it is marked delivered.",
       fields: [
         { label: "Game", value: card.gameName },
         { label: "Format", value: "Live session" },
+        { label: "Region", value: listing.region || "—" },
+        { label: "Language", value: listing.language || "—" },
+        { label: "Rank", value: listing.rank || "—" },
+        { label: "Availability", value: listing.availability || "—" },
       ],
       buy: "coaching",
     };
@@ -341,12 +351,13 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     return {
       ...card,
       art: gameArt(listing.gameSlug),
-      detail: "The seller plays this boost at the price they set. Payment stays held until you confirm it is done.",
+      detail: listing.description?.trim() || "The seller plays this boost at the price they set. Payment stays held until you confirm it is done, or for 24 hours after it is marked delivered.",
       fields: [
         { label: "Server", value: listing.server },
         { label: "Service", value: listing.service },
         { label: "Current rank", value: listing.currentRank || "—" },
         { label: "Target rank", value: listing.targetRank || "—" },
+        { label: "ETA", value: listing.eta || "—" },
       ],
       buy: "boosting",
     };

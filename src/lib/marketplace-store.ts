@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
-import { AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
+import { ACCOUNT_PAYOUT_HOLD_DAYS, AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
 import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
@@ -71,7 +71,12 @@ export type CoachingListing = {
   sellerName: string;
   gameSlug: string;
   title: string;
+  description?: string;
   priceUsd: number;
+  region?: string;
+  language?: string;
+  rank?: string;
+  availability?: string;
   paused: boolean;
   createdAt: string;
 };
@@ -114,6 +119,8 @@ export type BoostListing = {
   currentRank: string;
   targetRank: string;
   service: string;
+  description?: string;
+  eta?: string;
   paused: boolean;
   createdAt: string;
 };
@@ -160,6 +167,16 @@ export type AccountListing = {
   priceUsd: number;
   skins: string;
   agents: string;
+  description?: string;
+  screenshots?: string[];
+  platform?: string;
+  server?: string;
+  highlights?: string;
+  stock?: number;
+  deliveryMode?: "manual" | "instant";
+  deliveryEta?: string;
+  /** Shown to the buyer only after purchase. Never included on public offer pages. */
+  privateNote?: string;
   deliveryMethod: string;
   paused: boolean;
   createdAt: string;
@@ -343,20 +360,27 @@ function isCompletedSale(order: { status: string; releasedAt?: string }) {
 
 function settle(store: Store, now = Date.now()) {
   let changed = false;
+  const accountIds = new Set((store.accountOrders ?? []).map((order) => order.id));
   const sales = [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? []), ...(store.accountOrders ?? [])];
+  const releaseMs = AUTO_RELEASE_HOURS * 60 * 60 * 1000;
   for (const order of sales) {
-    if ((order.status === "held" || order.status === "delivering") && !order.stripePaymentIntentId && Date.parse(order.releaseAt) <= now) {
+    const account = accountIds.has(order.id);
+    if (!account && (order.status === "held" || order.status === "delivering") && !order.stripePaymentIntentId && Date.parse(order.releaseAt) <= now) {
       order.status = "released";
       order.releasedAt = new Date(now).toISOString();
       order.payment = releasePayment(order.payment);
       changed = true;
     }
-    if (
-      order.stripePaymentIntentId &&
-      !order.stripeTransferId &&
-      (order.status === "paid" || order.status === "in_progress" || order.status === "delivered") &&
-      Date.parse(order.releaseAt) <= now
-    ) {
+    if (!order.stripePaymentIntentId || order.stripeTransferId || order.payoutDue) continue;
+    if (account) {
+      if (order.status === "delivered" && Date.parse(order.releaseAt) <= now) {
+        order.payoutDue = true;
+        changed = true;
+      }
+      continue;
+    }
+    const deliveredAt = order.deliveredAt || order.sentAt;
+    if ((order.status === "delivered" || order.status === "in_progress") && deliveredAt && Date.parse(deliveredAt) + releaseMs <= now) {
       order.payoutDue = true;
       changed = true;
     }
@@ -483,6 +507,7 @@ export async function sellerStatus(email: string) {
     boostListings: (store.boostListings ?? []).filter((listing) => listing.sellerEmail === normalized),
     orders: store.orders.filter((order) => order.sellerEmail === normalized),
     boostOrders: (store.boostOrders ?? []).filter((order) => order.sellerEmail === normalized),
+    accountOrders: (store.accountOrders ?? []).filter((order) => order.sellerEmail === normalized),
     };
   });
 }
@@ -491,14 +516,26 @@ function approvedCurrencySeller(store: Store, email: string) {
   return store.applications.some((item) => item.email === email && item.status === "approved" && (item.desk ?? "currency") === "currency");
 }
 
+function currencyUnit(slug: string) {
+  const known = getCurrency(slug);
+  if (known) return { slug: known.slug, name: known.name, per: known.per, currency: known.currency };
+  const game = getGame(slug);
+  if (!game) return null;
+  return { slug: game.slug, name: game.name, per: 1, currency: "units" };
+}
+
+function httpsShots(value: string[] | undefined) {
+  return (value ?? []).map((item) => item.trim()).filter((item) => item.startsWith("https://") && item.length <= 500).slice(0, 5);
+}
+
 export async function saveListing(email: string, input: Omit<SellerListing, "id" | "sellerEmail" | "sellerName" | "createdAt" | "paused"> & { id?: string; paused?: boolean }) {
   return mutateStore((store) => {
     settle(store);
   const sellerEmail = email.trim().toLowerCase();
   if (!approvedCurrencySeller(store, sellerEmail)) return { ok: false as const, error: "Only an approved currency seller can list." };
   const application = store.applications.find((item) => item.email === sellerEmail && item.status === "approved");
-  const game = getCurrency(input.gameSlug);
-  if (!game) return { ok: false as const, error: "Choose a currency game." };
+  const game = currencyUnit(input.gameSlug);
+  if (!game) return { ok: false as const, error: "Choose a game." };
   if (!(input.rateUsd > 0) || !(input.stock > 0) || !(input.minOrder > 0)) return { ok: false as const, error: "Enter a price, stock, and minimum order." };
   if (input.id) {
     const listing = store.listings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail);
@@ -546,12 +583,22 @@ export async function setListingPaused(email: string, id: string, paused: boolea
   });
 }
 
+export async function deleteListing(email: string, id: string) {
+  return mutateStore((store) => {
+    const seller = email.trim().toLowerCase();
+    const before = store.listings.length;
+    store.listings = store.listings.filter((item) => !(item.id === id && item.sellerEmail === seller));
+    if (store.listings.length === before) return { ok: false as const, error: "Listing not found." };
+    return { ok: true as const };
+  });
+}
+
 export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName: string; listingId: string; amount: number; tipUsd?: number }) {
   return mutateStore((store) => {
     settle(store);
   const listing = store.listings.find((item) => item.id === input.listingId && !item.paused);
   if (!listing) return { ok: false as const, error: "That listing is not available." };
-  const game = getCurrency(listing.gameSlug);
+  const game = currencyUnit(listing.gameSlug);
   if (!game) return { ok: false as const, error: "Game not found." };
   if (input.amount < listing.minOrder) return { ok: false as const, error: `Minimum order is ${listing.minOrder}.` };
   if (input.amount > listing.stock) return { ok: false as const, error: "Not enough stock." };
@@ -618,13 +665,19 @@ function finishedStatus(status: string) {
   return status === "delivered" || status === "released" || status === "completed" || status === "refunded" || status === "disputed";
 }
 
-function queueStripePayout<T extends { status: CurrencyOrderStatus; stripeTransferId?: string; payoutDue?: boolean; deliveredAt?: string }>(order: T, blocked: string) {
+function queueStripePayout<T extends { status: CurrencyOrderStatus; stripeTransferId?: string; payoutDue?: boolean; deliveredAt?: string; releaseAt: string }>(order: T, blocked: string, holdDays = 0) {
   if (order.stripeTransferId || order.status === "completed") return { ok: true as const, order, payout: false as const };
   if (order.status !== "paid" && order.status !== "in_progress" && order.status !== "delivered") {
     return { ok: false as const, error: blocked };
   }
+  const now = new Date();
   order.status = "delivered";
-  order.deliveredAt = order.deliveredAt ?? new Date().toISOString();
+  order.deliveredAt = order.deliveredAt ?? now.toISOString();
+  if (holdDays > 0) {
+    order.releaseAt = new Date(now.getTime() + holdDays * 24 * 60 * 60 * 1000).toISOString();
+    order.payoutDue = false;
+    return { ok: true as const, order, payout: false as const };
+  }
   order.payoutDue = true;
   return { ok: true as const, order, payout: true as const };
 }
@@ -710,15 +763,17 @@ export async function coachingSellerStatus(email: string) {
   });
 }
 
-export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number }) {
+export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number; description?: string; region?: string; language?: string; rank?: string; availability?: string }) {
   return mutateStore((store) => {
     settle(store);
     const sellerEmail = email.trim().toLowerCase();
     const coach = approvedCoach(store, sellerEmail);
     if (!coach) return { ok: false as const, error: "Apply and wait for approval before you list coaching." };
-    if (!input.gameSlug || input.title.trim().length < 3 || !(input.priceUsd > 0)) {
+    if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0)) {
       return { ok: false as const, error: "Add a game, a title, and an hourly price." };
     }
+    if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
     store.coachingListings ??= [];
     const existing = input.id ? store.coachingListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
     if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
@@ -728,13 +783,37 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
       sellerName: coach.name,
       gameSlug: input.gameSlug,
       title: input.title.trim(),
+      description: input.description?.trim() ?? existing?.description ?? "",
       priceUsd: input.priceUsd,
+      region: input.region?.trim() ?? existing?.region ?? "",
+      language: input.language?.trim() ?? existing?.language ?? "",
+      rank: input.rank?.trim() ?? existing?.rank ?? "",
+      availability: input.availability?.trim() ?? existing?.availability ?? "",
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     if (existing) Object.assign(existing, listing);
     else store.coachingListings.push(listing);
     return { ok: true as const, listing };
+  });
+}
+
+export async function setCoachingListingPaused(email: string, id: string, paused: boolean) {
+  return mutateStore((store) => {
+    const listing = (store.coachingListings ?? []).find((item) => item.id === id && item.sellerEmail === email.trim().toLowerCase());
+    if (!listing) return { ok: false as const, error: "Listing not found." };
+    listing.paused = paused;
+    return { ok: true as const, listing };
+  });
+}
+
+export async function deleteCoachingListing(email: string, id: string) {
+  return mutateStore((store) => {
+    const seller = email.trim().toLowerCase();
+    const before = (store.coachingListings ?? []).length;
+    store.coachingListings = (store.coachingListings ?? []).filter((item) => !(item.id === id && item.sellerEmail === seller));
+    if (store.coachingListings.length === before) return { ok: false as const, error: "Listing not found." };
+    return { ok: true as const };
   });
 }
 
@@ -849,7 +928,7 @@ function rememberTip(order: { status: string; tipUsd?: number; tippedAt?: string
 }
 
 function pushOrderEarnings(
-  completed: { netUsd: number; completedAt: string }[],
+  completed: { netUsd: number; completedAt: string; availableAt?: string }[],
   order: { sellerEmail: string; status: string; netUsd: number; tipUsd?: number; tippedAt?: string; deliveredAt?: string; releasedAt?: string; createdAt: string },
   email: string,
 ) {
@@ -864,12 +943,29 @@ function pushOrderEarnings(
   }
 }
 
+function pushAccountHold(
+  completed: { netUsd: number; completedAt: string; availableAt?: string }[],
+  order: { sellerEmail: string; status: string; netUsd: number; tipUsd?: number; releasedAt?: string; stripeTransferId?: string; releaseAt: string; deliveredAt?: string; createdAt: string },
+  email: string,
+) {
+  if (order.sellerEmail !== email) return;
+  if (order.status !== "delivered" || order.releasedAt || order.stripeTransferId) return;
+  completed.push({
+    netUsd: order.netUsd + (order.tipUsd ?? 0),
+    completedAt: order.deliveredAt || order.createdAt,
+    availableAt: order.releaseAt,
+  });
+}
+
 function balanceFor(store: Store, email: string, kind: "seller" | "coach" | "booster"): PayoutBalance {
-  const completed: { netUsd: number; completedAt: string }[] = [];
+  const completed: { netUsd: number; completedAt: string; availableAt?: string }[] = [];
   if (kind === "seller") {
     for (const order of store.orders) pushOrderEarnings(completed, order, email);
     for (const order of store.boostOrders ?? []) pushOrderEarnings(completed, order, email);
-    for (const order of store.accountOrders ?? []) pushOrderEarnings(completed, order, email);
+    for (const order of store.accountOrders ?? []) {
+      pushOrderEarnings(completed, order, email);
+      pushAccountHold(completed, order, email);
+    }
   }
   if (kind === "coach") {
     for (const order of store.coachingOrders ?? []) pushOrderEarnings(completed, order, email);
@@ -1083,9 +1179,13 @@ export async function saveAccountListing(
     const sellerEmail = email.trim().toLowerCase();
     const approved = store.applications.some((item) => item.email === sellerEmail && item.status === "approved" && item.desk === "accounts");
     if (!approved) return { ok: false as const, error: "Create a seller account before you list." };
-    if (input.title.trim().length < 3 || !(input.priceUsd > 0) || !input.gameSlug || !input.rank || !input.region) {
-      return { ok: false as const, error: "Add a game, title, rank, region, and price." };
+    if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
+    const title = input.title.trim();
+    const description = (input.description ?? "").trim();
+    if (title.length < 3 || title.length > 160 || !(input.priceUsd > 0) || !input.region.trim()) {
+      return { ok: false as const, error: "Add a game, title, region, and price." };
     }
+    if (description.length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
     store.accountListings ??= [];
     const application = store.applications.find((item) => item.email === sellerEmail && item.desk === "accounts" && item.status === "approved");
     const existing = input.id ? store.accountListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
@@ -1095,19 +1195,38 @@ export async function saveAccountListing(
       sellerEmail,
       sellerName: application?.name || sellerEmail,
       gameSlug: input.gameSlug,
-      title: input.title.trim(),
-      rank: input.rank.trim(),
+      title,
+      rank: input.rank.trim() || "Unranked",
       region: input.region.trim(),
       priceUsd: input.priceUsd,
-      skins: input.skins.trim(),
-      agents: input.agents.trim(),
-      deliveryMethod: input.deliveryMethod.trim() || "Account details",
+      skins: (input.skins ?? "").trim(),
+      agents: (input.agents ?? "").trim(),
+      description,
+      screenshots: httpsShots(input.screenshots),
+      platform: input.platform?.trim() ?? "",
+      server: input.server?.trim() ?? "",
+      highlights: input.highlights?.trim() ?? "",
+      stock: Math.max(1, Math.floor(input.stock || 1)),
+      deliveryMode: input.deliveryMode === "instant" ? "instant" : "manual",
+      deliveryEta: input.deliveryEta?.trim() ?? "",
+      privateNote: input.privateNote?.trim() ?? "",
+      deliveryMethod: input.deliveryMode === "instant" ? "Instant delivery" : (input.deliveryMethod ?? "").trim() || "Manual delivery",
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     if (existing) Object.assign(existing, listing);
     else store.accountListings.push(listing);
     return { ok: true as const, listing };
+  });
+}
+
+export async function deleteAccountListing(email: string, id: string) {
+  return mutateStore((store) => {
+    const seller = email.trim().toLowerCase();
+    const before = (store.accountListings ?? []).length;
+    store.accountListings = (store.accountListings ?? []).filter((item) => !(item.id === id && item.sellerEmail === seller));
+    if ((store.accountListings ?? []).length === before) return { ok: false as const, error: "Listing not found." };
+    return { ok: true as const };
   });
 }
 
@@ -1153,16 +1272,17 @@ function ensureBoostingDesk(store: Store, email: string) {
 
 export async function saveBoostListing(
   email: string,
-  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string },
+  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string; description?: string; eta?: string },
 ) {
   return mutateStore((store) => {
     settle(store);
     const sellerEmail = email.trim().toLowerCase();
     if (!approvedSeller(store, sellerEmail)) return { ok: false as const, error: "Create a seller account before you list." };
     if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
-    if (input.title.trim().length < 3 || !(input.priceUsd > 0) || input.server.trim().length < 2 || input.service.trim().length < 2) {
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.server.trim().length < 2 || input.service.trim().length < 2) {
       return { ok: false as const, error: "Add a game, title, server, what you offer, and a price." };
     }
+    if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
     const application = ensureBoostingDesk(store, sellerEmail);
     store.boostListings ??= [];
     const existing = input.id ? store.boostListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
@@ -1178,12 +1298,24 @@ export async function saveBoostListing(
       currentRank: input.currentRank?.trim() ?? "",
       targetRank: input.targetRank?.trim() ?? "",
       service: input.service.trim(),
+      description: input.description?.trim() ?? "",
+      eta: input.eta?.trim() ?? "",
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     if (existing) Object.assign(existing, listing);
     else store.boostListings.push(listing);
     return { ok: true as const, listing };
+  });
+}
+
+export async function deleteBoostListing(email: string, id: string) {
+  return mutateStore((store) => {
+    const seller = email.trim().toLowerCase();
+    const before = (store.boostListings ?? []).length;
+    store.boostListings = (store.boostListings ?? []).filter((item) => !(item.id === id && item.sellerEmail === seller));
+    if ((store.boostListings ?? []).length === before) return { ok: false as const, error: "Listing not found." };
+    return { ok: true as const };
   });
 }
 
@@ -1429,7 +1561,11 @@ export async function orderForRefund(id: string) {
 function restoreAccountListing(store: Store, order: Sale) {
   if (!("listingId" in order) || !order.listingId) return;
   const listing = (store.accountListings ?? []).find((item) => item.id === order.listingId);
-  if (listing) listing.paused = false;
+  if (!listing) return;
+  if (listing.paused) {
+    listing.paused = false;
+    if ((listing.stock ?? 0) < 1) listing.stock = 1;
+  } else listing.stock = (listing.stock ?? 1) + 1;
 }
 
 function restoreCurrencyStock(store: Store, order: Sale) {
@@ -1472,10 +1608,51 @@ export async function placeAccountOrder(input: { buyerEmail: string; buyerName: 
       createdAt: now.toISOString(),
       releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
     };
-    listing.paused = true;
+    const left = listing.stock ?? 1;
+    if (left > 1) listing.stock = left - 1;
+    else listing.paused = true;
     store.accountOrders ??= [];
     store.accountOrders.push(order);
     return { ok: true as const, order };
+  });
+}
+
+export async function updateAccountOrder(id: string, actorEmail: string, action: "sent" | "confirm" | "dispute") {
+  return mutateStore((store) => {
+    settle(store);
+    const order = (store.accountOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    if (!order) return { ok: false as const, error: "Order not found." };
+    const actor = actorEmail.trim().toLowerCase();
+    const now = new Date().toISOString();
+    if (action === "sent") {
+      if (actor !== order.sellerEmail) return { ok: false as const, error: "Only the seller can mark this sent." };
+      if (order.status === "paid") {
+        order.status = "in_progress";
+        order.sentAt = now;
+      } else if (order.status === "held") {
+        order.status = "delivering";
+        order.sentAt = now;
+      } else return { ok: false as const, error: "This order is not waiting to start." };
+    } else if (action === "confirm") {
+      if (actor !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can confirm the order." };
+      if (order.stripePaymentIntentId) {
+        const queued = queueStripePayout(order, "This order cannot be confirmed.", ACCOUNT_PAYOUT_HOLD_DAYS);
+        if (!queued.ok) return queued;
+        return { ok: true as const, order, payout: false as const };
+      }
+      if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This order cannot be confirmed." };
+      order.status = "delivered";
+      order.deliveredAt = now;
+      order.releaseAt = new Date(Date.now() + ACCOUNT_PAYOUT_HOLD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    } else {
+      if (actor !== order.buyerEmail && actor !== order.sellerEmail) return { ok: false as const, error: "Only the buyer or seller can dispute." };
+      if (finishedStatus(order.status)) return { ok: false as const, error: "This order cannot be disputed." };
+      order.status = "disputed";
+      order.payoutDue = false;
+      order.disputedAt = now;
+      restoreAccountListing(store, order);
+    }
+    return { ok: true as const, order, payout: false as const };
   });
 }
 

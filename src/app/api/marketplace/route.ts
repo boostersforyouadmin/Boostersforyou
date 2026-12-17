@@ -3,12 +3,14 @@ import { connection } from "next/server";
 import { notifyDiscordSellerApplication } from "@/lib/discord-order";
 import {
   applyToSell,
+  deleteAccountListing,
+  deleteBoostListing,
+  deleteListing,
   getBoostOrder,
   getMarketplaceOrder,
   registerSeller,
   saveAccountListing,
   setAccountListingPaused,
-  isAdminEmail,
   listApplications,
   listPublicListings,
   addCurrencyTip,
@@ -18,14 +20,12 @@ import {
   sellerStatus,
   setBoostListingPaused,
   setListingPaused,
+  updateAccountOrder,
   updateBoostOrder,
   updateOrder,
 } from "@/lib/marketplace-store";
+import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
-
-function emailOf(request: Request, body?: { email?: string }) {
-  return (request.headers.get("x-bfy-email") || body?.email || "").trim().toLowerCase();
-}
 
 export async function GET(request: Request) {
   await connection();
@@ -33,14 +33,20 @@ export async function GET(request: Request) {
   const game = url.searchParams.get("game") ?? undefined;
   const orderId = url.searchParams.get("order");
   const view = url.searchParams.get("view");
-  const email = emailOf(request);
+  const actor = await sessionActor();
+  const email = actor?.email ?? "";
 
   const boostOrderId = url.searchParams.get("boostOrder");
   if (boostOrderId) return Response.json({ order: await getBoostOrder(boostOrderId, email) });
   if (orderId) return Response.json({ order: await getMarketplaceOrder(orderId, email) });
-  if (view === "seller") return Response.json(await sellerStatus(email));
+  if (view === "seller") {
+    if (!actor) return Response.json({ error: "Sign in required." }, { status: 401 });
+    await processDuePayouts();
+    return Response.json(await sellerStatus(email));
+  }
   if (view === "admin") {
-    if (!isAdminEmail(email)) return Response.json({ error: "Admin only." }, { status: 403 });
+    const admin = await requireAdmin();
+    if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
     return Response.json({ applications: await listApplications() });
   }
   return Response.json({ listings: await listPublicListings(game) });
@@ -49,7 +55,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   await connection();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const email = emailOf(request, { email: typeof body.email === "string" ? body.email : "" });
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
+  const email = actor.user.email;
   const action = typeof body.action === "string" ? body.action : "";
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
@@ -77,7 +85,8 @@ export async function POST(request: Request) {
   }
 
   if (action === "review") {
-    if (!isAdminEmail(email)) return Response.json({ error: "Admin only." }, { status: 403 });
+    const admin = await requireAdmin();
+    if (!admin.ok) return Response.json({ error: admin.error }, { status: admin.status });
     const status = body.status === "approved" || body.status === "rejected" ? body.status : null;
     if (!status || !text(body.id)) return Response.json({ error: "Choose approve or reject." }, { status: 400 });
     const result = await reviewApplication(text(body.id), status);
@@ -112,6 +121,15 @@ export async function POST(request: Request) {
       priceUsd: num(body.priceUsd),
       skins: text(body.skins),
       agents: text(body.agents),
+      description: text(body.description),
+      screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
+      platform: text(body.platform),
+      server: text(body.server),
+      highlights: text(body.highlights),
+      stock: num(body.stock),
+      deliveryMode: text(body.deliveryMode) === "instant" ? "instant" : "manual",
+      deliveryEta: text(body.deliveryEta),
+      privateNote: text(body.privateNote),
       deliveryMethod: text(body.deliveryMethod),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
@@ -134,6 +152,8 @@ export async function POST(request: Request) {
       currentRank: text(body.currentRank),
       targetRank: text(body.targetRank),
       service: text(body.service),
+      description: text(body.description),
+      eta: text(body.eta),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });
@@ -169,6 +189,20 @@ export async function POST(request: Request) {
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });
+  }
+
+  if (action === "delete-listing" || action === "delete-account" || action === "delete-boost") {
+    const result = action === "delete-account" ? await deleteAccountListing(email, text(body.id)) : action === "delete-boost" ? await deleteBoostListing(email, text(body.id)) : await deleteListing(email, text(body.id));
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    return Response.json({ ok: true });
+  }
+
+  if (action === "account-sent" || action === "account-confirm" || action === "account-dispute") {
+    const verb = action === "account-sent" ? "sent" : action === "account-confirm" ? "confirm" : "dispute";
+    const result = await updateAccountOrder(text(body.id), email, verb);
+    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    await processDuePayouts();
+    return Response.json({ order: result.order });
   }
 
   if (action === "boost-sent" || action === "boost-confirm" || action === "boost-dispute") {

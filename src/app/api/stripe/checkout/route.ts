@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { requireActor } from "@/lib/session-actor";
 import { methodOf, startCartCheckout, startListingCheckout, type CheckoutKind } from "@/lib/stripe-checkout";
 
 function text(value: unknown) {
@@ -13,7 +14,9 @@ function num(value: unknown) {
 export async function POST(request: Request) {
   await connection();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const email = (request.headers.get("x-bfy-email") || text(body.email)).trim().toLowerCase();
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
+  const email = actor.user.email;
   const kind = text(body.kind);
   if (kind === "cart") {
     const result = await startCartCheckout({

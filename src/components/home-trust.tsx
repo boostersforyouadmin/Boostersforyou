@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Gem, LayoutGrid, RefreshCw } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { EbayReviewList } from "@/components/ebay-reviews";
 import { TrustpilotWidget } from "@/components/trustpilot-widget";
-import { exampleReviews } from "@/lib/example-reviews";
 
 const features = [
   {
@@ -56,22 +56,14 @@ export function HomeTrust() {
         ))}
       </ul>
 
-      <section className="mt-12" aria-labelledby="example-reviews-heading">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Example reviews</p>
-        <h2 id="example-reviews-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      <section className="mt-12" aria-labelledby="ebay-reviews-heading">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Verified eBay feedback</p>
+        <h2 id="ebay-reviews-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           What our clients say
         </h2>
-        <ul className="mt-5 grid gap-4 md:grid-cols-3">
-          {exampleReviews.map((review) => (
-            <li key={review.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-5 text-left">
-              <p className="text-sm leading-6 text-white">&ldquo;{review.quote}&rdquo;</p>
-              <p className="mt-4 text-sm">
-                <span className="font-semibold text-white">{review.name}</span>{" "}
-                <span className="text-[#22d3ee]">{review.tag}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-5">
+          <EbayReviewList featuredOnly />
+        </div>
       </section>
 
       <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/10 border-l-4 border-l-[#22d3ee] bg-[#171a21] p-5 sm:flex-row sm:items-center sm:justify-between">

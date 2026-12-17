@@ -112,33 +112,6 @@ export const faqs = [
   },
 ];
 
-export const testimonials = [
-  {
-    id: "sample-rank",
-    label: "Example A",
-    scenario: "Rank-climb card",
-    quote:
-      "Sample sentence about a finished rank climb. Swap this for a real review only after that person agrees, in writing, to be quoted.",
-    attribution: "Not a customer review",
-  },
-  {
-    id: "sample-duo",
-    label: "Example B",
-    scenario: "Duo card",
-    quote:
-      "Sample sentence about queueing with a player and learning a role. This is layout copy. It is not a testimonial.",
-    attribution: "Not a customer review",
-  },
-  {
-    id: "sample-coach",
-    label: "Example C",
-    scenario: "Coaching card",
-    quote:
-      "Sample sentence about a coaching hour. Do not read this as a rating, a result, or a person.",
-    attribution: "Not a customer review",
-  },
-];
-
 export const servers = ["OCE", "NA", "EU", "Asia", "Other"];
 
 export const modes = [

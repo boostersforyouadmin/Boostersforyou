@@ -32,7 +32,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/pricing" className="hover:text-foreground">
-                Example pricing
+                Pricing
               </Link>
             </li>
             <li>
@@ -88,7 +88,7 @@ export function SiteFooter() {
         </ul>
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pt-6 pb-28 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between md:pb-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pt-6 pb-44 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between md:pb-6">
           <p>© 2026 Boostersforyou.</p>
           <p className="max-w-xl sm:text-right">
             Game names are trademarks of their owners. Boostersforyou is not

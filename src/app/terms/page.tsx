@@ -42,7 +42,7 @@ export default function TermsPage() {
       <p className="mt-2">Tips are optional. A tip is added after those fees and is paid in full to the seller. Seller earnings are calculated from the subtotal only.</p>
 
       <h2 className="mt-8 text-xl font-extrabold text-white">5. Seller fees</h2>
-      <p className="mt-2">Sellers set their own prices. The site fee is {fee}% of a completed order, so the seller keeps {sellerKeep}%. After {PAYOUT.seller.topMinSales} completed sales and a {keepPercent(PAYOUT.seller.topMinPositive)}% or better positive rating, the fee drops to {feeTop}% and the seller keeps {sellerTop}%. There is no fee to post a listing. Tips are not charged a site fee.</p>
+      <p className="mt-2">Sellers set their own prices. The site fee is {fee}% of a completed order, so the seller keeps {sellerKeep}%. After {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}% or better positive rating, the fee drops to {feeTop}% and the seller keeps {sellerTop}%. There is no fee to post a listing. Tips are not charged a site fee. Payment stays with the site until the buyer confirms delivery, or for {AUTO_RELEASE_HOURS} hours after the seller marks it delivered.</p>
       <p className="mt-2">A seller cannot receive paid orders until Stripe reports that charges and payouts are both enabled on their connected account. Withdrawals follow the clearing rules in the seller agreement: {PAYOUT.withdraw.minCompletedOrders} completed orders, an account at least {PAYOUT.withdraw.minAccountAgeDays} days old, and {PAYOUT.withdraw.clearingDays} days after completion before a weekly payout.</p>
 
       <h2 className="mt-8 text-xl font-extrabold text-white">6. Refunds and disputes</h2>

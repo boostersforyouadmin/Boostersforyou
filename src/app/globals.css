@@ -147,7 +147,9 @@
 
 /* Closed launcher only. On a phone Crisp sets data-full-view even while the chat is shut, so the offset cannot depend on that flag. */
 @media (max-width: 767px) {
-  .crisp-client #crisp-chatbox [data-maximized="false"] {
-    bottom: 88px !important;
+  .crisp-client #crisp-chatbox,
+  .crisp-client #crisp-chatbox > div {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 35 !important;
   }
 }

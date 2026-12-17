@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SectionHeading } from "@/components/section-heading";
+import { AUTO_RELEASE_HOURS, BUYER_FEES, PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 import { games } from "@/lib/catalog";
 import { Price } from "@/components/price";
 
@@ -53,9 +54,7 @@ export function Pricing() {
           </table>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Higher ranks cost more than the starting rate. Add-ons such as a
-          specific role, offline mode, or a faster start are priced on the
-          quote, not hidden at the end.
+          Higher ranks cost more than the starting rate. Checkout adds a {Math.round(BUYER_FEES.handling.rate * 100)}% handling fee (minimum ${BUYER_FEES.handling.minimumUsd.toFixed(2)}) and the payment-method fee: card {Math.round(BUYER_FEES.payments.card.rate * 10000) / 100}%, Amex {Math.round(BUYER_FEES.payments.amex.rate * 10000) / 100}% + ${BUYER_FEES.payments.amex.fixedUsd.toFixed(2)}, Apple Pay and Google Pay {Math.round(BUYER_FEES.payments.apple_pay.rate * 10000) / 100}% + ${BUYER_FEES.payments.apple_pay.fixedUsd.toFixed(2)}. Sellers keep {keepPercent(PAYOUT.seller.keep)}%, or {keepPercent(PAYOUT.seller.topKeep)}% after {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating. Tips go entirely to the seller. Funds stay held until you confirm delivery, or for {AUTO_RELEASE_HOURS} hours after it is marked delivered.
         </p>
       </div>
     </section>

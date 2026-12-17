@@ -4,11 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Price } from "@/components/price";
 import { SellerStatus } from "@/components/seller-status";
 import type { GameHit, MarketCard, SellerHit } from "@/lib/buyer-market";
+import { games as catalogue } from "@/lib/catalog";
+import { gameMatchesQuery } from "@/lib/game-aliases";
+import { realArt } from "@/lib/real-art";
 
 type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
 
@@ -53,7 +56,18 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
     go(`/search?q=${encodeURIComponent(q)}`);
   }
 
-  const games = results?.games.slice(0, 4) ?? [];
+  const localGames = useMemo<GameHit[]>(() => {
+    const needle = query.trim();
+    if (!needle) return [];
+    return catalogue
+      .filter((game) => gameMatchesQuery(game, needle))
+      .slice(0, 4)
+      .map((game) => {
+        const art = realArt(game.slug);
+        return { slug: game.slug, name: game.name, thumb: art.hero?.path ?? art.logo?.path ?? `/art/${game.slug}.jpg` };
+      });
+  }, [query]);
+  const games = (results?.games.length ? results.games : localGames).slice(0, 4);
   const offers = results?.offers.slice(0, 4) ?? [];
   const sellers = results?.sellers.slice(0, 4) ?? [];
   const empty = results && games.length + offers.length + sellers.length === 0;

@@ -79,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CartProvider>
               <SellerHeartbeat />
               <SiteHeader />
-              <main id="content" className="flex-1 pb-28 md:pb-0">
+              <main id="content" className="flex-1 pb-44 md:pb-0">
                 {children}
               </main>
               <SiteFooter />
@@ -93,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {crispId ? (
           <>
             <Script id="crisp-init" strategy="beforeInteractive">
-              {`window.$crisp=[];window.CRISP_WEBSITE_ID=${JSON.stringify(crispId)};window.$crisp.push(["config","color:theme",["cyan"]]);window.$crisp.push(["config","color:mode",["dark"]]);`}
+              {`window.$crisp=[];window.CRISP_WEBSITE_ID=${JSON.stringify(crispId)};window.$crisp.push(["config","color:theme",["cyan"]]);window.$crisp.push(["config","color:mode",["dark"]]);window.$crisp.push(["config","position:offset",[[16,20],[12,84]]]);`}
             </Script>
             <Script src="https://client.crisp.chat/l.js" strategy="afterInteractive" />
           </>

@@ -17,7 +17,7 @@ export function PayoutModels() {
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li>You set your own price for boosting, coaching, accounts, and currency.</li>
         <li>The site fee is {fee}% per completed order, so you keep {keep}%.</li>
-        <li>After {sales} completed sales and a {rating}%+ rating, the fee drops to {topFee}%, so you keep {topKeep}%.</li>
+        <li>After {sales} completed sales in a category and a {rating}%+ rating, the fee drops to {topFee}%, so you keep {topKeep}%.</li>
         <li>Tips: you keep {keepPercent(PAYOUT.tips.keep)}%.</li>
       </ul>
       <p className="mt-2">Withdrawals open after {PAYOUT.withdraw.minCompletedOrders} completed orders and {PAYOUT.withdraw.minAccountAgeDays} days on the account. Each order clears {PAYOUT.withdraw.clearingDays} days after completion. {nextPayoutLabel()} Paying out waits until Stripe is connected.</p>
@@ -35,8 +35,8 @@ export function PayoutPanel({
   top?: boolean;
 }) {
   const share = top
-    ? `You set your own price. You keep ${topKeep}% (top seller). The site fee is ${topFee}%. After ${sales} completed sales and a ${rating}%+ rating, the fee drops from ${fee}% to ${topFee}%.`
-    : `You set your own price. The site fee is ${fee}% per completed order, so you keep ${keep}%. After ${sales} completed sales and a ${rating}%+ rating, the fee drops to ${topFee}%, so you keep ${topKeep}%.`;
+    ? `You set your own price. You keep ${topKeep}% (top seller). The site fee is ${topFee}%. After ${sales} completed sales in a category and a ${rating}%+ rating, the fee drops from ${fee}% to ${topFee}%.`
+    : `You set your own price. The site fee is ${fee}% per completed order, so you keep ${keep}%. After ${sales} completed sales in a category and a ${rating}%+ rating, the fee drops to ${topFee}%, so you keep ${topKeep}%.`;
 
   return (
     <section data-kind={kind} className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4 text-sm leading-6 text-[#c5ced6]">

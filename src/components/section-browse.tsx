@@ -7,8 +7,10 @@ import { GameCard } from "@/components/game-card";
 import { Price } from "@/components/price";
 import { SectionCtas } from "@/components/section-ctas";
 import { SectionSearch } from "@/components/section-search";
+import { ScrollFade } from "@/components/scroll-fade";
 import { SectionTabs } from "@/components/section-tabs";
 import { games, genres } from "@/lib/catalog";
+import { gameMatchesQuery } from "@/lib/game-aliases";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 
 const copy: Record<
@@ -58,7 +60,7 @@ const copy: Record<
     eyebrow: "Approved coaches",
     title: "Coaching",
     accent: null,
-    description: "Pick a game, then book a session with an approved coach. Payment is held until you confirm the session.",
+    description: "Pick a game, then book a session with an approved coach. Payment is held until you confirm the session, or for 24 hours after it is marked delivered.",
     applyHref: "/apply?role=coach",
     applyLabel: "Become a coach",
     dashboardHref: "/coaching/desk",
@@ -124,7 +126,7 @@ export function SectionBrowse({
       const genreOk = genre === "All" || game.genre === genre;
       const services = game.services.map((service) => service.name).join(" ");
       const text = `${game.name} ${game.genre} ${services}`.toLowerCase();
-      return genreOk && (needle.length === 0 || text.includes(needle));
+      return genreOk && (needle.length === 0 || text.includes(needle) || gameMatchesQuery(game, needle));
     });
   }, [query, genre]);
   const narrowed = query.trim().length > 0 || genre !== "All";
@@ -155,18 +157,20 @@ export function SectionBrowse({
         />
       </section>
       <section id="games" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-4 pb-16">
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {genres().map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setGenre(item)}
-              className={`shrink-0 rounded-full px-3 py-2 text-sm font-semibold ${item === genre ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-foreground"}`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        <ScrollFade>
+          <div className="flex gap-2 pb-1">
+            {genres().map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setGenre(item)}
+                className={`shrink-0 rounded-full px-3 py-2 text-sm font-semibold ${item === genre ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-foreground"}`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </ScrollFade>
         {visible.length === 0 ? (
           <p className="mt-8 text-sm text-muted-foreground">No games match that search.</p>
         ) : (

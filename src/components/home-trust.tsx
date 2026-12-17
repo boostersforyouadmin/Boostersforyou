@@ -3,7 +3,6 @@ import { Gem, LayoutGrid, RefreshCw } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { EbayReviewList } from "@/components/ebay-reviews";
-import { TrustpilotWidget } from "@/components/trustpilot-widget";
 
 const features = [
   {
@@ -81,9 +80,6 @@ export function HomeTrust() {
         </Link>
       </section>
 
-      <div className="mt-8 flex justify-center sm:justify-start">
-        <TrustpilotWidget />
-      </div>
     </div>
   );
 }

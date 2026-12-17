@@ -22,7 +22,7 @@ export function TrustpilotWidget() {
       const element = ref.current;
       const trustpilot = (window as TrustpilotWindow).Trustpilot;
       if (!element || !trustpilot) return;
-      trustpilot.loadFromElement(element, true);
+      trustpilot.loadFromElement(element);
     }
     load();
     window.addEventListener("trustpilot-loaded", load);
@@ -30,7 +30,7 @@ export function TrustpilotWidget() {
   }, [businessUnitId, templateId]);
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-full bg-white px-4">
+    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#171a21] px-3">
       <Script
         src={SCRIPT_SRC}
         strategy="afterInteractive"
@@ -44,6 +44,7 @@ export function TrustpilotWidget() {
         data-businessunit-id={businessUnitId}
         data-style-height="52px"
         data-style-width="100%"
+        data-theme="dark"
       >
         <a href={REVIEW_URL} target="_blank" rel="noopener noreferrer">
           Trustpilot

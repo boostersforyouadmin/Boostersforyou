@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { OfferCard } from "@/components/offer-card";
+import { ScrollFade } from "@/components/scroll-fade";
 import { SellerStatus } from "@/components/seller-status";
 import type { GameHit, MarketCard, OfferKind, SellerHit } from "@/lib/buyer-market";
 
@@ -47,18 +48,20 @@ export function SearchResults() {
     <article className="mx-auto w-full max-w-7xl px-4 py-8 pb-24">
       <h1 className="text-3xl font-extrabold text-white">Search</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">{query.trim() ? `Results for “${query.trim()}”` : "Type a game, offer, or seller."}</p>
-      <div className="mt-4 flex gap-1 overflow-x-auto rounded-xl bg-[#171a21] p-1">
-        {tabs.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setTab(item)}
-            className={`shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === item ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      <ScrollFade className="mt-4">
+        <div className="flex gap-1 rounded-xl bg-[#171a21] p-1">
+          {tabs.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setTab(item)}
+              className={`shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === item ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </ScrollFade>
       {!data ? <p className="mt-6 text-sm text-[#c5ced6]">Searching…</p> : null}
       {empty ? <p className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-5 text-sm text-[#c5ced6]">No matches for “{query.trim() || "that search"}”.</p> : null}
       {showGames && data && data.games.length > 0 ? (

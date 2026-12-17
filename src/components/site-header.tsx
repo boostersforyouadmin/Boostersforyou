@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 
 const links = [
-  { href: "/games", label: "Games" },
+  { href: "/games", label: "Boosting" },
   { href: "/currency", label: "Currency" },
   { href: "/accounts", label: "Accounts" },
   { href: "/coaching", label: "Coaching" },
@@ -205,8 +205,8 @@ function HeaderLinks() {
 
   return (
     <nav className="hidden shrink-0 items-center gap-4 pr-2 md:flex" aria-label="Sections">
-      <Link href="/" className={item(games)}>
-        Games
+      <Link href="/games" className={item(games)}>
+        Boosting
       </Link>
       <Link href="/currency" className={item(currency)}>
         Currency

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { OfferCard } from "@/components/offer-card";
+import { ScrollFade } from "@/components/scroll-fade";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
 
@@ -172,25 +173,24 @@ function OfferBoardInner({
       </section>
 
       <div className="relative z-20 mx-auto -mt-7 w-full max-w-7xl px-4">
-        <div className="w-full overflow-x-auto">
-          <div className="inline-flex min-w-max gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg">
+        <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg">
           {tabs.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => pickTab(item.id)}
-              className={`shrink-0 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold sm:px-6 ${tab === item.id ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
+              className={`min-w-0 cursor-pointer rounded-xl px-1 py-2.5 text-[11px] font-bold sm:px-4 sm:text-sm ${tab === item.id ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
             >
               {item.label}
             </button>
           ))}
-          </div>
         </div>
       </div>
 
       <div className="sticky top-16 z-30 border-b border-white/10 bg-[#0f1115]/95 backdrop-blur">
         <div className="mx-auto w-full max-w-7xl px-4 py-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <ScrollFade>
+          <div className="flex items-center gap-2 pb-1">
             <FilterMenu label="Server" options={serverOptions} selected={servers} onChange={setServers} />
             <FilterMenu label="Service" options={serviceOptions} selected={services} onChange={setServices} />
             <FilterMenu label="Delivery" options={deliveryOptions} selected={deliveries} onChange={setDeliveries} />
@@ -223,6 +223,7 @@ function OfferBoardInner({
               </select>
             </label>
           </div>
+          </ScrollFade>
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
             <p className="font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers…"}</p>
             <p className="text-right text-[#8b98a5]">List price, with no sale applied</p>
@@ -235,6 +236,14 @@ function OfferBoardInner({
           <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
             <p className="font-bold text-white">No {noun[tab]} offers yet.</p>
             <p className="mt-2 text-sm text-[#c5ced6]">Sellers have not posted any for this game.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/seller" className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+                Sell for this game
+              </Link>
+              <Link href={`/contact?game=${encodeURIComponent(gameSlug)}`} className="inline-flex h-11 items-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">
+                Request a custom quote
+              </Link>
+            </div>
           </div>
         ) : null}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">

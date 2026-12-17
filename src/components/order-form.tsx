@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,11 @@ export function OrderForm({
   initialGame?: string;
   heading?: string;
 }) {
+  const presetGame = useSearchParams().get("game") ?? "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [discord, setDiscord] = useState("");
-  const [game, setGame] = useState(initialGame);
+  const [game, setGame] = useState(initialGame || presetGame);
   const [service, setService] = useState("");
   const [currentRank, setCurrentRank] = useState("");
   const [goal, setGoal] = useState("");

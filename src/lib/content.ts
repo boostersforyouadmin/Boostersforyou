@@ -1,3 +1,5 @@
+import { AUTO_RELEASE_HOURS, BUYER_FEES, PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
+
 export const nav = [
   { href: "/#games", label: "Games" },
   { href: "/#how", label: "How it works" },
@@ -90,7 +92,7 @@ export const faqs = [
     id: "prices",
     question: "Are the prices on this page real?",
     answer:
-      "A seller’s listing price is the subtotal for that offer. Catalogue figures are starting guides. A quote request is answered in writing before any work starts. Checkout adds the handling fee and the payment-method fee on top of the subtotal.",
+      `A seller’s listing price is the subtotal. Checkout adds a ${Math.round(BUYER_FEES.handling.rate * 100)}% handling fee (minimum $${BUYER_FEES.handling.minimumUsd.toFixed(2)}) and a payment fee: card ${Math.round(BUYER_FEES.payments.card.rate * 10000) / 100}%, Amex ${Math.round(BUYER_FEES.payments.amex.rate * 10000) / 100}% + $${BUYER_FEES.payments.amex.fixedUsd.toFixed(2)}, Apple Pay and Google Pay ${Math.round(BUYER_FEES.payments.apple_pay.rate * 10000) / 100}% + $${BUYER_FEES.payments.apple_pay.fixedUsd.toFixed(2)}. The seller keeps ${keepPercent(PAYOUT.seller.keep)}% (site fee ${feePercent(PAYOUT.seller.keep)}%), or ${keepPercent(PAYOUT.seller.topKeep)}% after ${PAYOUT.seller.topMinSales} completed sales in a category and a ${keepPercent(PAYOUT.seller.topMinPositive)}%+ rating. Tips go entirely to the seller. Funds stay held until you confirm delivery, or for ${AUTO_RELEASE_HOURS} hours after it is marked delivered.`,
   },
   {
     id: "servers",

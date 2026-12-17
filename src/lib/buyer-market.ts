@@ -5,6 +5,7 @@ import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
+import { gameMatchesQuery } from "@/lib/game-aliases";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
 
@@ -454,7 +455,7 @@ export async function searchMarket(query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return { games: [] as GameHit[], offers: [] as MarketCard[], sellers: [] as SellerHit[] };
   const gameHits: GameHit[] = games
-    .filter((game) => game.name.toLowerCase().includes(needle))
+    .filter((game) => gameMatchesQuery(game, needle))
     .slice(0, 24)
     .map((game) => {
       const art = realArt(game.slug);

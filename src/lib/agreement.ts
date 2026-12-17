@@ -26,7 +26,7 @@ export function agreementSections(): AgreementSection[] {
     {
       heading: "2. Payout shares",
       paragraphs: [
-        `You set your own price for boosting, coaching, accounts, and currency. The site fee is ${fee}% per completed order, so you keep ${seller}%. After ${PAYOUT.seller.topMinSales} completed sales and a ${keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to ${feeTop}%, so you keep ${sellerTop}%. There is no fee to post a listing. Buyers never see these shares.`,
+        `You set your own price for boosting, coaching, accounts, and currency. The site fee is ${fee}% per completed order, so you keep ${seller}%. After ${PAYOUT.seller.topMinSales} completed sales in a category and a ${keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to ${feeTop}%, so you keep ${sellerTop}%. There is no fee to post a listing. Buyers never see these shares.`,
         `Tips are yours in full. The site takes no fee on a tip. A tip follows the same clearing rules as the order it belongs to.`,
       ],
     },

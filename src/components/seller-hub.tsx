@@ -299,7 +299,7 @@ function CoachOverview({ sessions, orders, balance }: { sessions: CoachRow[]; or
     <section className="mt-6">
       <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee]">COACHING</p>
       <h1 className="mt-1 text-4xl font-extrabold text-white">My sessions</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">Only your coaching sessions. You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%.</p>
+      <p className="mt-2 text-sm text-[#c5ced6]">Only your coaching sessions. You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Active sessions" value={String(sessions.filter((row) => !row.paused).length)} note="Listed for buyers" />
         <Stat label="Sessions booked" value={String(orders.filter((order) => order.status === "held").length)} note="Waiting to be delivered" />
@@ -472,7 +472,7 @@ function Payouts({ seller, coach, top, email }: { seller?: PayoutBalance; coach?
   return (
     <section className="mt-6 max-w-xl text-sm leading-6 text-[#c5ced6]">
       <h1 className="text-4xl font-extrabold text-white">Payouts</h1>
-      <p className="mt-3">You set your own price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(top ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%{top ? " (top seller)" : ""}. After {PAYOUT.seller.topMinSales} completed sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%. Boosting, coaching, accounts, and currency use this fee. Tips are yours in full.</p>
+      <p className="mt-3">You set your own price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(top ? PAYOUT.seller.topKeep : PAYOUT.seller.keep)}%{top ? " (top seller)" : ""}. After {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}%. Boosting, coaching, accounts, and currency use this fee. Tips are yours in full.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stat label="Pending" value={<Price usd={pending} />} note="Clears 7 days after completion" />
         <Stat label="Available" value={<Price usd={available} />} note={seller?.nextPayout ?? coach?.nextPayout ?? "Next payout Monday"} />
@@ -670,7 +670,7 @@ function CreatePanel({ mode, email, games, onClose, onSaved, onError }: { mode: 
           </label>
         </div>
       ) : null}
-      <p className="mt-4 text-xs text-[#8b98a5]">You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} sales and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}% and you keep {keepPercent(PAYOUT.seller.topKeep)}%. Posting this listing has no fee. Tips are yours in full.</p>
+      <p className="mt-4 text-xs text-[#8b98a5]">You set the price. The site fee is {100 - keepPercent(PAYOUT.seller.keep)}% per completed order, so you keep {keepPercent(PAYOUT.seller.keep)}%. After {PAYOUT.seller.topMinSales} completed sales in a category and a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating, the fee drops to {100 - keepPercent(PAYOUT.seller.topKeep)}% and you keep {keepPercent(PAYOUT.seller.topKeep)}%. Posting this listing has no fee. Tips are yours in full.</p>
       <div className="mt-4 flex gap-2">
         <button type="submit" className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Post {mode === "session" ? "session" : "listing"}</button>
         <button type="button" onClick={onClose} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Cancel</button>

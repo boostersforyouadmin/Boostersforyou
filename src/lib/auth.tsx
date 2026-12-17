@@ -9,6 +9,7 @@ export type AuthUser = {
   email: string;
   name: string;
   provider: AuthProviderName;
+  seller: boolean;
 };
 
 type Providers = { google: boolean; discord: boolean };
@@ -20,6 +21,7 @@ type AuthValue = {
   signInWithPassword: (email: string, password: string) => Promise<void>;
   signUp: (input: { name: string; email: string; password: string }) => Promise<void>;
   signOut: () => Promise<void>;
+  refresh: () => Promise<AuthUser | null>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -82,6 +84,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut: async () => {
         await fetch("/api/auth/sign-out", { method: "POST" });
         setUser(null);
+      },
+      refresh: async () => {
+        const response = await fetch("/api/auth/session");
+        const body = (await response.json()) as { user?: AuthUser | null };
+        const next = body.user ?? null;
+        setUser(next);
+        return next;
       },
     }),
     [user, ready, providers],

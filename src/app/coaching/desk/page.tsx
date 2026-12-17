@@ -63,7 +63,7 @@ export default function CoachDeskPage() {
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to manage listings.</p> : null}
       {data?.application ? <PayoutPanel kind="coaching" balance={data.balance} top={data.stats.topRanked} /> : null}
       {data && data.application?.status !== "approved" ? (
-        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/apply?role=coach" className="font-bold text-[#22d3ee]">Apply</Link>.</p>
+        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>.</p>
       ) : null}
       {data?.application?.status === "approved" ? (
         <>

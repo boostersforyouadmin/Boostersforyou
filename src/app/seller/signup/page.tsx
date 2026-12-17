@@ -1,12 +1,5 @@
-import type { Metadata } from "next";
-
-import { SellerSignup } from "@/components/seller-signup";
-
-export const metadata: Metadata = {
-  title: "Create a seller account",
-  description: "Sign up and start selling. No application, and no waiting for approval.",
-};
+import { redirect } from "next/navigation";
 
 export default function SellerSignupPage() {
-  return <SellerSignup />;
+  redirect("/become-a-seller");
 }

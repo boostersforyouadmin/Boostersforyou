@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 
 import { AccountPlaceholder } from "@/components/account-placeholder";
 
-export const metadata: Metadata = { title: "Chats with booster" };
+export const metadata: Metadata = { title: "Messages" };
 
 export default function ChatsPage() {
   return (
     <AccountPlaceholder
-      title="Chats with booster"
-      body="Order messages will appear here when chat is available on an order."
+      title="Messages"
+      body="Order messages will appear here when a buyer or seller writes on an order."
     />
   );
 }

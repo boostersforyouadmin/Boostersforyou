@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { AccountMenu } from "@/components/account-menu";
@@ -70,9 +69,12 @@ export function SiteHeader() {
         >
           <Search className="size-5" />
         </button>
-        <Suspense fallback={null}>
-          <HeaderLinks />
-        </Suspense>
+        <Link
+          href={user?.seller ? "/seller" : "/become-a-seller"}
+          className="hidden h-10 shrink-0 items-center rounded-xl bg-[#22d3ee] px-3 text-sm font-bold text-[#041316] md:inline-flex"
+        >
+          {user?.seller ? "Seller Desk" : "Become a Seller"}
+        </Link>
         <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 md:ml-1">
           <CurrencySelect />
           <Link
@@ -167,6 +169,13 @@ export function SiteHeader() {
                   </button>
                 </div>
                 <nav className="flex flex-col p-2" aria-label="Primary">
+                  <Link
+                    href={user?.seller ? "/seller" : "/become-a-seller"}
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-3 py-3 text-base font-bold text-[#22d3ee] hover:bg-white/5"
+                  >
+                    {user?.seller ? "Seller Desk" : "Become a Seller"}
+                  </Link>
                   {links.map((item) => (
                     <Link
                       key={item.href}
@@ -191,32 +200,5 @@ export function SiteHeader() {
         </div>
       ) : null}
     </header>
-  );
-}
-
-function HeaderLinks() {
-  const pathname = usePathname();
-  const tab = useSearchParams().get("tab");
-  const accounts = pathname.startsWith("/accounts") || (pathname === "/" && tab === "accounts");
-  const currency = pathname.startsWith("/currency");
-  const coaching = pathname.startsWith("/coaching");
-  const games = !accounts && !currency && !coaching && (pathname === "/" || pathname.startsWith("/games"));
-  const item = (active: boolean) => `text-sm font-semibold ${active ? "text-[#22d3ee]" : "text-[#c5ced6]"}`;
-
-  return (
-    <nav className="hidden shrink-0 items-center gap-4 pr-2 md:flex" aria-label="Sections">
-      <Link href="/games" className={item(games)}>
-        Boosting
-      </Link>
-      <Link href="/currency" className={item(currency)}>
-        Currency
-      </Link>
-      <Link href="/accounts" className={item(accounts)}>
-        Accounts
-      </Link>
-      <Link href="/coaching" className={item(coaching)}>
-        Coaching
-      </Link>
-    </nav>
   );
 }

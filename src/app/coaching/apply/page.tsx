@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function CoachApplyPage() {
-  redirect("/apply?role=coach");
+export default function CoachingApplyPage() {
+  redirect("/become-a-seller");
 }

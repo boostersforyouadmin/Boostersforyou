@@ -74,7 +74,7 @@ export function BoosterDesk() {
       {data && !approved ? (
         <p className="mt-6 text-sm text-[#c5ced6]">
           {data.application?.status === "pending" ? "Your application is pending." : data.application?.status === "rejected" ? "Your application was rejected." : "You are not an approved booster yet."}{" "}
-          {data.application?.status === "pending" ? null : <Link href="/apply?role=booster" className="font-bold text-[#22d3ee]">Apply</Link>}
+          {data.application?.status === "pending" ? null : <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>}
         </p>
       ) : null}
       {approved && data ? (

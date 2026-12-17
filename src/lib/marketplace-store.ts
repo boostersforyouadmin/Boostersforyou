@@ -485,6 +485,11 @@ export async function reviewApplication(id: string, status: "approved" | "reject
   });
 }
 
+export async function sellerAccountEnabled(email: string) {
+  const normalized = email.trim().toLowerCase();
+  return mutateStore((store) => store.applications.some((item) => item.email === normalized && item.status === "approved"));
+}
+
 export async function sellerStatus(email: string) {
   return mutateStore((store) => {
     settle(store);

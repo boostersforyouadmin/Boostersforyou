@@ -128,6 +128,13 @@ export function SellerHub() {
   }, [user]);
 
   useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("view");
+    if (requested === "overview" || requested === "listings" || requested === "orders" || requested === "payouts" || requested === "messages") {
+      setView(requested);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!creating) return;
     const next = modeFor(tab);
     if (next && next !== creating) {
@@ -153,7 +160,7 @@ export function SellerHub() {
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <h1 className="text-3xl font-extrabold text-white">Seller desk</h1>
         <p className="mt-3 text-sm text-[#c5ced6]">Create a seller account to post listings. No application, and no waiting for approval.</p>
-        <Link href="/seller/signup" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Create a seller account</Link>
+        <Link href="/become-a-seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Create a seller account</Link>
       </div>
     );
   }
@@ -185,7 +192,7 @@ export function SellerHub() {
             </button>
           ) : null}
         </div>
-        {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/seller/signup" className="font-bold text-[#22d3ee]">Create a seller account</Link>.</p> : null}
+        {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Activate your seller account</Link>.</p> : null}
         {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
         {creating && user ? (
           <CreateListing

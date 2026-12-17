@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Banknote, LogOut } from "lucide-react";
+import { Banknote, LayoutDashboard, LogOut, Store } from "lucide-react";
 
 import { useCurrency } from "@/lib/currency-context";
 import { initials, useAuth } from "@/lib/auth";
@@ -30,7 +30,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
           </span>
           <span>
             <span className="block font-semibold text-white">{user.name}</span>
-            <span className="block text-sm text-[#22d3ee]">Example account</span>
+            <span className="block text-sm text-[#22d3ee]">{user.seller ? "Seller account" : "Buyer account"}</span>
           </span>
         </div>
       </div>
@@ -40,7 +40,8 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
           {format(0)}
         </p>
       </div>
-      <nav className="mt-3 flex flex-col gap-1" aria-label="Account">
+      <nav className="mt-3 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" aria-label="Account">
+        <p className="px-3 pt-2 text-xs font-bold tracking-[0.14em] text-[#8b98a5]">BUYER ACCOUNT</p>
         {accountLinks.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
@@ -56,6 +57,28 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             </Link>
           );
         })}
+        {user.seller ? (
+          <>
+            <p className="px-3 pt-3 text-xs font-bold tracking-[0.14em] text-[#8b98a5]">SELLER DESK</p>
+            {[
+              { href: "/seller", label: "Seller Desk", icon: LayoutDashboard },
+              { href: "/seller?view=listings", label: "Listings", icon: Store },
+              { href: "/seller?view=orders", label: "Sold orders", icon: Store },
+              { href: "/seller?view=payouts", label: "Payouts", icon: Banknote },
+              { href: "/seller?view=messages", label: "Messages", icon: Store },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white hover:bg-white/5">
+                <item.icon className="size-5" aria-hidden="true" />
+                {item.label}
+              </Link>
+            ))}
+          </>
+        ) : (
+          <Link href="/become-a-seller" onClick={onNavigate} className="mt-2 flex items-center gap-3 rounded-xl bg-[#134e4a] px-3 py-3 text-sm font-bold text-[#22d3ee]">
+            <Store className="size-5" aria-hidden="true" />
+            Become a Seller
+          </Link>
+        )}
         <div className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-white">
           <span className="flex items-center gap-3">
             <Banknote className="size-5" aria-hidden="true" />

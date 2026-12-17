@@ -26,6 +26,11 @@ export function SiteFooter() {
           </p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>
+              <Link href="/become-a-seller" className="hover:text-foreground">
+                Become a Seller
+              </Link>
+            </li>
+            <li>
               <Link href="/how-it-works" className="hover:text-foreground">
                 How it works
               </Link>

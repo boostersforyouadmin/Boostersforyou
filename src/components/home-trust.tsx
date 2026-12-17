@@ -67,16 +67,16 @@ export function HomeTrust() {
 
       <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/10 border-l-4 border-l-[#22d3ee] bg-[#171a21] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-extrabold text-white">We&apos;re hiring PRO players</h2>
+          <h2 className="text-xl font-extrabold text-white">Sell on Boostersforyou</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[#c5ced6]">
-            If you main a competitive title and want extra work, apply to boost with us.
+            List boosting, accounts, currency, or coaching. Create a seller account and open the seller desk. No application.
           </p>
         </div>
         <Link
-          href="/apply?role=booster"
+          href="/become-a-seller"
           className="inline-flex h-11 items-center justify-center rounded-lg border border-[#22d3ee] px-4 text-sm font-semibold text-[#22d3ee] sm:shrink-0"
         >
-          Become a booster
+          Become a Seller
         </Link>
       </section>
 

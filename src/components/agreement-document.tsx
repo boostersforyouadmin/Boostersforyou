@@ -7,7 +7,7 @@ export function AgreementDocument({ id = "agreement" }: { id?: string }) {
       <header>
         <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#22d3ee] uppercase">Version v1</p>
         <h2 className="mt-2 text-2xl font-extrabold text-white print:text-black">Independent Contractor & Seller Agreement</h2>
-        <p className="mt-2">This agreement is between you and Boostersforyou. Read it before you apply. Your typed name is the signature.</p>
+        <p className="mt-2">This agreement is between you and Boostersforyou. Read it before you activate a seller account. Your typed name is the signature.</p>
       </header>
       {sections.map((section) => (
         <section key={section.heading}>

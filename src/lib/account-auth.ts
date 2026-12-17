@@ -16,6 +16,7 @@ export type AccountUser = {
   email: string;
   name: string;
   provider: "password" | "google" | "discord";
+  seller: boolean;
 };
 
 type UserRow = AccountUser & { passwordHash: string | null };
@@ -44,6 +45,11 @@ function ensureSchema() {
         created_at timestamptz NOT NULL DEFAULT now()
       )
     `
+      .then(() =>
+        sql`
+          ALTER TABLE users ADD COLUMN IF NOT EXISTS seller boolean NOT NULL DEFAULT false
+        `,
+      )
       .then(() =>
         sql`
           CREATE TABLE IF NOT EXISTS sessions (
@@ -117,10 +123,10 @@ async function findUserByEmail(email: string): Promise<UserRow | null> {
     return readJson<UserRow[]>(usersFile, []).find((user) => user.email === normalized) ?? null;
   }
   await ensureSchema();
-  const rows = await sqlClient()`SELECT id, email, name, password_hash, provider FROM users WHERE email = ${normalized}`;
-  const row = rows[0] as { id: string; email: string; name: string; password_hash: string | null; provider: AccountUser["provider"] } | undefined;
+  const rows = await sqlClient()`SELECT id, email, name, password_hash, provider, seller FROM users WHERE email = ${normalized}`;
+  const row = rows[0] as { id: string; email: string; name: string; password_hash: string | null; provider: AccountUser["provider"]; seller: boolean } | undefined;
   if (!row) return null;
-  return { id: row.id, email: row.email, name: row.name, provider: row.provider, passwordHash: row.password_hash };
+  return { id: row.id, email: row.email, name: row.name, provider: row.provider, seller: Boolean(row.seller), passwordHash: row.password_hash };
 }
 
 async function insertUser(user: UserRow) {
@@ -132,8 +138,8 @@ async function insertUser(user: UserRow) {
   }
   await ensureSchema();
   await sqlClient()`
-    INSERT INTO users (id, email, name, password_hash, provider)
-    VALUES (${user.id}, ${user.email}, ${user.name}, ${user.passwordHash}, ${user.provider})
+    INSERT INTO users (id, email, name, password_hash, provider, seller)
+    VALUES (${user.id}, ${user.email}, ${user.name}, ${user.passwordHash}, ${user.provider}, ${Boolean(user.seller)})
   `;
 }
 
@@ -149,6 +155,7 @@ export async function createPasswordAccount(input: { name: string; email: string
     email,
     name,
     provider: "password",
+    seller: false,
     passwordHash: await hashPassword(input.password),
   };
   await insertUser(user);
@@ -178,6 +185,7 @@ export async function upsertOAuthAccount(input: { email: string; name: string; p
     email,
     name: input.name.trim() || email,
     provider: input.provider,
+    seller: false,
     passwordHash: null,
   };
   await insertUser(user);
@@ -186,7 +194,26 @@ export async function upsertOAuthAccount(input: { email: string; name: string; p
 }
 
 function publicUser(user: UserRow): AccountUser {
-  return { id: user.id, email: user.email, name: user.name, provider: user.provider };
+  return { id: user.id, email: user.email, name: user.name, provider: user.provider, seller: Boolean(user.seller) };
+}
+
+export async function markUserSeller(email: string): Promise<AccountUser | null> {
+  const normalized = email.trim().toLowerCase();
+  if (!databaseUrl()) {
+    const rows = readJson<UserRow[]>(usersFile, []);
+    const user = rows.find((item) => item.email === normalized);
+    if (!user) return null;
+    user.seller = true;
+    writeJson(usersFile, rows);
+    return publicUser(user);
+  }
+  await ensureSchema();
+  const rows = await sqlClient()`
+    UPDATE users SET seller = true WHERE email = ${normalized}
+    RETURNING id, email, name, provider, seller
+  `;
+  const row = rows[0] as AccountUser | undefined;
+  return row ? { ...row, seller: true } : null;
 }
 
 async function createSession(userId: string) {
@@ -217,7 +244,7 @@ export async function userFromToken(token: string | undefined): Promise<AccountU
   }
   await ensureSchema();
   const rows = await sqlClient()`
-    SELECT users.id, users.email, users.name, users.provider
+    SELECT users.id, users.email, users.name, users.provider, users.seller
     FROM sessions
     JOIN users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ${hash} AND sessions.expires_at > now()

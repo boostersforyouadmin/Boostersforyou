@@ -24,6 +24,7 @@ import {
   updateBoostOrder,
   updateOrder,
 } from "@/lib/marketplace-store";
+import { markUserSeller } from "@/lib/account-auth";
 import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
 
@@ -65,9 +66,10 @@ export async function POST(request: Request) {
   if (action === "register-seller") {
     if (!email) return Response.json({ error: "Sign in first." }, { status: 401 });
     if (body.agreed !== true) return Response.json({ error: "Agree to the seller agreement first." }, { status: 400 });
-    const result = await registerSeller(email, text(body.name));
+    const result = await registerSeller(email, text(body.name) || actor.user.name);
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
-    return Response.json({ ok: true });
+    const user = await markUserSeller(email);
+    return Response.json({ ok: true, user });
   }
 
   if (action === "apply") {

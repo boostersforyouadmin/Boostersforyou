@@ -103,6 +103,7 @@ function ensureSchema() {
         `,
       )
       .then(() => sql`CREATE INDEX IF NOT EXISTS messages_thread_created_idx ON messages (thread_id, created_at)`)
+      .then(() => sql`CREATE UNIQUE INDEX IF NOT EXISTS message_threads_pair_idx ON message_threads (LEAST(buyer_id, seller_id), GREATEST(buyer_id, seller_id))`.catch(() => undefined))
       .then(() => undefined)
       .catch((error: unknown) => {
         schemaReady = null;
@@ -374,7 +375,7 @@ export async function openThread(buyer: { id: string; name: string }, input: { s
   const now = new Date().toISOString();
   if (!databaseUrl()) {
     const thread = await mutateFile((db) => {
-      let row = db.threads.find((item) => item.buyerId === buyer.id && item.sellerId === seller.id);
+      let row = db.threads.find((item) => (item.buyerId === buyer.id && item.sellerId === seller.id) || (item.buyerId === seller.id && item.sellerId === buyer.id));
       if (!row) {
         row = {
           id: randomUUID(),
@@ -397,9 +398,11 @@ export async function openThread(buyer: { id: string; name: string }, input: { s
         row.listingKind = kind;
         row.listingTitle = listing.title;
         row.listingHref = listing.href;
-        row.buyerName = buyer.name.trim() || row.buyerName;
-        row.sellerName = seller.name;
+        if (row.buyerId === buyer.id) row.buyerName = buyer.name.trim() || row.buyerName;
+        else row.sellerName = buyer.name.trim() || row.sellerName;
       }
+      if (row.buyerId === buyer.id) row.buyerLastReadAt = now;
+      else row.sellerLastReadAt = now;
       return detail(row, db.messages.filter((message) => message.threadId === row!.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), buyer.id);
     });
     return { ok: true as const, thread };
@@ -407,24 +410,44 @@ export async function openThread(buyer: { id: string; name: string }, input: { s
 
   await ensureSchema();
   const sql = sqlClient();
-  const id = randomUUID();
-  const rows = (await sql`
-    INSERT INTO message_threads (id, buyer_id, seller_id, listing_id, listing_kind, listing_title, listing_href, buyer_last_read_at, created_at)
-    VALUES (${id}, ${buyer.id}, ${seller.id}, ${listing ? listingId : null}, ${listing ? kind : null}, ${listing?.title ?? null}, ${listing?.href ?? null}, now(), now())
-    ON CONFLICT (buyer_id, seller_id) DO UPDATE SET
-      listing_id = COALESCE(EXCLUDED.listing_id, message_threads.listing_id),
-      listing_kind = COALESCE(EXCLUDED.listing_kind, message_threads.listing_kind),
-      listing_title = COALESCE(EXCLUDED.listing_title, message_threads.listing_title),
-      listing_href = COALESCE(EXCLUDED.listing_href, message_threads.listing_href)
-    RETURNING id
-  `) as Array<{ id: string }>;
-  const opened = await readThread(buyer.id, rows[0]?.id ?? id);
+  const existing = (await sql`
+    SELECT id, buyer_id FROM message_threads
+    WHERE (buyer_id = ${buyer.id} AND seller_id = ${seller.id}) OR (buyer_id = ${seller.id} AND seller_id = ${buyer.id})
+    LIMIT 1
+  `) as Array<{ id: string; buyer_id: string }>;
+  let threadId = existing[0]?.id;
+  if (threadId) {
+    if (listing) {
+      await sql`
+        UPDATE message_threads SET
+          listing_id = ${listingId},
+          listing_kind = ${kind},
+          listing_title = ${listing.title},
+          listing_href = ${listing.href}
+        WHERE id = ${threadId}
+      `;
+    }
+    if (existing[0]?.buyer_id === buyer.id) await sql`UPDATE message_threads SET buyer_last_read_at = now() WHERE id = ${threadId}`;
+    else await sql`UPDATE message_threads SET seller_last_read_at = now() WHERE id = ${threadId}`;
+  } else {
+    threadId = randomUUID();
+    await sql`
+      INSERT INTO message_threads (id, buyer_id, seller_id, listing_id, listing_kind, listing_title, listing_href, buyer_last_read_at, created_at)
+      VALUES (${threadId}, ${buyer.id}, ${seller.id}, ${listing ? listingId : null}, ${listing ? kind : null}, ${listing?.title ?? null}, ${listing?.href ?? null}, now(), now())
+      ON CONFLICT (buyer_id, seller_id) DO UPDATE SET
+        listing_id = COALESCE(EXCLUDED.listing_id, message_threads.listing_id),
+        listing_kind = COALESCE(EXCLUDED.listing_kind, message_threads.listing_kind),
+        listing_title = COALESCE(EXCLUDED.listing_title, message_threads.listing_title),
+        listing_href = COALESCE(EXCLUDED.listing_href, message_threads.listing_href)
+    `;
+  }
+  const opened = await readThread(buyer.id, threadId);
   if (opened.status !== 200) return { ok: false as const, status: opened.status, error: "That conversation is not available." };
   return { ok: true as const, thread: opened.thread };
 }
 
 export async function sendThreadMessage(userId: string, threadId: string, body: string, listingId?: string) {
-  const text = body.replace(/\s+/g, " ").trim();
+  const text = body.replace(/\r\n/g, "\n").trim();
   if (!text || text.length > 2000) return { ok: false as const, status: 400, error: "Write a message up to 2,000 characters." };
   if (!/^[A-Za-z0-9_-]{6,80}$/.test(threadId)) return { ok: false as const, status: 404, error: "That conversation is not available." };
   const attached = listingId && /^[A-Za-z0-9_-]{6,80}$/.test(listingId) ? listingId : null;

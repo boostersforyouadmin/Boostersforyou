@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { noteThreadRead, refreshUnread } from "@/components/unread-badge";
 
 type Summary = {
   id: string;
@@ -81,6 +82,7 @@ export function MessageInbox({ base }: { base: "messages" | "desk" }) {
       setActive(body.thread);
       setError("");
       await loadList();
+      refreshUnread();
     }
     async function open() {
       const response = await fetch("/api/messages", {
@@ -158,7 +160,7 @@ export function MessageInbox({ base }: { base: "messages" | "desk" }) {
         {threads.length === 0 ? <li className="px-3 py-8 text-sm text-[#c5ced6]">No conversations yet. Message a seller from their listing.</li> : null}
         {threads.map((thread) => (
           <li key={thread.id}>
-            <button type="button" onClick={() => router.replace(hrefFor(thread.id))} className={`flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left ${active?.id === thread.id ? "bg-[#134e4a]" : "hover:bg-white/5"}`}>
+            <button type="button" onClick={() => { noteThreadRead(thread.unread); router.replace(hrefFor(thread.id)); }} className={`flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left ${active?.id === thread.id ? "bg-[#134e4a]" : "hover:bg-white/5"}`}>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-bold text-white">{thread.counterpart}</span>
@@ -189,17 +191,17 @@ export function MessageInbox({ base }: { base: "messages" | "desk" }) {
                 {active.listingTitle}
               </Link>
             ) : null}
-            <div className="mt-4 flex max-h-[28rem] flex-1 flex-col gap-2 overflow-y-auto">
+            <div className="mt-4 flex max-h-[28rem] min-w-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto">
               {active.messages.length === 0 ? <p className="text-sm text-[#c5ced6]">Send a message to start this conversation.</p> : null}
               {active.messages.map((message) => (
-                <p key={message.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-6 text-[#f4f7f8] ${message.mine ? "self-end bg-[#134e4a]" : "self-start bg-[#0f1115]"}`}>
+                <p key={message.id} className={`max-w-[85%] min-w-0 break-words whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 text-[#f4f7f8] [overflow-wrap:anywhere] ${message.mine ? "self-end bg-[#134e4a]" : "self-start bg-[#0f1115]"}`}>
                   {message.body}
                   <span className="mt-1 block text-[11px] text-[#8b98a5]">{when(message.createdAt)}</span>
                 </p>
               ))}
             </div>
-            <form onSubmit={send} className="mt-4 flex gap-2">
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-[#f4f7f8]" />
+            <form onSubmit={send} className="mt-4 flex items-end gap-2">
+              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} rows={3} placeholder="Write a message" className="min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-[#0f1115] px-3 py-2 text-sm text-[#f4f7f8]" />
               <button type="submit" disabled={sending || !draft.trim()} className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316] disabled:opacity-60">
                 {sending ? "Sending…" : "Send"}
               </button>

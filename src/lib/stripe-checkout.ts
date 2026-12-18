@@ -23,7 +23,7 @@ import {
   withStore,
 } from "@/lib/marketplace-store";
 import { readSellerConnect, recordPayoutEvent, saveSellerConnect, sellerCanReceiveOrders } from "@/lib/seller-connect";
-import { paymentsConfigured, siteOrigin, stripe } from "@/lib/stripe";
+import { paymentsConfigured, siteOrigin, stripe, stripeModeMismatch } from "@/lib/stripe";
 
 export type CheckoutKind = "boosting" | "coaching" | "currency" | "accounts";
 
@@ -43,8 +43,17 @@ async function sellerEmailFor(kind: CheckoutKind, listingId: string) {
   });
 }
 
+function stripeFailure(error: unknown) {
+  return error instanceof Error && error.message ? error.message : "Stripe could not complete that request.";
+}
+
+function paymentsBlock() {
+  return stripeModeMismatch() ?? (paymentsConfigured() ? null : "Payments coming soon");
+}
+
 function categoryGate(kind: CheckoutKind) {
-  if (!paymentsConfigured()) return "Payments coming soon";
+  const blocked = paymentsBlock();
+  if (blocked) return blocked;
   if (kind === "currency" && !currencyPaymentsEnabled()) return "Checkout coming soon";
   if (kind === "accounts" && !accountsPaymentsEnabled()) return "Checkout coming soon";
   return null;
@@ -52,6 +61,7 @@ function categoryGate(kind: CheckoutKind) {
 
 async function openSession(input: { saleId: string; orderId: string; kind: string; quote: ReturnType<typeof checkoutQuote>; email: string }) {
   const origin = siteOrigin();
+  try {
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
     customer_email: input.email,
@@ -74,6 +84,9 @@ async function openSession(input: { saleId: string; orderId: string; kind: strin
   if (!session.url) return { ok: false as const, error: "Stripe did not return a checkout link." };
   await attachStripeSession(input.saleId, session.id);
   return { ok: true as const, url: session.url };
+  } catch (error) {
+    return { ok: false as const, error: stripeFailure(error) };
+  }
 }
 
 export async function startListingCheckout(input: {
@@ -125,7 +138,8 @@ export async function quoteCartCheckout(input: { items: CartPriceRef[]; tipUsd?:
 }
 
 export async function startCartCheckout(input: { buyerEmail: string; buyerName: string; items: CartPriceRef[]; tipUsd?: number; method?: unknown }) {
-  if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
+  const blocked = paymentsBlock();
+  if (blocked) return { ok: false as const, error: blocked };
   const quoted = await quoteCartCheckout(input);
   if (!quoted.ok) return quoted;
   const method = methodOf(input.method);
@@ -142,87 +156,117 @@ export async function startCartCheckout(input: { buyerEmail: string; buyerName: 
 }
 
 export async function startConnectOnboarding(email: string) {
-  if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
-  const existing = await readSellerConnect(email);
-  let accountId = existing?.stripeAccountId ?? null;
-  if (!accountId) {
-    const account = await stripe().accounts.create({
-      type: "express",
-      email,
-      capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+  const blocked = paymentsBlock();
+  if (blocked) return { ok: false as const, error: blocked };
+  try {
+    const existing = await readSellerConnect(email);
+    let accountId = existing?.stripeAccountId ?? null;
+    if (!accountId) {
+      const account = await stripe().accounts.create({
+        type: "express",
+        email,
+        capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+      });
+      accountId = account.id;
+      await saveSellerConnect({ email, stripeAccountId: accountId, chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: false });
+    }
+    const origin = siteOrigin();
+    const link = await stripe().accountLinks.create({
+      account: accountId,
+      refresh_url: `${origin}/seller/payouts/refresh`,
+      return_url: `${origin}/seller/payouts/return`,
+      type: "account_onboarding",
     });
-    accountId = account.id;
-    await saveSellerConnect({ email, stripeAccountId: accountId, chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: false });
+    return { ok: true as const, url: link.url };
+  } catch (error) {
+    return { ok: false as const, error: stripeFailure(error) };
   }
-  const origin = siteOrigin();
-  const link = await stripe().accountLinks.create({
-    account: accountId,
-    refresh_url: `${origin}/seller/payouts/refresh`,
-    return_url: `${origin}/seller/payouts/return`,
-    type: "account_onboarding",
-  });
-  return { ok: true as const, url: link.url };
 }
 
 export async function syncConnectAccount(email: string) {
   const row = await readSellerConnect(email);
   if (!row?.stripeAccountId || !paymentsConfigured()) return row;
-  const account = await stripe().accounts.retrieve(row.stripeAccountId);
-  return saveSellerConnect({
-    email,
-    stripeAccountId: account.id,
-    chargesEnabled: Boolean(account.charges_enabled),
-    payoutsEnabled: Boolean(account.payouts_enabled),
-    detailsSubmitted: Boolean(account.details_submitted),
-  });
+  try {
+    const account = await stripe().accounts.retrieve(row.stripeAccountId);
+    return await saveSellerConnect({
+      email,
+      stripeAccountId: account.id,
+      chargesEnabled: Boolean(account.charges_enabled),
+      payoutsEnabled: Boolean(account.payouts_enabled),
+      detailsSubmitted: Boolean(account.details_submitted),
+    });
+  } catch (error) {
+    console.error(stripeFailure(error));
+    return row;
+  }
 }
 
 export async function processDuePayouts() {
   if (!paymentsConfigured()) return;
-  const due = await listDuePayouts();
+  let due: Awaited<ReturnType<typeof listDuePayouts>> = [];
+  try {
+    due = await listDuePayouts();
+  } catch (error) {
+    console.error(stripeFailure(error));
+    return;
+  }
   for (const item of due) {
-    const connect = await readSellerConnect(item.sellerEmail);
-    if (!sellerCanReceiveOrders(connect) || !connect?.stripeAccountId) continue;
-    const amount = Math.round(item.amountUsd * 100);
-    if (amount < 1) continue;
-    const transfer = await stripe().transfers.create(
-      {
-        amount,
-        currency: "usd",
-        destination: connect.stripeAccountId,
-        transfer_group: item.orderId,
-        ...(item.chargeId ? { source_transaction: item.chargeId } : {}),
-      },
-      { idempotencyKey: `transfer_${item.id}` },
-    );
-    await recordStripeTransfer(item.id, transfer.id);
-    await recordPayoutEvent({
-      id: transfer.id,
-      sellerEmail: item.sellerEmail,
-      orderId: item.orderId,
-      kind: "sale",
-      amountUsd: item.amountUsd,
-      stripeTransferId: transfer.id,
-      createdAt: new Date().toISOString(),
-    });
+    try {
+      const connect = await readSellerConnect(item.sellerEmail);
+      if (!sellerCanReceiveOrders(connect) || !connect?.stripeAccountId) continue;
+      const amount = Math.round(item.amountUsd * 100);
+      if (amount < 1) continue;
+      const transfer = await stripe().transfers.create(
+        {
+          amount,
+          currency: "usd",
+          destination: connect.stripeAccountId,
+          transfer_group: item.orderId,
+          ...(item.chargeId ? { source_transaction: item.chargeId } : {}),
+        },
+        { idempotencyKey: `transfer_${item.id}` },
+      );
+      await recordStripeTransfer(item.id, transfer.id);
+      await recordPayoutEvent({
+        id: transfer.id,
+        sellerEmail: item.sellerEmail,
+        orderId: item.orderId,
+        kind: "sale",
+        amountUsd: item.amountUsd,
+        stripeTransferId: transfer.id,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error(stripeFailure(error));
+    }
   }
 }
 
 export async function expressDashboardLink(email: string) {
-  if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
+  const blocked = paymentsBlock();
+  if (blocked) return { ok: false as const, error: blocked };
   const row = await readSellerConnect(email);
   if (!row?.stripeAccountId || !row.detailsSubmitted) return { ok: false as const, error: "Finish payout setup before opening the Stripe dashboard." };
-  const link = await stripe().accounts.createLoginLink(row.stripeAccountId);
-  return { ok: true as const, url: link.url };
+  try {
+    const link = await stripe().accounts.createLoginLink(row.stripeAccountId);
+    return { ok: true as const, url: link.url };
+  } catch (error) {
+    return { ok: false as const, error: stripeFailure(error) };
+  }
 }
 
 export async function refundUntransferredOrder(id: string) {
-  if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
+  const blocked = paymentsBlock();
+  if (blocked) return { ok: false as const, error: blocked };
   const found = await orderForRefund(id);
   if (!found.ok) return found;
-  await stripe().refunds.create({ payment_intent: found.paymentIntentId }, { idempotencyKey: `refund_${found.orderId}` });
-  await markStripeRefunded(found.paymentIntentId);
-  return { ok: true as const };
+  try {
+    await stripe().refunds.create({ payment_intent: found.paymentIntentId }, { idempotencyKey: `refund_${found.orderId}` });
+    await markStripeRefunded(found.paymentIntentId);
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: stripeFailure(error) };
+  }
 }
 
 export function paymentConfig() {

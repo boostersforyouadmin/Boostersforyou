@@ -116,8 +116,7 @@ export async function POST(request: Request) {
 
   if (action === "tip") {
     const result = await addCoachingTip(text(body.id), email, num(body.tipUsd));
-    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
-    return Response.json({ order: result.order });
+    return Response.json({ error: result.error }, { status: 400 });
   }
 
   if (action === "sent" || action === "confirm" || action === "dispute") {

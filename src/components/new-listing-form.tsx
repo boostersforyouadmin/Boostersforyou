@@ -89,7 +89,7 @@ export function NewListingForm() {
   const [deliveryTime, setDeliveryTime] = useState(times[1]);
   const [privateNote, setPrivateNote] = useState("");
   const [spec, setSpec] = useState<ListingSpec>({});
-  const [top, setTop] = useState(false);
+  const [tops, setTops] = useState({ account: false, boost: false, currency: false, session: false });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -103,7 +103,13 @@ export function NewListingForm() {
         router.replace("/become-a-seller");
         return;
       }
-      setTop(Boolean(seller?.stats?.topRanked));
+      const fees = seller?.categoryFees ?? {};
+      setTops({
+        currency: Boolean(fees.currency?.topRanked ?? seller?.stats?.topRanked),
+        account: Boolean(fees.accounts?.topRanked),
+        boost: Boolean(fees.boosting?.topRanked),
+        session: Boolean(coach?.stats?.topRanked),
+      });
       if (!id) {
         setReady(true);
         return;
@@ -212,6 +218,7 @@ export function NewListingForm() {
   const selected = siteGames.find((game) => game.slug === gameSlug);
   const factions = factionsFor(gameSlug);
   const amount = Number(price);
+  const top = tops[mode];
   const keepRate = top ? PAYOUT.seller.topKeep : PAYOUT.seller.keep;
   const fee = Number.isFinite(amount) && amount > 0 ? amount * (1 - keepRate) : 0;
   const keep = Number.isFinite(amount) && amount > 0 ? amount * keepRate : 0;

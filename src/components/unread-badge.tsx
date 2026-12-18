@@ -4,28 +4,47 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
 
+let currentUnread = 0;
+const listeners = new Set<(count: number) => void>();
+
+function publishUnread(count: number) {
+  currentUnread = count;
+  listeners.forEach((listener) => listener(count));
+}
+
+export function noteThreadRead(threadUnread: number) {
+  if (threadUnread > 0) publishUnread(Math.max(0, currentUnread - threadUnread));
+}
+
+export function refreshUnread() {
+  void fetch("/api/messages?view=unread")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body: { unread?: number } | null) => {
+      if (body) publishUnread(body.unread ?? 0);
+    })
+    .catch(() => undefined);
+}
+
 export function useUnreadCount() {
   const { user } = useAuth();
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(currentUnread);
+
+  useEffect(() => {
+    listeners.add(setUnread);
+    setUnread(currentUnread);
+    return () => {
+      listeners.delete(setUnread);
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) {
-      setUnread(0);
+      publishUnread(0);
       return;
     }
-    let cancelled = false;
-    async function load() {
-      const response = await fetch("/api/messages?view=unread");
-      if (!response.ok) return;
-      const body = (await response.json()) as { unread?: number };
-      if (!cancelled) setUnread(body.unread ?? 0);
-    }
-    void load();
-    const timer = window.setInterval(() => void load(), 15000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
+    refreshUnread();
+    const timer = window.setInterval(refreshUnread, 15000);
+    return () => window.clearInterval(timer);
   }, [user]);
 
   return unread;

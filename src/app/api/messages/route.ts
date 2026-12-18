@@ -43,7 +43,8 @@ export async function POST(request: Request) {
     return Response.json({ thread: result.thread });
   }
   if (body.action === "send") {
-    const result = await sendThreadMessage(actor.user.id, String(body.threadId ?? ""), String(body.body ?? ""), body.listingId);
+    if (typeof body.body !== "string") return Response.json({ error: "Write a message." }, { status: 400 });
+    const result = await sendThreadMessage(actor.user.id, String(body.threadId ?? ""), body.body, body.listingId);
     if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
     return Response.json({ thread: result.thread });
   }

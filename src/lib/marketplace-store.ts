@@ -347,24 +347,18 @@ export function sellerRecord(store: Store, email: string) {
   return { completedSales: released.length, positiveRate, topRanked: isTopRanked(released.length, positiveRate) };
 }
 
-/** Completed sales across boosting, coaching, accounts, and currency. One record decides the 8% / 4% fee. */
-export function sellerFeeRecord(store: Store, email: string) {
-  const done = (order: { sellerEmail: string; status: string; releasedAt?: string }) =>
-    order.sellerEmail === email && isCompletedSale(order);
-  const disputed = (order: { sellerEmail: string; status: string }) => order.sellerEmail === email && order.status === "disputed";
-  const jobs = (store.boostJobs ?? []).filter((job) => job.claimedByEmail === email && job.status === "completed").length;
-  const completed =
-    store.orders.filter(done).length +
-    (store.coachingOrders ?? []).filter(done).length +
-    (store.boostOrders ?? []).filter(done).length +
-    (store.accountOrders ?? []).filter(done).length +
-    jobs;
-  const rated =
-    completed +
-    store.orders.filter(disputed).length +
-    (store.coachingOrders ?? []).filter(disputed).length +
-    (store.boostOrders ?? []).filter(disputed).length +
-    (store.accountOrders ?? []).filter(disputed).length;
+export type FeeCategory = "currency" | "coaching" | "boosting" | "accounts";
+
+/** Completed sales in one category. The 4% rate needs 100 sales and a 90% rating in that category. */
+export function sellerFeeRecord(store: Store, email: string, category: FeeCategory) {
+  const normalized = email.trim().toLowerCase();
+  const orders =
+    category === "currency" ? store.orders : category === "coaching" ? (store.coachingOrders ?? []) : category === "boosting" ? (store.boostOrders ?? []) : (store.accountOrders ?? []);
+  const completedOrders = orders.filter((order) => order.sellerEmail === normalized && isCompletedSale(order)).length;
+  const jobs = category === "boosting" ? (store.boostJobs ?? []).filter((job) => job.claimedByEmail === normalized && job.status === "completed").length : 0;
+  const completed = completedOrders + jobs;
+  const disputed = orders.filter((order) => order.sellerEmail === normalized && order.status === "disputed").length;
+  const rated = completed + disputed;
   const positiveRate = rated === 0 ? 0 : completed / rated;
   return { completedSales: completed, positiveRate, topRanked: isTopRanked(completed, positiveRate) };
 }
@@ -516,10 +510,16 @@ export async function sellerStatus(email: string) {
     related.find((item) => item.status === "approved") ??
     related.at(-1) ??
     null;
-  const stats = sellerFeeRecord(store, normalized);
+  const stats = sellerFeeRecord(store, normalized, "currency");
+  const categoryFees = {
+    currency: stats,
+    accounts: sellerFeeRecord(store, normalized, "accounts"),
+    boosting: sellerFeeRecord(store, normalized, "boosting"),
+  };
   return {
     application,
     stats,
+    categoryFees,
     feeRate: commissionRate(stats.completedSales, stats.positiveRate),
     keepRate: 1 - commissionRate(stats.completedSales, stats.positiveRate),
     balance: balanceFor(store, normalized, "seller"),
@@ -672,7 +672,7 @@ export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName:
   const totalUsd = (input.amount / game.per) * listing.rateUsd;
   const tipUsd = cleanTip(input.tipUsd);
   if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
-  const stats = sellerFeeRecord(store, listing.sellerEmail);
+  const stats = sellerFeeRecord(store, listing.sellerEmail, "currency");
   const feeRate = commissionRate(stats.completedSales, stats.positiveRate);
   const now = new Date();
   const order: MarketplaceOrder = {
@@ -817,7 +817,7 @@ export async function coachingSellerStatus(email: string) {
     settle(store);
     const normalized = email.trim().toLowerCase();
     const stats = coachRecord(store, normalized);
-    const sales = sellerFeeRecord(store, normalized);
+    const sales = sellerFeeRecord(store, normalized, "coaching");
     return {
       application: store.applications.find((item) => item.email === normalized && (item.desk ?? "currency") === "coaching") ?? null,
       feeRate: commissionRate(sales.completedSales, sales.positiveRate),
@@ -893,7 +893,7 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
     settle(store);
     const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That session is not available." };
-    const sales = sellerFeeRecord(store, listing.sellerEmail);
+    const sales = sellerFeeRecord(store, listing.sellerEmail, "coaching");
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
     const totalUsd = listing.priceUsd;
     const tipUsd = cleanTip(input.tipUsd);
@@ -981,21 +981,17 @@ function completedAtOf(order: { deliveredAt?: string; releasedAt?: string; creat
   return order.deliveredAt || order.releasedAt || order.createdAt;
 }
 
+function payableTipUsd(order: { tipUsd?: number; totalUsd?: number; buyerTotalUsd?: number; stripePaymentIntentId?: string }) {
+  const tip = order.tipUsd ?? 0;
+  if (!(tip > 0) || !order.stripePaymentIntentId || order.buyerTotalUsd == null || order.totalUsd == null) return 0;
+  if (order.buyerTotalUsd + 0.009 < order.totalUsd + tip) return 0;
+  return tip;
+}
+
 function cleanTip(value: number | undefined) {
   if (value === undefined || value === 0) return 0;
   if (!Number.isFinite(value) || value < 0 || value > 500) return null;
   return Math.round(value * 100) / 100;
-}
-
-function rememberTip(order: { status: string; tipUsd?: number; tippedAt?: string; payment: { state: string; amountUsd: number } }, tipUsd: number) {
-  if ((order.tipUsd ?? 0) > 0) return { ok: false as const, error: "A tip was already added." };
-  if (order.status === "disputed") return { ok: false as const, error: "This order is disputed." };
-  const tip = cleanTip(tipUsd);
-  if (tip === null || tip === 0) return { ok: false as const, error: "Enter a tip up to $500." };
-  order.tipUsd = tip;
-  order.tippedAt = new Date().toISOString();
-  if (order.payment.state === "held") order.payment.amountUsd += tip;
-  return { ok: true as const };
 }
 
 function pushOrderEarnings(
@@ -1007,7 +1003,7 @@ function pushOrderEarnings(
   if (!isCompletedSale(order)) return;
   const completedAt = completedAtOf(order);
   completed.push({ netUsd: order.netUsd, completedAt });
-  const tip = tipPayout(order.tipUsd ?? 0);
+  const tip = payableTipUsd(order);
   if (tip > 0) {
     const tippedAt = order.tippedAt && Date.parse(order.tippedAt) > Date.parse(completedAt) ? order.tippedAt : completedAt;
     completed.push({ netUsd: tip, completedAt: tippedAt });
@@ -1022,7 +1018,7 @@ function pushAccountHold(
   if (order.sellerEmail !== email) return;
   if (order.status !== "delivered" || order.releasedAt || order.stripeTransferId) return;
   completed.push({
-    netUsd: order.netUsd + (order.tipUsd ?? 0),
+    netUsd: order.netUsd + payableTipUsd(order),
     completedAt: order.deliveredAt || order.createdAt,
     availableAt: order.releaseAt,
   });
@@ -1080,7 +1076,7 @@ function approvedBooster(store: Store, email: string) {
 }
 
 function boosterStats(store: Store, email: string) {
-  const sales = sellerFeeRecord(store, email);
+  const sales = sellerFeeRecord(store, email, "boosting");
   return { completedOrders: sales.completedSales, positiveRate: sales.positiveRate, keep: boostingKeep(sales.completedSales, sales.positiveRate) };
 }
 
@@ -1146,26 +1142,12 @@ export async function openCheckoutBoostJob(input: { orderId: string; gameName: s
   });
 }
 
-export async function addCurrencyTip(id: string, buyerEmail: string, tipUsd: number) {
-  return mutateStore((store) => {
-    const order = store.orders.find((item) => item.id === id || item.orderId === id);
-    if (!order) return { ok: false as const, error: "Order not found." };
-    if (buyerEmail.trim().toLowerCase() !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can add a tip." };
-    const result = rememberTip(order, tipUsd);
-    if (!result.ok) return result;
-    return { ok: true as const, order: viewOrder(order, buyerEmail) };
-  });
+export async function addCurrencyTip(_id: string, _buyerEmail: string, _tipUsd: number) {
+  return { ok: false as const, error: "Add a tip at checkout. A tip after purchase is not charged to the card." };
 }
 
-export async function addCoachingTip(id: string, buyerEmail: string, tipUsd: number) {
-  return mutateStore((store) => {
-    const order = (store.coachingOrders ?? []).find((item) => item.id === id || item.orderId === id);
-    if (!order) return { ok: false as const, error: "Order not found." };
-    if (buyerEmail.trim().toLowerCase() !== order.buyerEmail) return { ok: false as const, error: "Only the buyer can add a tip." };
-    const result = rememberTip(order, tipUsd);
-    if (!result.ok) return result;
-    return { ok: true as const, order: viewCoachingOrder(order, buyerEmail) };
-  });
+export async function addCoachingTip(_id: string, _buyerEmail: string, _tipUsd: number) {
+  return { ok: false as const, error: "Add a tip at checkout. A tip after purchase is not charged to the card." };
 }
 
 export async function completeBoostJob(email: string, id: string) {
@@ -1433,7 +1415,7 @@ export async function placeBoostOrder(input: { buyerEmail: string; buyerName: st
       return { ok: false as const, error: "That raid run is no longer open." };
     }
     if (run) run.openSlots -= 1;
-    const sales = sellerFeeRecord(store, listing.sellerEmail);
+    const sales = sellerFeeRecord(store, listing.sellerEmail, "boosting");
     const keep = boostingKeep(sales.completedSales, sales.positiveRate);
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
     const totalUsd = run ? run.pricePerSlotUsd : listing.priceUsd;
@@ -1607,7 +1589,7 @@ export async function listDuePayouts() {
         id: order.id,
         orderId: order.orderId,
         sellerEmail: order.sellerEmail as string,
-        amountUsd: Math.round((order.netUsd + (order.tipUsd ?? 0)) * 100) / 100,
+        amountUsd: Math.round((order.netUsd + payableTipUsd(order)) * 100) / 100,
         paymentIntentId: order.stripePaymentIntentId as string,
         chargeId: order.stripeChargeId ?? null,
       }));
@@ -1684,7 +1666,7 @@ export async function placeAccountOrder(input: { buyerEmail: string; buyerName: 
     settle(store);
     const listing = (store.accountListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That account is not available." };
-    const sales = sellerFeeRecord(store, listing.sellerEmail);
+    const sales = sellerFeeRecord(store, listing.sellerEmail, "accounts");
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
     const totalUsd = listing.priceUsd;
     const tipUsd = cleanTip(input.tipUsd);

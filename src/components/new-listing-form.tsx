@@ -8,7 +8,7 @@ import { Coins, GraduationCap, Swords, UserRound } from "lucide-react";
 import { SchemaFields, categoryOf } from "@/components/schema-fields";
 import { games as siteGames, ladders } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
-import { getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
+import { gamesForCategory, getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 import { realArt } from "@/lib/real-art";
 
@@ -192,8 +192,9 @@ export function NewListingForm() {
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const category = categoryOf[mode];
-    return siteGames.filter((game) => supportsCategory(game.slug, category) && (!needle || game.name.toLowerCase().includes(needle))).slice(0, 12);
+    return gamesForCategory(categoryOf[mode])
+      .filter((game) => !needle || game.name.toLowerCase().includes(needle))
+      .sort((a, b) => a.name.localeCompare(b.name, "en"));
   }, [query, mode]);
   const allowedCategories = categories.filter((item) => supportsCategory(gameSlug, categoryOf[item.id]));
   const selected = siteGames.find((game) => game.slug === gameSlug);
@@ -303,7 +304,7 @@ export function NewListingForm() {
             {open ? (
               <div className="mt-2 rounded-xl border border-white/10 bg-[#0f1115] p-2">
                 <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games" className="h-10 w-full rounded-lg border border-white/10 bg-[#171a21] px-3 text-sm text-white" />
-                <ul className="mt-2 max-h-48 overflow-y-auto">
+                <ul className="mt-2 max-h-72 overflow-y-auto">
                   {matches.map((game) => (
                     <li key={game.slug}>
                       <button type="button" onClick={() => { setGameSlug(game.slug); setOpen(false); setQuery(""); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-white hover:bg-white/5">

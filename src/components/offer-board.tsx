@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { OfferCard } from "@/components/offer-card";
@@ -59,8 +59,11 @@ function OfferBoardInner({
   thumb: string;
   versions?: Version[];
 }) {
-  const requestedRaw = sectionTab(useSearchParams().get("tab"));
-  const requested = supportsCategory(gameSlug, requestedRaw) ? requestedRaw : (["boosting", "accounts", "currency", "coaching"] as OfferKind[]).find((item) => supportsCategory(gameSlug, item)) ?? "boosting";
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedRaw = searchParams.get("tab");
+  const requestedTab = sectionTab(requestedRaw);
+  const requested = supportsCategory(gameSlug, requestedTab) ? requestedTab : (["boosting", "accounts", "currency", "coaching"] as OfferKind[]).find((item) => supportsCategory(gameSlug, item)) ?? "boosting";
   const [offers, setOffers] = useState<Record<OfferKind, MarketCard[]> | null>(null);
   const [tab, setTab] = useState<OfferKind>(requested);
   const [servers, setServers] = useState<string[]>([]);
@@ -90,6 +93,15 @@ function OfferBoardInner({
     };
   }, [gameSlug]);
 
+  useEffect(() => {
+    if (!requestedRaw || requestedRaw === requested) return;
+    const next = new URLSearchParams(searchParams.toString());
+    if (requested === "boosting") next.delete("tab");
+    else next.set("tab", requested);
+    const query = next.toString();
+    router.replace(query ? `/games/${gameSlug}?${query}` : `/games/${gameSlug}`, { scroll: false });
+  }, [requestedRaw, requested, gameSlug, router, searchParams]);
+
   function pickTab(next: OfferKind) {
     setTab(next);
     setServers([]);
@@ -98,15 +110,22 @@ function OfferBoardInner({
     setPriceBand("any");
     setOnlineOnly(false);
     setShown(24);
+    const query = next === "boosting" ? "" : `?tab=${next}`;
+    router.replace(`/games/${gameSlug}${query}`, { scroll: false });
+  }
+
+  function clearFilters() {
+    setServers([]);
+    setServices([]);
+    setDeliveries([]);
+    setPriceBand("any");
+    setOnlineOnly(false);
   }
 
   const pool = offers?.[tab] ?? [];
   const serverOptions = useMemo(() => unique(pool.map((item) => item.server)), [pool]);
   const serviceOptions = useMemo(() => unique(pool.map((item) => item.service)), [pool]);
-  const deliveryOptions = useMemo(
-    () => unique(pool.flatMap((item) => item.chips.filter((chip) => chip !== item.server && chip !== item.service && (tab === "accounts" || !/^instant(\s+delivery)?$/i.test(chip.trim()))))),
-    [pool, tab],
-  );
+  const deliveryOptions = useMemo(() => unique(pool.flatMap((item) => item.deliveries ?? [])), [pool]);
   const visible = useMemo(() => {
     const filtered = pool.filter((item) => {
       if (servers.length && (!item.server || !servers.includes(item.server))) return false;
@@ -133,7 +152,8 @@ function OfferBoardInner({
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.35)_34%,transparent_62%)]" />
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pt-8 pb-14 sm:min-h-[22rem] sm:pt-10">
           {versions.length > 1 ? (
-            <div className="mb-3 flex gap-2 overflow-x-auto">
+            <ScrollFade className="mb-3">
+              <div className="flex w-max gap-2 pb-1">
               {versions.map((version) => (
                 <Link
                   key={version.slug}
@@ -143,7 +163,8 @@ function OfferBoardInner({
                   {version.label}
                 </Link>
               ))}
-            </div>
+              </div>
+            </ScrollFade>
           ) : null}
           <p className="text-sm text-[#c5ced6]">
             <Link href="/games" className="hover:text-[#22d3ee]">Games</Link>
@@ -192,7 +213,7 @@ function OfferBoardInner({
       <div className="sticky top-16 z-30 border-b border-white/10 bg-[#0f1115]/95 backdrop-blur">
         <div className="mx-auto w-full max-w-7xl px-4 py-3">
           <ScrollFade>
-          <div className="flex items-center gap-2 pb-1">
+          <div className="flex w-max items-center gap-2 pb-1">
             <FilterMenu label="Server" options={serverOptions} selected={servers} onChange={setServers} />
             <FilterMenu label="Service" options={serviceOptions} selected={services} onChange={setServices} />
             <FilterMenu label="Delivery" options={deliveryOptions} selected={deliveries} onChange={setDeliveries} />
@@ -234,7 +255,15 @@ function OfferBoardInner({
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-4 pt-4">
-        {offers && visible.length === 0 ? (
+        {offers && visible.length === 0 && pool.length > 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
+            <p className="font-bold text-white">No offers match your filters</p>
+            <button type="button" onClick={clearFilters} className="mt-4 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+              Clear all filters
+            </button>
+          </div>
+        ) : null}
+        {offers && visible.length === 0 && pool.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
             <p className="font-bold text-white">No {noun[tab]} offers yet.</p>
             <p className="mt-2 text-sm text-[#c5ced6]">Sellers have not posted any for this game.</p>

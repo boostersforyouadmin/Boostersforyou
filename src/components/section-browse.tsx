@@ -9,8 +9,8 @@ import { SectionCtas } from "@/components/section-ctas";
 import { SectionSearch } from "@/components/section-search";
 import { ScrollFade } from "@/components/scroll-fade";
 import { SectionTabs } from "@/components/section-tabs";
-import { games, genres } from "@/lib/catalog";
-import { supportsCategory } from "@/lib/game-schemas";
+import { genres } from "@/lib/catalog";
+import { gamesForCategory } from "@/lib/game-schemas";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 
@@ -123,13 +123,12 @@ export function SectionBrowse({
 
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return [...games].sort((a, b) => a.name.localeCompare(b.name, "en")).filter((game) => {
+    return gamesForCategory(section).sort((a, b) => a.name.localeCompare(b.name, "en")).filter((game) => {
       const genreOk = genre === "All" || game.genre === genre;
-      const services = game.services.map((service) => service.name).join(" ");
-      const text = `${game.name} ${game.genre} ${services}`.toLowerCase();
-      return genreOk && supportsCategory(game.slug, section) && (needle.length === 0 || text.includes(needle) || gameMatchesQuery(game, needle));
+      const text = `${game.name} ${game.genre}`.toLowerCase();
+      return genreOk && (needle.length === 0 || text.includes(needle) || gameMatchesQuery(game, needle));
     });
-  }, [query, genre]);
+  }, [query, genre, section]);
   const narrowed = query.trim().length > 0 || genre !== "All";
   const visible = !limit || narrowed ? list : list.slice(0, limit);
   const hidden = list.length - visible.length;
@@ -159,7 +158,7 @@ export function SectionBrowse({
       </section>
       <section id="games" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-4 pb-16">
         <ScrollFade>
-          <div className="flex gap-2 pb-1">
+          <div className="flex w-max gap-2 pb-1">
             {genres().map((item) => (
               <button
                 key={item}

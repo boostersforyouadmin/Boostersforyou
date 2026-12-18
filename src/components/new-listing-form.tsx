@@ -202,7 +202,13 @@ export function NewListingForm() {
       .filter((game) => !needle || game.name.toLowerCase().includes(needle))
       .sort((a, b) => a.name.localeCompare(b.name, "en"));
   }, [query, mode]);
-  const allowedCategories = categories.filter((item) => supportsCategory(gameSlug, categoryOf[item.id]));
+  function chooseMode(next: Mode) {
+    setMode(next);
+    if (supportsCategory(gameSlug, categoryOf[next])) return;
+    const first = gamesForCategory(categoryOf[next]).sort((a, b) => a.name.localeCompare(b.name, "en"))[0];
+    setGameSlug(first?.slug ?? "");
+    setSpec({});
+  }
   const selected = siteGames.find((game) => game.slug === gameSlug);
   const factions = factionsFor(gameSlug);
   const amount = Number(price);
@@ -239,7 +245,41 @@ export function NewListingForm() {
     setError("");
     const id = editing || undefined;
     const place = spec.realm || spec.world || spec.server || spec.league || spec.ruleset || spec.region || spec.platform || "Global";
-    const delivery = spec.highlights?.delivery || methods.join(", ") || getGameSchema(gameSlug)?.currency?.deliveryMethods?.[0] || "Trade";
+    const allowedDelivery = getGameSchema(gameSlug)?.currency?.deliveryMethods ?? [];
+    const delivery = (spec.highlights?.delivery ?? "").split(",").map((item) => item.trim()).filter((item) => allowedDelivery.includes(item)).join(", ");
+    if (!gameSlug || !supportsCategory(gameSlug, categoryOf[mode])) {
+      setSending(false);
+      setError("Choose a game for this category.");
+      return;
+    }
+    if (!(amount > 0) || amount > 100_000) {
+      setSending(false);
+      setError("Enter a price greater than $0 and up to $100,000.");
+      return;
+    }
+    if (mode === "currency") {
+      const stockCount = Number(stock);
+      const minimum = Number(minOrder);
+      if (!Number.isInteger(stockCount) || stockCount < 1 || stockCount > 1_000_000_000) {
+        setSending(false);
+        setError("Enter a whole stock of at least 1.");
+        return;
+      }
+      if (!Number.isInteger(minimum) || minimum < 1 || minimum > stockCount) {
+        setSending(false);
+        setError("Enter a whole minimum order that does not exceed the stock.");
+        return;
+      }
+      if (!delivery) {
+        setSending(false);
+        setError("Choose at least one delivery method.");
+        return;
+      }
+    } else if (title.trim().length < 3) {
+      setSending(false);
+      setError("Add a title.");
+      return;
+    }
     const payload =
       mode === "currency"
         ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
@@ -290,11 +330,11 @@ export function NewListingForm() {
             <h2 className="text-sm font-bold text-white">1. Category & game</h2>
             <p className="mt-3 text-xs font-semibold text-[#8b98a5]">Category</p>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {allowedCategories.map((item) => {
+              {categories.map((item) => {
                 const Icon = item.icon;
                 const on = mode === item.id;
                 return (
-                  <button key={item.id} type="button" onClick={() => setMode(item.id)} className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${on ? "border-[#22d3ee] bg-[#134e4a] text-white" : "border-white/10 text-[#c5ced6]"}`}>
+                  <button key={item.id} type="button" onClick={() => chooseMode(item.id)} className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${on ? "border-[#22d3ee] bg-[#134e4a] text-white" : "border-white/10 text-[#c5ced6]"}`}>
                     <Icon className="size-4" aria-hidden="true" />
                     {item.label}
                   </button>
@@ -314,7 +354,7 @@ export function NewListingForm() {
                   {matches.map((game) => (
                     <li key={game.slug}>
                       <button type="button" onClick={() => { setGameSlug(game.slug); setOpen(false); setQuery(""); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-white hover:bg-white/5">
-                        <img src={artFor(game.slug)} alt="" className="size-6 rounded object-cover" />
+                        {artFor(game.slug) ? <img src={artFor(game.slug)} alt="" className="size-6 rounded object-cover" /> : <span className="size-6 rounded bg-white/10" />}
                         {game.name}
                       </button>
                     </li>

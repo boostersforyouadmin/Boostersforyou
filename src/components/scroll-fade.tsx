@@ -19,17 +19,19 @@ export function ScrollFade({ children, className = "" }: { children: ReactNode; 
       });
     }
     measure();
+    const frame = window.requestAnimationFrame(measure);
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     element.addEventListener("scroll", measure, { passive: true });
     return () => {
+      window.cancelAnimationFrame(frame);
       observer.disconnect();
       element.removeEventListener("scroll", measure);
     };
   }, []);
 
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <div ref={scroller} className={`overflow-x-auto ${className}`}>
         {children}
       </div>

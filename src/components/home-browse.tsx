@@ -8,7 +8,7 @@ import { SectionBrowse } from "@/components/section-browse";
 export function HomeBrowse() {
   const accounts = useSearchParams().get("tab") === "accounts";
 
-  if (accounts) return <SectionBrowse section="accounts" limit={10} showAllHref="/accounts" />;
+  if (accounts) return <SectionBrowse section="accounts" />;
 
   return (
     <SectionBrowse section="boosting" limit={10} showAllHref="/games">

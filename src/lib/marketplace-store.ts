@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
-import { supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { getGameSchema, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
 import { ACCOUNT_PAYOUT_HOLD_DAYS, AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
@@ -594,7 +594,12 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
   const game = currencyUnit(input.gameSlug);
   if (!game) return { ok: false as const, error: "Choose a game." };
   if (!supportsCategory(game.slug, "currency")) return { ok: false as const, error: "This game does not have tradeable currency." };
-  if (!(input.rateUsd > 0) || !(input.stock > 0) || !(input.minOrder > 0)) return { ok: false as const, error: "Enter a price, stock, and minimum order." };
+  if (!(input.rateUsd > 0) || input.rateUsd > 100_000) return { ok: false as const, error: "Enter a price greater than $0 and up to $100,000." };
+  if (!Number.isInteger(input.stock) || input.stock < 1 || input.stock > 1_000_000_000) return { ok: false as const, error: "Enter a whole stock of at least 1." };
+  if (!Number.isInteger(input.minOrder) || input.minOrder < 1 || input.minOrder > input.stock) return { ok: false as const, error: "Enter a whole minimum order that does not exceed the stock." };
+  const allowedDelivery = getGameSchema(game.slug)?.currency?.deliveryMethods ?? [];
+  const deliveryMethod = input.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => allowedDelivery.includes(item)).join(", ");
+  if (!deliveryMethod) return { ok: false as const, error: "Choose at least one delivery method for this game." };
   if (input.id) {
     const listing = store.listings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail);
     if (!listing) return { ok: false as const, error: "Listing not found." };
@@ -605,7 +610,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
       rateUsd: input.rateUsd,
       stock: input.stock,
       minOrder: input.minOrder,
-      deliveryMethod: withoutInstant(input.deliveryMethod, "Face-to-Face Trade"),
+      deliveryMethod,
       deliveryTime: deliveryWindow(input.deliveryTime),
       screenshots: httpsShots(input.screenshots),
       spec: cleanSpec(input.spec),
@@ -623,7 +628,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
     rateUsd: input.rateUsd,
     stock: input.stock,
     minOrder: input.minOrder,
-    deliveryMethod: withoutInstant(input.deliveryMethod, "Face-to-Face Trade"),
+    deliveryMethod,
     deliveryTime: deliveryWindow(input.deliveryTime),
     screenshots: httpsShots(input.screenshots),
     spec: cleanSpec(input.spec),
@@ -833,7 +838,7 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
     if (!coach) return { ok: false as const, error: "Apply and wait for approval before you list coaching." };
     if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
     if (!supportsCategory(input.gameSlug, "coaching")) return { ok: false as const, error: "This game does not offer coaching." };
-    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0)) {
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000) {
       return { ok: false as const, error: "Add a game, a title, and an hourly price." };
     }
     if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
@@ -1249,7 +1254,7 @@ export async function saveAccountListing(
     if (!supportsCategory(input.gameSlug, "accounts")) return { ok: false as const, error: "This game does not sell accounts." };
     const title = input.title.trim();
     const description = (input.description ?? "").trim();
-    if (title.length < 3 || title.length > 160 || !(input.priceUsd > 0) || !input.region.trim()) {
+    if (title.length < 3 || title.length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000 || !input.region.trim()) {
       return { ok: false as const, error: "Add a game, title, region, and price." };
     }
     if (description.length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
@@ -1348,7 +1353,7 @@ export async function saveBoostListing(
     if (!approvedSeller(store, sellerEmail)) return { ok: false as const, error: "Create a seller account before you list." };
     if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
     if (!supportsCategory(input.gameSlug, "boosting")) return { ok: false as const, error: "This game does not offer boosting." };
-    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.server.trim().length < 2 || input.service.trim().length < 2) {
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000 || input.server.trim().length < 2 || input.service.trim().length < 2) {
       return { ok: false as const, error: "Add a game, title, server, what you offer, and a price." };
     }
     if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };

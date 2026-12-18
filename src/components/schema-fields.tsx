@@ -160,15 +160,15 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
         <Field label="Delivery">
           <div className="flex flex-wrap gap-2">
             {(currency.deliveryMethods ?? []).map((method) => {
-              const selected = (value.highlights?.delivery ?? currency.deliveryMethods?.[0] ?? "").split(", ").includes(method);
+              const selected = (value.highlights?.delivery ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+              const on = selected.includes(method);
               return (
                 <label key={method} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-white">
                   <input
                     type="checkbox"
-                    checked={selected}
+                    checked={on}
                     onChange={() => {
-                      const current = (value.highlights?.delivery ?? "").split(", ").filter(Boolean);
-                      const next = current.includes(method) ? current.filter((item) => item !== method) : [...current, method];
+                      const next = on ? selected.filter((item) => item !== method) : [...selected, method];
                       patch({ highlights: { ...value.highlights, delivery: next.join(", ") }, currencyUnit: currency.unitName });
                     }}
                   />

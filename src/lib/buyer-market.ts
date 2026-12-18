@@ -28,6 +28,7 @@ export type MarketCard = {
   gameName: string;
   title: string;
   chips: string[];
+  deliveries?: string[];
   server: string | null;
   service: string | null;
   priceUsd: number | null;
@@ -190,6 +191,17 @@ function publicShots(list: string[] | undefined) {
   return (list ?? []).filter((item) => item.startsWith("https://") || item.startsWith("/api/listing-photos/"));
 }
 
+function isDeliveryLabel(value: string) {
+  if (/^(instant delivery|manual delivery)$/i.test(value)) return true;
+  if (/^within\b/i.test(value)) return true;
+  if (/\d+\s*[–-]\s*\d+\s*days/i.test(value)) return true;
+  return /mail|face-to-face|auction|escrow|courier|gift|trade/i.test(value);
+}
+
+function deliveryParts(...values: Array<string | undefined>) {
+  return [...new Set(values.flatMap((value) => (value ?? "").split(/[,·]/).map((item) => item.trim())).filter((item) => item && isDeliveryLabel(item)))];
+}
+
 function listingCards(store: Store, gameSlug?: string, presence: Map<string, string> = new Map()): MarketCard[] {
   const cards: MarketCard[] = [];
   for (const listing of store.listings) {
@@ -206,6 +218,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameName: game?.name ?? gameName(listing.gameSlug),
       title: game ? `${game.currency} · ${listing.server}` : `${gameName(listing.gameSlug)} · ${listing.server || "Any server"}`,
       chips,
+      deliveries: deliveryParts(listing.deliveryTime, listing.deliveryMethod, listing.spec?.highlights?.delivery),
       server: listing.server,
       service: "Currency",
       priceUsd: listing.rateUsd,
@@ -227,6 +240,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameName: gameName(listing.gameSlug),
       title: listing.title,
       chips: [...new Set([...[listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
+      deliveries: deliveryParts(listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod, listing.deliveryEta),
       server: listing.region,
       service: "Accounts",
       priceUsd: listing.priceUsd,
@@ -248,6 +262,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameName: gameName(listing.gameSlug),
       title: listing.title,
       chips: [...new Set([...["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))), ...specSummary(listing.spec).filter((item) => !/^instant(\s+delivery)?$/i.test(item.trim()))])],
+      deliveries: deliveryParts(listing.availability),
       server: null,
       service: "Coaching",
       priceUsd: listing.priceUsd,
@@ -270,6 +285,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameName: gameName(listing.gameSlug),
       title: listing.title,
       chips: [...new Set([...[listing.server, listing.service, rank, listing.eta].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))), ...specSummary(listing.spec).filter((item) => !/^instant(\s+delivery)?$/i.test(item.trim()))])],
+      deliveries: deliveryParts(listing.eta),
       server: listing.server,
       service: listing.service,
       priceUsd: listing.priceUsd,

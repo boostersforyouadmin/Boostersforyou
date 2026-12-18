@@ -31,12 +31,11 @@ export function GameCard({
         </span>
         <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.88)_38%,rgba(15,17,21,0.2)_100%)]" />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 px-3 pb-2.5">
-          <span className="line-clamp-2 text-sm leading-tight font-extrabold text-[#f4f7f8] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">{name}</span>
+          <span className="line-clamp-2 text-sm leading-snug font-extrabold text-[#f4f7f8] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">{name}</span>
         </span>
       </span>
       <span className="block min-w-0 px-3 py-3">
-        <span className="block truncate font-bold text-white">{name}</span>
-        <span className="mt-1 block min-h-5 truncate text-sm text-[#c5ced6]">{primary}</span>
+        <span className="block min-h-5 truncate text-sm text-[#c5ced6]">{primary}</span>
         <span className="block min-h-5 truncate text-sm text-[#c5ced6]">{secondary}</span>
       </span>
     </Link>

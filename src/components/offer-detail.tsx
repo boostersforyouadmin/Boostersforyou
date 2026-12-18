@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Price } from "@/components/price";
 import { SellerStatus } from "@/components/seller-status";
 import { useAuth } from "@/lib/auth";
+import { sellerMessageHref } from "@/lib/message-link";
 import type { MarketOffer } from "@/lib/buyer-market";
 import { checkoutQuote, type BuyerPaymentMethod } from "@/lib/marketplace-config";
 
@@ -72,7 +73,7 @@ export function OfferDetail({ kind, id }: { kind: string; id: string }) {
       </section>
       <div className="space-y-3">
         <BuyPanel offer={offer} />
-        {offer.seller ? <SoldBy seller={offer.seller} title={offer.title} /> : null}
+        {offer.seller ? <SoldBy seller={offer.seller} kind={offer.kind} listingId={offer.id} /> : null}
       </div>
     </article>
   );
@@ -187,7 +188,7 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
   );
 }
 
-function SoldBy({ seller, title }: { seller: NonNullable<MarketOffer["seller"]>; title: string }) {
+function SoldBy({ seller, kind, listingId }: { seller: NonNullable<MarketOffer["seller"]>; kind: string; listingId: string }) {
   return (
     <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
       <p className="text-[11px] font-bold tracking-[0.16em] text-[#8b98a5]">SOLD BY</p>
@@ -214,22 +215,9 @@ function SoldBy({ seller, title }: { seller: NonNullable<MarketOffer["seller"]>;
       <Link href={`/sellers/${seller.id}`} className="mt-3 flex h-11 items-center justify-center rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
         View profile
       </Link>
-      <button
-        type="button"
-        onClick={() => openDesk(`Question about ${title} from ${seller.name}.`)}
-        className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-white/15 text-sm font-bold text-white"
-      >
+      <Link href={sellerMessageHref(seller.id, { kind, id: listingId })} className="mt-2 flex h-11 w-full items-center justify-center rounded-xl border border-white/15 text-sm font-bold text-white">
         Message seller
-      </button>
-      <p className="mt-2 text-xs leading-5 text-[#8b98a5]">Seller chat is not connected. This opens the site chat.</p>
+      </Link>
     </section>
   );
-}
-
-function openDesk(text: string) {
-  const crisp = (window as unknown as { $crisp?: { push: (args: unknown[]) => void } }).$crisp;
-  if (!crisp) return false;
-  crisp.push(["set", "message:text", [text]]);
-  crisp.push(["do", "chat:open"]);
-  return true;
 }

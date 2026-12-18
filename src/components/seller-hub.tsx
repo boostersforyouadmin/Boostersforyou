@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
+import { MessageInbox } from "@/components/message-inbox";
 import { Price } from "@/components/price";
 import { initials, useAuth } from "@/lib/auth";
 import { games as siteGames } from "@/lib/catalog";
@@ -185,7 +186,9 @@ export function SellerHub() {
       {view === "messages" ? (
         <section className="mt-6">
           <h2 className="text-2xl font-extrabold text-white">Messages</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#c5ced6]">Order messages are not stored on this desk yet. When a buyer writes about an order, it will show here.</p>
+          <Suspense fallback={<p className="mt-3 text-sm text-[#c5ced6]">Loading messages…</p>}>
+            <MessageInbox audience="seller" />
+          </Suspense>
         </section>
       ) : null}
     </div>

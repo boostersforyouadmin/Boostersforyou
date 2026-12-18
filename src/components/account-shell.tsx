@@ -11,7 +11,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (ready && !user) router.replace("/sign-in");
+    if (!ready || user) return;
+    const next = `${window.location.pathname}${window.location.search}`;
+    const safe = next.startsWith("/") && !next.startsWith("//") ? next : "/account/orders";
+    router.replace(`/sign-in?next=${encodeURIComponent(safe)}`);
   }, [ready, user, router]);
 
   if (!ready || !user) {

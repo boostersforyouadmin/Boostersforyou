@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Price } from "@/components/price";
 import { SellerStatus } from "@/components/seller-status";
 import type { SellerProfile as SellerData } from "@/lib/buyer-market";
+import { sellerMessageHref } from "@/lib/message-link";
 
 const kindLabel = {
   boosting: "Boosting",
@@ -54,6 +55,9 @@ export function SellerProfile({ id }: { id: string }) {
             {[seller.sells.join(" · ") || "No public offers yet", seller.tenure].filter(Boolean).join(" · ")}
           </p>
         </div>
+        <Link href={sellerMessageHref(seller.id)} className="inline-flex h-11 items-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">
+          Message seller
+        </Link>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

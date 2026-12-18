@@ -19,7 +19,6 @@ export function GameCard({
 }) {
   const art = realArt(slug);
   const hero = art.hero?.path ?? `/art/${slug}.jpg`;
-  const logo = art.logo?.path;
 
   return (
     <Link
@@ -30,26 +29,10 @@ export function GameCard({
         <span className="game-card-art absolute inset-0">
           <Image src={hero} alt="" fill sizes="(max-width: 768px) 46vw, 22vw" className="object-cover" />
         </span>
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/40" />
-        {logo ? (
-          <span className="pointer-events-none absolute inset-0 grid place-items-center">
-            <span className="relative h-[68%] w-[78%]">
-              <Image
-                src={logo}
-                alt=""
-                fill
-                sizes="(max-width: 768px) 40vw, 280px"
-                className="object-contain object-center drop-shadow-[0_3px_10px_rgba(0,0,0,0.92)]"
-              />
-            </span>
-          </span>
-        ) : art.logoInArt ? null : (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-[8%]">
-            <span className="text-center text-[clamp(0.95rem,2.5vw,1.7rem)] leading-[0.92] font-black tracking-[0.12em] text-white uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-              {name}
-            </span>
-          </span>
-        )}
+        <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.88)_38%,rgba(15,17,21,0.2)_100%)]" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 px-3 pb-2.5">
+          <span className="line-clamp-2 text-sm leading-tight font-extrabold text-[#f4f7f8] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">{name}</span>
+        </span>
       </span>
       <span className="block min-w-0 px-3 py-3">
         <span className="block truncate font-bold text-white">{name}</span>

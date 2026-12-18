@@ -129,8 +129,8 @@ function OfferBoardInner({
     <div className="pb-24 md:pb-10">
       <section className="relative isolate min-h-[16.5rem] overflow-hidden sm:min-h-[22rem]">
         <Image src={hero} alt="" fill priority sizes="100vw" className="object-cover object-[center_30%] sm:object-[70%_center]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,17,21,0.92)_0%,rgba(15,17,21,0.72)_42%,rgba(15,17,21,0.28)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.15)_28%,transparent_55%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#0f1115_0%,rgba(15,17,21,0.82)_46%,rgba(15,17,21,0.35)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.35)_34%,transparent_62%)]" />
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pt-8 pb-14 sm:min-h-[22rem] sm:pt-10">
           {versions.length > 1 ? (
             <div className="mb-3 flex gap-2 overflow-x-auto">
@@ -154,7 +154,7 @@ function OfferBoardInner({
             <span className="relative block size-12 shrink-0 overflow-hidden rounded-xl border border-white/15 sm:size-16">
               <Image src={thumb} alt="" fill sizes="64px" className="object-cover" />
             </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{gameName}</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#f4f7f8] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)] sm:text-5xl">{gameName}</h1>
           </div>
           <p className="mt-3 max-w-xl text-sm text-[#c5ced6]">Seller offers for this game. Click a seller’s name to open their profile.</p>
           <div className="mt-4 flex flex-wrap gap-2">

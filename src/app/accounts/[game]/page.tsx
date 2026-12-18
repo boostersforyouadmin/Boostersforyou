@@ -41,7 +41,7 @@ export default async function GameAccountsPage({ params }: GameAccountsPageProps
         <Image src={match.art} alt="" fill priority sizes="100vw" className="object-cover object-[center_30%] brightness-[0.45]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0f1115] via-[#0f1115]/75 to-[#0f1115]/20" />
         <div className="absolute inset-0 flex flex-col justify-end p-5">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{match.name} accounts</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#f4f7f8] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)] sm:text-4xl">{match.name} accounts</h1>
           <p className="mt-1 text-sm text-[#d5dee6]">
             {match.count} accounts · {regions}
           </p>

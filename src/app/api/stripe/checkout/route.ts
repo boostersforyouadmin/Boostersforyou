@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 
+import { isCartPriceRef, type CartPriceRef } from "@/lib/cart-ref";
 import { requireActor } from "@/lib/session-actor";
-import { methodOf, startCartCheckout, startListingCheckout, type CheckoutKind } from "@/lib/stripe-checkout";
+import { methodOf, quoteCartCheckout, startCartCheckout, startListingCheckout, type CheckoutKind } from "@/lib/stripe-checkout";
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -14,22 +15,31 @@ function num(value: unknown) {
 export async function POST(request: Request) {
   await connection();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const actor = await requireActor();
-  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
-  const email = actor.user.email;
   const kind = text(body.kind);
   if (kind === "cart") {
+    const items = Array.isArray(body.items) ? body.items.filter(isCartPriceRef) : [];
+    if (!Array.isArray(body.items) || items.length !== body.items.length) return Response.json({ error: "That cart item is not available." }, { status: 400 });
+    const tipUsd = body.tipUsd === undefined || body.tipUsd === "" ? 0 : num(body.tipUsd);
+    if (body.quoteOnly === true) {
+      const quote = await quoteCartCheckout({ items: items as CartPriceRef[], tipUsd, method: body.method });
+      if (!quote.ok) return Response.json({ error: quote.error }, { status: 400 });
+      return Response.json({ quote: quote.quote, lines: quote.lines });
+    }
+    const actor = await requireActor();
+    if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
     const result = await startCartCheckout({
-      buyerEmail: email,
-      buyerName: text(body.buyerName) || email,
-      summary: text(body.summary) || "Boostersforyou order",
-      subtotalUsd: num(body.subtotalUsd),
-      tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? 0 : num(body.tipUsd),
+      buyerEmail: actor.user.email,
+      buyerName: text(body.buyerName) || actor.user.name || actor.user.email,
+      items: items as CartPriceRef[],
+      tipUsd,
       method: methodOf(body.method),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });
   }
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
+  const email = actor.user.email;
   if (kind !== "boosting" && kind !== "coaching" && kind !== "currency" && kind !== "accounts") {
     return Response.json({ error: "Unknown checkout." }, { status: 400 });
   }

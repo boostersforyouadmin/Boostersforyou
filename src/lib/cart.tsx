@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
+import type { CartPriceRef } from "@/lib/cart-ref";
 import type { BuyerPaymentMethod } from "@/lib/marketplace-config";
 
 export type CartItem = {
@@ -19,6 +20,7 @@ export type CartItem = {
   addons: string[];
   exampleAud: number;
   schedule?: string;
+  priceRef?: CartPriceRef;
 };
 
 type CartValue = {

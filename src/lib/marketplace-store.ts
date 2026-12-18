@@ -220,7 +220,8 @@ export type CurrencyOrderStatus =
   | "disputed"
   | "held"
   | "delivering"
-  | "released";
+  | "released"
+  | "expired";
 
 export type StripeChargeFields = {
   stripeSessionId?: string;
@@ -291,6 +292,9 @@ export type AccountOrder = {
   deliveredAt?: string;
   releasedAt?: string;
   disputedAt?: string;
+  deliveryMode?: "manual" | "instant";
+  /** Copied from an instant listing after checkout starts. Shown only to the buyer. */
+  privateNote?: string;
 } & StripeChargeFields;
 
 /** A cart charge with no seller. The platform keeps the payment. */
@@ -552,6 +556,18 @@ function withoutInstant(value: string, fallback: string) {
   return parts.join(", ") || fallback;
 }
 
+function uniqueRaidRuns<T extends { raidRuns?: { raidName: string; difficulty: string; lootType: string; startUtc: string }[] } | undefined>(spec: T): T {
+  if (!spec?.raidRuns) return spec;
+  const seen = new Set<string>();
+  const raidRuns = spec.raidRuns.filter((run) => {
+    const key = `${run.raidName}|${run.difficulty}|${run.lootType}|${run.startUtc}`.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return { ...spec, raidRuns };
+}
+
 function cleanSpec<T extends { highlights?: Record<string, string> } | undefined>(spec: T): T {
   if (!spec?.highlights) return spec;
   const highlights: Record<string, string> = {};
@@ -708,7 +724,7 @@ export async function getMarketplaceOrder(id: string, viewerEmail: string) {
 }
 
 function finishedStatus(status: string) {
-  return status === "delivered" || status === "released" || status === "completed" || status === "refunded" || status === "disputed";
+  return status === "delivered" || status === "released" || status === "completed" || status === "refunded" || status === "disputed" || status === "expired";
 }
 
 function queueStripePayout<T extends { status: CurrencyOrderStatus; stripeTransferId?: string; payoutDue?: boolean; deliveredAt?: string; releaseAt: string }>(order: T, blocked: string, holdDays = 0) {
@@ -1355,7 +1371,7 @@ export async function saveBoostListing(
       eta: deliveryWindow(input.eta),
       screenshots: httpsShots(input.screenshots),
       privateNote: "",
-      spec: cleanSpec(input.spec),
+      spec: uniqueRaidRuns(cleanSpec(input.spec)),
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
@@ -1637,6 +1653,27 @@ function restoreCurrencyStock(store: Store, order: Sale) {
   if (listing && typeof order.amount === "number") listing.stock += order.amount;
 }
 
+function restoreRaidSlot(store: Store, order: Sale) {
+  if (!("raidRunId" in order) || !order.raidRunId || !("listingId" in order) || !order.listingId) return;
+  const listing = (store.boostListings ?? []).find((item) => item.id === order.listingId);
+  const run = listing?.spec?.raidRuns?.find((item) => item.id === order.raidRunId);
+  if (run) run.openSlots += 1;
+}
+
+export async function expirePendingCheckout(match: { sessionId?: string; paymentIntentId?: string; orderId?: string }) {
+  return mutateStore((store) => {
+    const order = findSale(store, match);
+    if (!order || order.status !== "pending_payment") return { ok: true as const };
+    order.status = "expired";
+    order.payoutDue = false;
+    order.payment = { ...order.payment, state: "released", label: "Checkout expired before payment." };
+    restoreAccountListing(store, order);
+    restoreCurrencyStock(store, order);
+    restoreRaidSlot(store, order);
+    return { ok: true as const };
+  });
+}
+
 export async function placeAccountOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number }) {
   return mutateStore((store) => {
     settle(store);
@@ -1666,6 +1703,8 @@ export async function placeAccountOrder(input: { buyerEmail: string; buyerName: 
       netUsd,
       tipUsd,
       tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
+      deliveryMode: listing.deliveryMode === "instant" ? "instant" : "manual",
+      privateNote: listing.deliveryMode === "instant" ? listing.privateNote?.trim() || undefined : undefined,
       status: "pending_payment",
       payment: { mode: "stripe", state: "held", amountUsd: totalUsd + tipUsd, label: "Waiting for the card payment." },
       createdAt: now.toISOString(),
@@ -1676,7 +1715,53 @@ export async function placeAccountOrder(input: { buyerEmail: string; buyerName: 
     else listing.paused = true;
     store.accountOrders ??= [];
     store.accountOrders.push(order);
-    return { ok: true as const, order };
+    return { ok: true as const, order: viewAccountOrder(order, input.buyerEmail) };
+  });
+}
+
+function viewAccountOrder(order: AccountOrder, viewerEmail: string) {
+  const viewer = viewerEmail.trim().toLowerCase();
+  const buyer = viewer === order.buyerEmail;
+  const sellerView = viewer === order.sellerEmail || isAdminEmail(viewer);
+  const { privateNote, feeRate, feeUsd, netUsd, ...rest } = order;
+  if (sellerView) {
+    const { privateNote: hidden, ...seller } = order;
+    void hidden;
+    return seller;
+  }
+  return buyer ? { ...rest, privateNote } : rest;
+}
+
+export async function getAccountOrder(id: string, viewerEmail: string) {
+  return mutateStore((store) => {
+    settle(store);
+    const order = (store.accountOrders ?? []).find((item) => item.id === id || item.orderId === id);
+    if (!order) return null;
+    const viewer = viewerEmail.trim().toLowerCase();
+    if (viewer !== order.buyerEmail && viewer !== order.sellerEmail && !isAdminEmail(viewer)) return null;
+    return viewAccountOrder(order, viewer);
+  });
+}
+
+export async function listBuyerOrders(email: string) {
+  const viewer = email.trim().toLowerCase();
+  return mutateStore((store) => {
+    settle(store);
+    const rows: Array<{ id: string; orderId: string; kind: "accounts" | "boosting" | "coaching"; title: string; gameName: string; status: string; totalUsd: number; createdAt: string; buyerEmail: string; privateNote?: string; href: string }> = [];
+    for (const order of store.accountOrders ?? []) {
+      if (order.buyerEmail !== viewer) continue;
+      const viewed = viewAccountOrder(order, viewer);
+      rows.push({ id: order.id, orderId: order.orderId, kind: "accounts", title: order.title, gameName: order.gameName, status: order.status, totalUsd: order.totalUsd, createdAt: order.createdAt, buyerEmail: order.buyerEmail, privateNote: "privateNote" in viewed ? viewed.privateNote : undefined, href: `/accounts/orders/${order.id}` });
+    }
+    for (const order of store.boostOrders ?? []) {
+      if (order.buyerEmail !== viewer) continue;
+      rows.push({ id: order.id, orderId: order.orderId, kind: "boosting", title: order.title, gameName: order.gameName, status: order.status, totalUsd: order.totalUsd, createdAt: order.createdAt, buyerEmail: order.buyerEmail, href: `/boosting/orders/${order.id}` });
+    }
+    for (const order of store.coachingOrders ?? []) {
+      if (order.buyerEmail !== viewer) continue;
+      rows.push({ id: order.id, orderId: order.orderId, kind: "coaching", title: order.title, gameName: getGame(order.gameSlug)?.name ?? order.gameSlug, status: order.status, totalUsd: order.totalUsd, createdAt: order.createdAt, buyerEmail: order.buyerEmail, href: `/coaching/orders/${order.id}` });
+    }
+    return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   });
 }
 
@@ -1701,7 +1786,7 @@ export async function updateAccountOrder(id: string, actorEmail: string, action:
       if (order.stripePaymentIntentId) {
         const queued = queueStripePayout(order, "This order cannot be confirmed.", ACCOUNT_PAYOUT_HOLD_DAYS);
         if (!queued.ok) return queued;
-        return { ok: true as const, order, payout: false as const };
+        return { ok: true as const, order: viewAccountOrder(order, actor), payout: false as const };
       }
       if (order.status !== "held" && order.status !== "delivering") return { ok: false as const, error: "This order cannot be confirmed." };
       order.status = "delivered";
@@ -1715,7 +1800,7 @@ export async function updateAccountOrder(id: string, actorEmail: string, action:
       order.disputedAt = now;
       restoreAccountListing(store, order);
     }
-    return { ok: true as const, order, payout: false as const };
+    return { ok: true as const, order: viewAccountOrder(order, actor), payout: false as const };
   });
 }
 

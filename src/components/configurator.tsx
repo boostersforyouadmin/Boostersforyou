@@ -65,6 +65,7 @@ export function Configurator({ offer }: { offer: Offer }) {
       queue,
       addons,
       exampleAud: price,
+      priceRef: { type: "configurator", gameSlug: offer.game.slug, serviceSlug: offer.slug, current, desired, amount, addons },
     });
     router.push("/cart");
   }

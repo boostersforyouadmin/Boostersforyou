@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   allowCustomServer,
   boostingOf,
   currencyOf,
   dataCenterNames,
+  defaultListingSpec,
   getGameSchema,
   isRaidService,
   leaguesFor,
@@ -59,6 +60,18 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
   const currency = currencyOf(schema);
   const highlights = schema?.accounts?.highlightFields ?? [];
   const formats = schema?.coaching?.formats ?? [];
+  const serviceType = value.serviceType || boost?.serviceTypes?.[0] || "";
+
+  useEffect(() => {
+    const defaults = defaultListingSpec(gameSlug, mode);
+    const merged: ListingSpec = { ...defaults };
+    for (const [key, field] of Object.entries(value) as Array<[keyof ListingSpec, ListingSpec[keyof ListingSpec]]>) {
+      if (field === undefined || field === "") continue;
+      if (field && typeof field === "object" && !Array.isArray(field) && Object.keys(field).length === 0) continue;
+      merged[key] = field as never;
+    }
+    if (JSON.stringify(merged) !== JSON.stringify(value)) onChange(merged);
+  }, [gameSlug, mode]);
 
   if (!schema) return null;
 
@@ -196,7 +209,7 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           </Field>
         </>
       ) : null}
-      {mode === "boost" && boost?.lootOptions?.length && isRaidService(value.serviceType || boost.serviceTypes?.[0] || "") ? (
+      {mode === "boost" && boost?.lootOptions?.length && isRaidService(serviceType) ? (
         <Field label="Loot">
           <select className={inputClass} value={value.lootOption || boost.lootOptions[0]} onChange={(event) => patch({ lootOption: event.target.value })}>
             {boost.lootOptions.map((item) => <option key={item}>{item}</option>)}
@@ -215,7 +228,7 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           </select>
         </Field>
       ) : null}
-      {mode === "boost" && raidCalendarEnabled(schema) && isRaidService(value.serviceType || "") ? (
+      {mode === "boost" && raidCalendarEnabled(schema) && isRaidService(serviceType) ? (
         <div className="sm:col-span-2">
           <RaidRunBuilder schemaRaids={boost?.raids ?? []} difficulties={boost?.difficulties ?? ["Normal"]} loot={boost?.lootOptions ?? []} value={value.raidRuns ?? []} onChange={(raidRuns) => patch({ raidRuns })} />
         </div>
@@ -240,11 +253,14 @@ function RaidRunBuilder({ schemaRaids, difficulties, loot, value, onChange }: { 
     if (!name || !when || !(amount > 0) || !(Number(slots) > 0)) return;
     const start = new Date(when);
     if (Number.isNaN(start.getTime())) return;
+    const startUtc = start.toISOString();
+    const duplicate = value.some((run) => run.raidName === name && run.difficulty === difficulty && run.lootType === lootType && run.startUtc === startUtc);
+    if (duplicate) return;
     onChange([...value, {
       id: crypto.randomUUID(),
       raidName: name,
       difficulty,
-      startUtc: start.toISOString(),
+      startUtc,
       displayTimeZone: zone,
       lootType,
       openSlots: Math.floor(Number(slots)),

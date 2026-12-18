@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { OrderActions } from "@/components/order-actions";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 
@@ -24,11 +25,13 @@ export function CoachingOrderView({ id }: { id: string }) {
   const [tip, setTip] = useState("");
   const [error, setError] = useState("");
 
+  const load = useCallback(() => {
+    void fetch(`/api/coaching?order=${id}`).then((response) => response.json()).then((body) => setOrder(body.order ?? null));
+  }, [id]);
+
   useEffect(() => {
-    const headers: Record<string, string> = {};
-    if (user) headers["x-bfy-email"] = user.email;
-    void fetch(`/api/coaching?order=${id}`, { headers }).then((response) => response.json()).then((body) => setOrder(body.order ?? null));
-  }, [id, user]);
+    load();
+  }, [load]);
 
   if (!order) return <p className="mt-6 text-sm text-[#c5ced6]">Loading the session…</p>;
   return (
@@ -65,6 +68,7 @@ export function CoachingOrderView({ id }: { id: string }) {
           <button type="submit" className="mt-2 h-11 rounded-xl border border-[#22d3ee]/60 px-4 text-sm font-bold text-[#22d3ee]">Add tip</button>
         </form>
       ) : null}
+      <OrderActions kind="coaching" order={order} onDone={load} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 
-import { markStripeDisputed, markStripePaid, markStripeRefunded } from "@/lib/marketplace-store";
+import { expirePendingCheckout, markStripeDisputed, markStripePaid, markStripeRefunded } from "@/lib/marketplace-store";
 import { claimStripeEvent, readSellerConnectByAccount, releaseStripeEvent, saveSellerConnect } from "@/lib/seller-connect";
 import { processDuePayouts } from "@/lib/stripe-checkout";
 
@@ -29,8 +29,16 @@ export async function handleStripeEvent(event: Stripe.Event) {
         await markStripePaid({ paymentIntentId: intent.id, orderId: intent.metadata?.orderId }, intent.id, charge);
         break;
       }
-      case "payment_intent.payment_failed":
+      case "checkout.session.expired": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        await expirePendingCheckout({ sessionId: session.id, orderId: session.metadata?.orderId });
         break;
+      }
+      case "payment_intent.payment_failed": {
+        const intent = event.data.object as Stripe.PaymentIntent;
+        await expirePendingCheckout({ paymentIntentId: intent.id, orderId: intent.metadata?.orderId });
+        break;
+      }
       case "account.updated": {
         const account = event.data.object as Stripe.Account;
         const match = await readSellerConnectByAccount(account.id);

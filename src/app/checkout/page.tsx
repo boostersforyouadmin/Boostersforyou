@@ -66,17 +66,20 @@ export default function CheckoutPage() {
     const subtotalUsd = convertToUsd(subtotal, "AUD");
     const tipUsdForTotal = convertToUsd(tipAud, "AUD");
     const totalUsd = checkoutTotalUsd(subtotalUsd, paymentMethod, tipUsdForTotal);
+    const priceRefs = items.map((item) => item.priceRef).filter((item) => item);
+    if (priceRefs.length !== items.length) {
+      setError("Remove and add the cart items again so the price can be checked.");
+      return;
+    }
     setError("");
     if (live) {
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-bfy-email": email.trim() },
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           kind: "cart",
           buyerName: name.trim(),
-          email: email.trim(),
-          summary: items.map((item) => `${item.gameName} ${item.serviceName}`).join(", "),
-          subtotalUsd,
+          items: priceRefs,
           tipUsd: tipUsdForTotal,
           method: paymentMethod,
         }),

@@ -101,6 +101,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
       addons: chosenExtras.map((choice) => displayLabel(choice.label)),
       schedule: slot ? `${formatWhen(slot.start, zone)} (${slot.windowLabel})` : undefined,
       exampleAud: usdToAud(totalUsd),
+      priceRef: { type: "catalogue", gameSlug: game.slug, serviceSlug: service.slug, choiceIds: [...chosen, ...chosenExtras].map((choice) => choice.id) },
     });
     router.push(next === "checkout" ? "/checkout" : "/cart");
   }

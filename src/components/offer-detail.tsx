@@ -96,6 +96,10 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
   const unavailable = payments ? !payments.payments || closed : false;
 
   useEffect(() => {
+    if (!raidRunId && offer.raidRuns?.[0]) setRaidRunId(offer.raidRuns[0].id);
+  }, [offer.raidRuns, raidRunId]);
+
+  useEffect(() => {
     void fetch("/api/stripe/config")
       .then((response) => response.json())
       .then((body) => setPayments(body))
@@ -149,12 +153,15 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
       {offer.raidRuns && offer.raidRuns.length > 0 ? (
         <div className="mt-3 space-y-2">
           <p className="text-xs font-bold tracking-wide text-[#8b98a5] uppercase">Raid calendar</p>
-          {offer.raidRuns.map((run) => (
-            <button key={run.id} type="button" onClick={() => setRaidRunId(run.id)} className={`block w-full rounded-xl border px-3 py-2 text-left text-sm ${raidRunId === run.id ? "border-[#22d3ee] text-white" : "border-white/10 text-[#c5ced6]"}`}>
-              <span className="block font-semibold text-white">{run.raidName} · {run.difficulty}</span>
-              <span className="block text-xs">{new Date(run.startUtc).toLocaleString()} · {run.lootType} · {run.openSlots} slots · ${run.pricePerSlotUsd}</span>
-            </button>
-          ))}
+          {offer.raidRuns.map((run) => {
+            const selected = raidRunId === run.id;
+            return (
+              <button key={run.id} type="button" aria-pressed={selected} onClick={() => setRaidRunId(run.id)} className={`block w-full rounded-xl border px-3 py-2 text-left text-sm ${selected ? "border-[#22d3ee] text-white ring-2 ring-[#22d3ee]" : "border-white/10 text-[#c5ced6]"}`}>
+                <span className="block font-semibold text-white">{run.raidName} · {run.difficulty}</span>
+                <span className="block text-xs">{formatRaidWhen(run.startUtc, run.displayTimeZone)} · {run.lootType} · {run.openSlots} open {run.openSlots === 1 ? "slot" : "slots"} · ${run.pricePerSlotUsd} per slot</span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
       <label className="mt-3 block text-xs text-[#c5ced6]">
@@ -186,6 +193,17 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
       {error ? <p className="mt-3 text-sm text-[#c5ced6]">{error}</p> : null}
     </section>
   );
+}
+
+function formatRaidWhen(startUtc: string, timeZone: string) {
+  const date = new Date(startUtc);
+  if (Number.isNaN(date.getTime())) return startUtc;
+  const zone = timeZone || "UTC";
+  try {
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" }).format(date);
+  }
 }
 
 function SoldBy({ seller, kind, listingId }: { seller: NonNullable<MarketOffer["seller"]>; kind: string; listingId: string }) {

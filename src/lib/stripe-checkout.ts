@@ -1,3 +1,5 @@
+import { priceCartItems } from "@/lib/cart-price";
+import type { CartPriceRef } from "@/lib/cart-ref";
 import {
   accountsPaymentsEnabled,
   BUYER_FEES,
@@ -107,20 +109,36 @@ export async function startListingCheckout(input: {
   return openSession({ saleId: order.id, orderId: order.orderId, kind: input.kind, quote, email: input.buyerEmail });
 }
 
-export async function startCartCheckout(input: { buyerEmail: string; buyerName: string; summary: string; subtotalUsd: number; tipUsd?: number; method?: unknown }) {
+function boundedTip(value: number | undefined) {
+  if (value == null || value === 0) return 0;
+  if (!Number.isFinite(value) || value < 0 || value > 500) return null;
+  return Math.round(value * 100) / 100;
+}
+
+export async function quoteCartCheckout(input: { items: CartPriceRef[]; tipUsd?: number; method?: unknown }) {
+  const priced = await priceCartItems(input.items);
+  if (!priced.ok) return priced;
+  const tipUsd = boundedTip(input.tipUsd);
+  if (tipUsd == null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
+  const quote = checkoutQuote(priced.subtotalUsd, methodOf(input.method), tipUsd);
+  return { ok: true as const, quote, lines: priced.lines };
+}
+
+export async function startCartCheckout(input: { buyerEmail: string; buyerName: string; items: CartPriceRef[]; tipUsd?: number; method?: unknown }) {
   if (!paymentsConfigured()) return { ok: false as const, error: "Payments coming soon" };
+  const quoted = await quoteCartCheckout(input);
+  if (!quoted.ok) return quoted;
   const method = methodOf(input.method);
   const created = await createPlatformCharge({
     buyerEmail: input.buyerEmail,
     buyerName: input.buyerName,
-    summary: input.summary,
-    subtotalUsd: input.subtotalUsd,
-    tipUsd: input.tipUsd ?? 0,
+    summary: quoted.lines.map((line) => line.label).join(", "),
+    subtotalUsd: quoted.quote.subtotalUsd,
+    tipUsd: quoted.quote.tipUsd,
     method,
   });
   const order = created.order;
-  const quote = checkoutQuote(order.totalUsd, method, order.tipUsd ?? 0);
-  return openSession({ saleId: order.id, orderId: order.orderId, kind: "cart", quote, email: input.buyerEmail });
+  return openSession({ saleId: order.id, orderId: order.orderId, kind: "cart", quote: quoted.quote, email: input.buyerEmail });
 }
 
 export async function startConnectOnboarding(email: string) {

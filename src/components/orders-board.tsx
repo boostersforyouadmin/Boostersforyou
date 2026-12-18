@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { AccountShell } from "@/components/account-shell";
+import { OrderActions } from "@/components/order-actions";
 import { Price } from "@/components/price";
+import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { formatOrderWhen, type AccountOrder, type OrderStatus } from "@/lib/orders";
 
@@ -93,6 +95,7 @@ function OrdersBoardInner() {
         Your orders
       </p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">My orders</h1>
+      <LiveOrders />
       <div className="mt-4 grid grid-cols-2 gap-3">
         <select
           aria-label="Filter by game"
@@ -140,6 +143,44 @@ function OrdersBoardInner() {
       </ul>
       {visible.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">No orders match those filters.</p> : null}
     </AccountShell>
+  );
+}
+
+function LiveOrders() {
+  const { user } = useAuth();
+  const [orders, setOrders] = useState<Array<{ id: string; orderId: string; kind: "accounts" | "boosting" | "coaching"; title: string; gameName: string; status: string; totalUsd: number; buyerEmail: string; privateNote?: string; href: string }>>([]);
+
+  function load() {
+    if (!user) return;
+    void fetch("/api/marketplace?view=buyer").then((response) => response.json()).then((body) => setOrders(body.orders ?? []));
+  }
+
+  useEffect(() => {
+    load();
+  }, [user]);
+
+  if (!user) return null;
+  return (
+    <section className="mt-4">
+      <h2 className="text-lg font-extrabold text-white">Account, boosting, and coaching</h2>
+      {orders.length === 0 ? <p className="mt-2 text-sm text-[#c5ced6]">No paid orders yet.</p> : null}
+      <ul className="mt-3 space-y-3">
+        {orders.map((order) => (
+          <li key={order.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold tracking-wide text-[#22d3ee] uppercase">{order.kind}</p>
+                <Link href={order.href} className="mt-1 block font-bold text-white">{order.title}</Link>
+                <p className="text-sm text-[#c5ced6]">{order.gameName} · {order.orderId} · {order.status}</p>
+              </div>
+              <Price usd={order.totalUsd} />
+            </div>
+            {order.privateNote ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#0f1115] px-3 py-2 text-sm text-[#f4f7f8]">{order.privateNote}</p> : null}
+            <OrderActions kind={order.kind} order={order} onDone={load} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

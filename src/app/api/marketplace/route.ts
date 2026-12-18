@@ -6,7 +6,9 @@ import {
   deleteAccountListing,
   deleteBoostListing,
   deleteListing,
+  getAccountOrder,
   getBoostOrder,
+  listBuyerOrders,
   getMarketplaceOrder,
   registerSeller,
   saveAccountListing,
@@ -40,7 +42,13 @@ export async function GET(request: Request) {
   const email = actor?.email ?? "";
 
   const boostOrderId = url.searchParams.get("boostOrder");
+  const accountOrderId = url.searchParams.get("accountOrder");
   if (boostOrderId) return Response.json({ order: await getBoostOrder(boostOrderId, email) });
+  if (accountOrderId) return Response.json({ order: await getAccountOrder(accountOrderId, email) });
+  if (view === "buyer") {
+    if (!actor) return Response.json({ error: "Sign in required." }, { status: 401 });
+    return Response.json({ orders: await listBuyerOrders(email) });
+  }
   if (orderId) return Response.json({ order: await getMarketplaceOrder(orderId, email) });
   if (view === "seller") {
     if (!actor) return Response.json({ error: "Sign in required." }, { status: 401 });

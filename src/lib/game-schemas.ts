@@ -168,6 +168,45 @@ export function isRaidService(serviceType: string) {
   return /raid/i.test(serviceType);
 }
 
+export function defaultListingSpec(slug: string, mode: "boost" | "account" | "currency" | "session"): ListingSpec {
+  const schema = getGameSchema(slug);
+  if (!schema) return {};
+  const spec: ListingSpec = {};
+  if (showPlatform(schema)) spec.platform = schema.platforms[0];
+  if (showRegion(schema)) spec.region = schema.regions[0];
+  const model = serverModelOf(schema);
+  if (model === "realm" || model === "ruleset") spec.faction = schema.factions?.[0] ?? "Alliance";
+  if (model === "ruleset" && schema.rulesets?.[0]) spec.ruleset = schema.rulesets[0];
+  if (model === "dataCenter") {
+    const dataCenter = dataCenterNames(schema)[0];
+    if (dataCenter) {
+      spec.dataCenter = dataCenter;
+      spec.world = worldsFor(schema, dataCenter)[0];
+    }
+  }
+  if (model === "regionServer") {
+    const group = serverGroups(schema)[0];
+    if (group?.servers[0]) spec.server = group.servers[0];
+    if (group?.region) spec.region = spec.region || group.region;
+  }
+  if (model === "league") {
+    const league = leaguesFor(schema)[0];
+    if (league) spec.league = league;
+  }
+  const boost = boostingOf(schema);
+  if (mode === "boost" && boost) {
+    if (boost.serviceTypes?.[0]) spec.serviceType = boost.serviceTypes[0];
+    if (boost.playModes?.[0]) spec.playMode = boost.playModes[0];
+    if (boost.lootOptions?.[0] && isRaidService(spec.serviceType ?? "")) spec.lootOption = boost.lootOptions[0];
+  }
+  if (mode === "currency" && schema.currency?.deliveryMethods?.[0]) {
+    spec.currencyUnit = schema.currency.unitName;
+    spec.highlights = { delivery: schema.currency.deliveryMethods[0] };
+  }
+  if (mode === "session" && schema.coaching?.formats?.[0]) spec.coachingFormat = schema.coaching.formats[0];
+  return spec;
+}
+
 export function specSummary(spec: ListingSpec | undefined): string[] {
   if (!spec) return [];
   const highlights = spec.highlights ? Object.entries(spec.highlights).filter(([, value]) => value.trim()).map(([key, value]) => `${key}: ${value}`) : [];

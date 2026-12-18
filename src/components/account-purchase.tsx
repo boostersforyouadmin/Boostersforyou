@@ -20,6 +20,7 @@ export function AccountPurchase({ listing }: { listing: AccountListing }) {
       queue: "Account transfer",
       addons: listing.tags,
       exampleAud: listing.priceAud,
+      priceRef: { type: "example-account", gameSlug: listing.gameSlug, listingId: listing.id },
     });
     router.push("/cart");
   }

@@ -541,6 +541,12 @@ function currencyUnit(slug: string) {
   return { slug: game.slug, name: game.name, per: 1, currency: "units" };
 }
 
+function boostEta(value: string | undefined) {
+  const eta = (value ?? "").trim();
+  if (!eta || /^instant(\s+delivery)?$/i.test(eta)) return "Within 24 hours";
+  return eta;
+}
+
 function httpsShots(value: string[] | undefined) {
   return (value ?? [])
     .map((item) => item.trim())
@@ -1331,7 +1337,7 @@ export async function saveBoostListing(
       targetRank: input.targetRank?.trim() ?? "",
       service: input.service.trim(),
       description: input.description?.trim() ?? "",
-      eta: input.eta?.trim() ?? "",
+      eta: boostEta(input.eta),
       screenshots: httpsShots(input.screenshots),
       privateNote: input.privateNote?.trim() ?? "",
       spec: input.spec,

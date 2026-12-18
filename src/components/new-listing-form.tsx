@@ -142,7 +142,8 @@ export function NewListingForm() {
         setTargetRank(boost.targetRank ?? "");
         setPhotos(boost.screenshots ?? []);
         setPrice(String(boost.priceUsd ?? ""));
-        setDeliveryTime(boost.eta || times[1]);
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(boost.eta || "") ? times[2] : boost.eta || times[1]);
+        setDeliveryMode("manual");
         setPrivateNote(boost.privateNote ?? "");
         if (boost.spec) setSpec(boost.spec);
       } else if (currency && row === currency) {
@@ -174,6 +175,10 @@ export function NewListingForm() {
       setReady(true);
     });
   }, [router]);
+
+  useEffect(() => {
+    if (mode === "boost") setDeliveryMode("manual");
+  }, [mode]);
 
   useEffect(() => {
     if (!supportsCategory(gameSlug, categoryOf[mode])) {
@@ -238,7 +243,7 @@ export function NewListingForm() {
       mode === "currency"
         ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
         : mode === "boost"
-          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : amount, server: place, currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryMode === "instant" ? "Instant" : deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "", spec }
+          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : amount, server: place, currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec }
           : mode === "session"
             ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "", spec }
             : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
@@ -372,7 +377,11 @@ export function NewListingForm() {
               ) : null}
             </div>
             <p className="mt-3 text-sm font-semibold text-[#22d3ee] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
-            {mode === "currency" ? (
+            {mode === "boost" ? (
+              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Start / completion time
+                <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
+              </label>
+            ) : mode === "currency" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Delivery time
                 <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
               </label>

@@ -197,6 +197,11 @@ function publicUser(user: UserRow): AccountUser {
   return { id: user.id, email: user.email, name: user.name, provider: user.provider, seller: Boolean(user.seller) };
 }
 
+export async function accountByEmail(email: string): Promise<AccountUser | null> {
+  const user = await findUserByEmail(email);
+  return user ? publicUser(user) : null;
+}
+
 export async function markUserSeller(email: string): Promise<AccountUser | null> {
   const normalized = email.trim().toLowerCase();
   if (!databaseUrl()) {

@@ -1,11 +1,43 @@
 import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
+import { neon } from "@neondatabase/serverless";
+
+import { accountByEmail } from "@/lib/account-auth";
 import { sellerPublicId } from "@/lib/buyer-market";
-import { mutateStore, type Store } from "@/lib/marketplace-db";
-import type { SellerThread } from "@/lib/marketplace-store";
+import { databaseUrl, mutateStore, type Store } from "@/lib/marketplace-db";
 
 const kinds = ["boosting", "accounts", "currency", "coaching"] as const;
 type ListingKind = (typeof kinds)[number];
+type Box = "all" | "buyer" | "seller";
+
+type ThreadRow = {
+  id: string;
+  buyerId: string;
+  sellerId: string;
+  buyerName: string;
+  sellerName: string;
+  listingId: string | null;
+  listingKind: ListingKind | null;
+  listingTitle: string | null;
+  listingHref: string | null;
+  lastMessageAt: string | null;
+  buyerLastReadAt: string | null;
+  sellerLastReadAt: string | null;
+  createdAt: string;
+};
+
+type MessageRow = {
+  id: string;
+  threadId: string;
+  senderId: string;
+  body: string;
+  listingId: string | null;
+  createdAt: string;
+};
+
+type FileDb = { threads: ThreadRow[]; messages: MessageRow[] };
 
 export type ThreadSummary = {
   id: string;
@@ -14,16 +46,159 @@ export type ThreadSummary = {
   listingHref: string | null;
   preview: string;
   updatedAt: string;
+  unread: number;
 };
 
 export type ThreadDetail = {
   id: string;
   counterpart: string;
+  role: "buyer" | "seller";
+  listingId: string | null;
   listingTitle: string | null;
   listingHref: string | null;
   updatedAt: string;
-  messages: { id: string; mine: boolean; body: string; createdAt: string }[];
+  messages: { id: string; mine: boolean; body: string; listingId: string | null; createdAt: string }[];
 };
+
+const file = path.join(process.cwd(), "data", "messages.json");
+let schemaReady: Promise<void> | null = null;
+let fileQueue: Promise<void> = Promise.resolve();
+
+function sqlClient() {
+  const url = databaseUrl();
+  if (!url) throw new Error("DATABASE_URL is not set.");
+  return neon(url);
+}
+
+function ensureSchema() {
+  if (!databaseUrl()) return Promise.resolve();
+  if (!schemaReady) {
+    const sql = sqlClient();
+    schemaReady = sql`
+      CREATE TABLE IF NOT EXISTS message_threads (
+        id text PRIMARY KEY,
+        buyer_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        seller_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        listing_id text,
+        listing_kind text,
+        listing_title text,
+        listing_href text,
+        last_message_at timestamptz,
+        buyer_last_read_at timestamptz,
+        seller_last_read_at timestamptz,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (buyer_id, seller_id)
+      )
+    `
+      .then(() =>
+        sql`
+          CREATE TABLE IF NOT EXISTS messages (
+            id text PRIMARY KEY,
+            thread_id text NOT NULL REFERENCES message_threads(id) ON DELETE CASCADE,
+            sender_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            body text NOT NULL,
+            listing_id text,
+            created_at timestamptz NOT NULL DEFAULT now()
+          )
+        `,
+      )
+      .then(() => sql`CREATE INDEX IF NOT EXISTS messages_thread_created_idx ON messages (thread_id, created_at)`)
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        schemaReady = null;
+        throw error;
+      });
+  }
+  return schemaReady;
+}
+
+function readFile(): FileDb {
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<FileDb>;
+    return { threads: parsed.threads ?? [], messages: parsed.messages ?? [] };
+  } catch {
+    return { threads: [], messages: [] };
+  }
+}
+
+function writeFile(db: FileDb) {
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(db));
+}
+
+function mutateFile<T>(fn: (db: FileDb) => T): Promise<T> {
+  const run = fileQueue.then(() => {
+    const db = readFile();
+    const before = JSON.stringify(db);
+    const result = fn(db);
+    if (JSON.stringify(db) !== before) writeFile(db);
+    return result;
+  });
+  fileQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+function iso(value: string | Date | null | undefined) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function roleOf(thread: { buyerId: string; sellerId: string }, userId: string): "buyer" | "seller" | null {
+  if (thread.buyerId === userId) return "buyer";
+  if (thread.sellerId === userId) return "seller";
+  return null;
+}
+
+function readStamp(thread: ThreadRow, role: "buyer" | "seller") {
+  return role === "buyer" ? thread.buyerLastReadAt : thread.sellerLastReadAt;
+}
+
+function unreadFor(thread: ThreadRow, messages: MessageRow[], userId: string) {
+  const role = roleOf(thread, userId);
+  if (!role) return 0;
+  const seen = readStamp(thread, role);
+  return messages.filter((message) => message.threadId === thread.id && message.senderId !== userId && (!seen || message.createdAt > seen)).length;
+}
+
+function summary(thread: ThreadRow, messages: MessageRow[], userId: string): ThreadSummary {
+  const role = roleOf(thread, userId);
+  const last = messages.filter((message) => message.threadId === thread.id).at(-1);
+  return {
+    id: thread.id,
+    counterpart: role === "seller" ? thread.buyerName : thread.sellerName,
+    listingTitle: thread.listingTitle,
+    listingHref: thread.listingHref,
+    preview: last?.body ?? "No messages yet",
+    updatedAt: thread.lastMessageAt ?? thread.createdAt,
+    unread: unreadFor(thread, messages, userId),
+  };
+}
+
+function detail(thread: ThreadRow, messages: MessageRow[], userId: string): ThreadDetail {
+  const role = roleOf(thread, userId) ?? "buyer";
+  return {
+    id: thread.id,
+    counterpart: role === "seller" ? thread.buyerName : thread.sellerName,
+    role,
+    listingId: thread.listingId,
+    listingTitle: thread.listingTitle,
+    listingHref: thread.listingHref,
+    updatedAt: thread.lastMessageAt ?? thread.createdAt,
+    messages: messages
+      .filter((message) => message.threadId === thread.id)
+      .map((message) => ({
+        id: message.id,
+        mine: message.senderId === userId,
+        body: message.body,
+        listingId: message.listingId,
+        createdAt: message.createdAt,
+      })),
+  };
+}
 
 function sellerEmails(store: Store) {
   const emails = new Set<string>();
@@ -33,17 +208,6 @@ function sellerEmails(store: Store) {
   for (const listing of store.coachingListings ?? []) emails.add(listing.sellerEmail);
   for (const listing of store.boostListings ?? []) emails.add(listing.sellerEmail);
   return emails;
-}
-
-function sellerName(store: Store, email: string) {
-  const names = [
-    ...store.applications.filter((item) => item.email === email).map((item) => item.name),
-    ...store.listings.filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
-    ...(store.accountListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
-    ...(store.coachingListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
-    ...(store.boostListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
-  ].filter((name) => name && !name.includes("@"));
-  return names[0] || "Seller";
 }
 
 function listingOf(store: Store, email: string, kind: ListingKind, id: string) {
@@ -63,127 +227,239 @@ function listingOf(store: Store, email: string, kind: ListingKind, id: string) {
   return row ? { title: row.title, href: `/offers/boosting/${row.id}` } : null;
 }
 
-function threadsOf(store: Store) {
-  store.threads ??= [];
-  return store.threads;
-}
-
-function summary(thread: SellerThread, viewer: string): ThreadSummary {
-  const last = thread.messages[thread.messages.length - 1];
-  return {
-    id: thread.id,
-    counterpart: viewer === thread.buyerEmail ? thread.sellerName : thread.buyerName,
-    listingTitle: thread.listingTitle,
-    listingHref: thread.listingHref,
-    preview: last?.body ?? "No messages yet",
-    updatedAt: thread.updatedAt,
-  };
-}
-
-function detail(thread: SellerThread, viewer: string): ThreadDetail {
-  const mine = viewer === thread.buyerEmail ? "buyer" : "seller";
-  return {
-    id: thread.id,
-    counterpart: viewer === thread.buyerEmail ? thread.sellerName : thread.buyerName,
-    listingTitle: thread.listingTitle,
-    listingHref: thread.listingHref,
-    updatedAt: thread.updatedAt,
-    messages: thread.messages.map((message) => ({
-      id: message.id,
-      mine: message.author === mine,
-      body: message.body,
-      createdAt: message.createdAt,
-    })),
-  };
-}
-
-function visible(thread: SellerThread, email: string) {
-  return thread.buyerEmail === email || thread.sellerEmail === email;
-}
-
-function inBox(thread: SellerThread, viewer: string, box: "buyer" | "seller") {
-  return box === "buyer" ? thread.buyerEmail === viewer : thread.sellerEmail === viewer;
-}
-
-export async function listThreads(email: string, box: "buyer" | "seller") {
-  const viewer = email.trim().toLowerCase();
-  return mutateStore((store) =>
-    threadsOf(store)
-      .filter((thread) => inBox(thread, viewer, box))
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .map((thread) => summary(thread, viewer)),
+async function namesFor(ids: string[]) {
+  const unique = [...new Set(ids)];
+  const names = new Map<string, string>();
+  await Promise.all(
+    unique.map(async (id) => {
+      const rows = databaseUrl()
+        ? ((await sqlClient()`SELECT id, name FROM users WHERE id = ${id}`) as Array<{ id: string; name: string }>)
+        : [];
+      if (rows[0]?.name) names.set(id, rows[0].name);
+    }),
   );
+  return names;
 }
 
-export async function readThread(email: string, id: string, box: "buyer" | "seller") {
-  const viewer = email.trim().toLowerCase();
-  return mutateStore((store) => {
-    const thread = threadsOf(store).find((item) => item.id === id && inBox(item, viewer, box));
-    return thread ? detail(thread, viewer) : null;
-  });
+function mapThread(row: Record<string, unknown>, names: Map<string, string>): ThreadRow {
+  const buyerId = String(row.buyer_id);
+  const sellerId = String(row.seller_id);
+  const kind = kinds.includes(row.listing_kind as ListingKind) ? (row.listing_kind as ListingKind) : null;
+  return {
+    id: String(row.id),
+    buyerId,
+    sellerId,
+    buyerName: names.get(buyerId) || "Buyer",
+    sellerName: names.get(sellerId) || "Seller",
+    listingId: row.listing_id ? String(row.listing_id) : null,
+    listingKind: kind,
+    listingTitle: row.listing_title ? String(row.listing_title) : null,
+    listingHref: row.listing_href ? String(row.listing_href) : null,
+    lastMessageAt: iso(row.last_message_at as string | Date | null),
+    buyerLastReadAt: iso(row.buyer_last_read_at as string | Date | null),
+    sellerLastReadAt: iso(row.seller_last_read_at as string | Date | null),
+    createdAt: iso(row.created_at as string | Date) ?? new Date().toISOString(),
+  };
 }
 
-export async function openThread(buyer: { email: string; name: string }, input: { sellerId: string; listingKind?: string; listingId?: string }) {
-  const buyerEmail = buyer.email.trim().toLowerCase();
-  const sellerId = input.sellerId.trim().toLowerCase();
-  if (!/^[a-f0-9]{12}$/.test(sellerId)) return { ok: false as const, error: "That seller is not available." };
+function mapMessage(row: Record<string, unknown>): MessageRow {
+  return {
+    id: String(row.id),
+    threadId: String(row.thread_id),
+    senderId: String(row.sender_id),
+    body: String(row.body),
+    listingId: row.listing_id ? String(row.listing_id) : null,
+    createdAt: iso(row.created_at as string | Date) ?? new Date().toISOString(),
+  };
+}
+
+async function loadRows(userId: string, box: Box) {
+  if (!databaseUrl()) {
+    return mutateFile((db) => {
+      const threads = db.threads
+        .filter((thread) => (box === "buyer" ? thread.buyerId === userId : box === "seller" ? thread.sellerId === userId : thread.buyerId === userId || thread.sellerId === userId))
+        .sort((a, b) => (b.lastMessageAt ?? b.createdAt).localeCompare(a.lastMessageAt ?? a.createdAt));
+      const ids = new Set(threads.map((thread) => thread.id));
+      const messages = db.messages.filter((message) => ids.has(message.threadId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      return { threads, messages };
+    });
+  }
+  await ensureSchema();
+  const sql = sqlClient();
+  const rows = (await sql`
+    SELECT id, buyer_id, seller_id, listing_id, listing_kind, listing_title, listing_href, last_message_at, buyer_last_read_at, seller_last_read_at, created_at
+    FROM message_threads
+    WHERE (${box} <> 'buyer' AND seller_id = ${userId}) OR (${box} <> 'seller' AND buyer_id = ${userId})
+    ORDER BY COALESCE(last_message_at, created_at) DESC
+  `) as Record<string, unknown>[];
+  const names = await namesFor(rows.flatMap((row) => [String(row.buyer_id), String(row.seller_id)]));
+  const threads = rows.map((row) => mapThread(row, names));
+  const messageRows = threads.length
+    ? ((await sql`
+        SELECT m.id, m.thread_id, m.sender_id, m.body, m.listing_id, m.created_at
+        FROM messages m
+        JOIN message_threads t ON t.id = m.thread_id
+        WHERE (${box} <> 'buyer' AND t.seller_id = ${userId}) OR (${box} <> 'seller' AND t.buyer_id = ${userId})
+        ORDER BY m.created_at ASC
+      `) as Record<string, unknown>[])
+    : [];
+  return { threads, messages: messageRows.map(mapMessage) };
+}
+
+export async function unreadCount(userId: string) {
+  const { threads, messages } = await loadRows(userId, "all");
+  return threads.reduce((sum, thread) => sum + unreadFor(thread, messages, userId), 0);
+}
+
+export async function listThreads(userId: string, box: Box = "all") {
+  const { threads, messages } = await loadRows(userId, box);
+  return threads.map((thread) => summary(thread, messages, userId));
+}
+
+async function threadById(id: string): Promise<ThreadRow | null> {
+  if (!databaseUrl()) return mutateFile((db) => db.threads.find((thread) => thread.id === id) ?? null);
+  await ensureSchema();
+  const rows = (await sqlClient()`
+    SELECT id, buyer_id, seller_id, listing_id, listing_kind, listing_title, listing_href, last_message_at, buyer_last_read_at, seller_last_read_at, created_at
+    FROM message_threads WHERE id = ${id}
+  `) as Record<string, unknown>[];
+  if (!rows[0]) return null;
+  const names = await namesFor([String(rows[0].buyer_id), String(rows[0].seller_id)]);
+  return mapThread(rows[0], names);
+}
+
+export async function readThread(userId: string, id: string) {
+  const thread = await threadById(id);
+  if (!thread) return { status: 404 as const };
+  if (!roleOf(thread, userId)) return { status: 403 as const };
+  const now = new Date().toISOString();
+  if (!databaseUrl()) {
+    const viewed = await mutateFile((db) => {
+      const row = db.threads.find((item) => item.id === id);
+      if (!row) return null;
+      if (row.buyerId === userId) row.buyerLastReadAt = now;
+      else row.sellerLastReadAt = now;
+      return detail(row, db.messages.filter((message) => message.threadId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), userId);
+    });
+    return viewed ? { status: 200 as const, thread: viewed } : { status: 404 as const };
+  }
+  await ensureSchema();
+  const sql = sqlClient();
+  if (thread.buyerId === userId) await sql`UPDATE message_threads SET buyer_last_read_at = now() WHERE id = ${id}`;
+  else await sql`UPDATE message_threads SET seller_last_read_at = now() WHERE id = ${id}`;
+  const fresh = await threadById(id);
+  const messages = ((await sql`
+    SELECT id, thread_id, sender_id, body, listing_id, created_at
+    FROM messages WHERE thread_id = ${id} ORDER BY created_at ASC
+  `) as Record<string, unknown>[]).map(mapMessage);
+  return fresh ? { status: 200 as const, thread: detail(fresh, messages, userId) } : { status: 404 as const };
+}
+
+export async function openThread(buyer: { id: string; name: string }, input: { sellerId: string; listingKind?: string; listingId?: string }) {
+  const sellerKey = input.sellerId.trim().toLowerCase();
+  if (!/^[a-f0-9]{12}$/.test(sellerKey)) return { ok: false as const, status: 400, error: "That seller is not available." };
   const kind = input.listingKind && kinds.includes(input.listingKind as ListingKind) ? (input.listingKind as ListingKind) : null;
   const listingId = input.listingId?.trim() || "";
-  if ((kind && !listingId) || (!kind && listingId)) return { ok: false as const, error: "That listing is not available." };
-  if (listingId && !/^[A-Za-z0-9_-]{6,80}$/.test(listingId)) return { ok: false as const, error: "That listing is not available." };
+  if ((kind && !listingId) || (!kind && listingId)) return { ok: false as const, status: 400, error: "That listing is not available." };
+  if (listingId && !/^[A-Za-z0-9_-]{6,80}$/.test(listingId)) return { ok: false as const, status: 400, error: "That listing is not available." };
 
-  return mutateStore((store) => {
-    const sellerEmail = [...sellerEmails(store)].find((item) => sellerPublicId(item) === sellerId);
-    if (!sellerEmail) return { ok: false as const, error: "That seller is not available." };
-    if (sellerEmail === buyerEmail) return { ok: false as const, error: "You can't message your own listing." };
-    const listing = kind && listingId ? listingOf(store, sellerEmail, kind, listingId) : null;
-    if (kind && listingId && !listing) return { ok: false as const, error: "That listing is not available." };
-    const threads = threadsOf(store);
-    const existing = threads.find(
-      (thread) =>
-        thread.buyerEmail === buyerEmail &&
-        thread.sellerEmail === sellerEmail &&
-        thread.listingKind === kind &&
-        thread.listingId === (listingId || null),
-    );
-    if (existing) return { ok: true as const, thread: detail(existing, buyerEmail) };
-    const now = new Date().toISOString();
-    const thread: SellerThread = {
-      id: randomUUID(),
-      buyerEmail,
-      buyerName: buyer.name.trim() || "Buyer",
-      sellerEmail,
-      sellerName: sellerName(store, sellerEmail),
-      listingKind: kind,
-      listingId: listingId || null,
-      listingTitle: listing?.title ?? null,
-      listingHref: listing?.href ?? null,
-      createdAt: now,
-      updatedAt: now,
-      messages: [],
-    };
-    threads.push(thread);
-    return { ok: true as const, thread: detail(thread, buyerEmail) };
-  });
+  const sellerEmail = await mutateStore((store) => [...sellerEmails(store)].find((item) => sellerPublicId(item) === sellerKey) ?? null);
+  if (!sellerEmail) return { ok: false as const, status: 400, error: "That seller is not available." };
+  const seller = await accountByEmail(sellerEmail);
+  if (!seller) return { ok: false as const, status: 400, error: "That seller is not available." };
+  if (seller.id === buyer.id) return { ok: false as const, status: 400, error: "You can't message your own listing." };
+  const listing = kind && listingId ? await mutateStore((store) => listingOf(store, sellerEmail, kind, listingId)) : null;
+  if (kind && listingId && !listing) return { ok: false as const, status: 400, error: "That listing is not available." };
+
+  const now = new Date().toISOString();
+  if (!databaseUrl()) {
+    const thread = await mutateFile((db) => {
+      let row = db.threads.find((item) => item.buyerId === buyer.id && item.sellerId === seller.id);
+      if (!row) {
+        row = {
+          id: randomUUID(),
+          buyerId: buyer.id,
+          sellerId: seller.id,
+          buyerName: buyer.name.trim() || "Buyer",
+          sellerName: seller.name,
+          listingId: listing ? listingId : null,
+          listingKind: listing ? kind : null,
+          listingTitle: listing?.title ?? null,
+          listingHref: listing?.href ?? null,
+          lastMessageAt: null,
+          buyerLastReadAt: now,
+          sellerLastReadAt: null,
+          createdAt: now,
+        };
+        db.threads.push(row);
+      } else if (listing) {
+        row.listingId = listingId;
+        row.listingKind = kind;
+        row.listingTitle = listing.title;
+        row.listingHref = listing.href;
+        row.buyerName = buyer.name.trim() || row.buyerName;
+        row.sellerName = seller.name;
+      }
+      return detail(row, db.messages.filter((message) => message.threadId === row!.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), buyer.id);
+    });
+    return { ok: true as const, thread };
+  }
+
+  await ensureSchema();
+  const sql = sqlClient();
+  const id = randomUUID();
+  const rows = (await sql`
+    INSERT INTO message_threads (id, buyer_id, seller_id, listing_id, listing_kind, listing_title, listing_href, buyer_last_read_at, created_at)
+    VALUES (${id}, ${buyer.id}, ${seller.id}, ${listing ? listingId : null}, ${listing ? kind : null}, ${listing?.title ?? null}, ${listing?.href ?? null}, now(), now())
+    ON CONFLICT (buyer_id, seller_id) DO UPDATE SET
+      listing_id = COALESCE(EXCLUDED.listing_id, message_threads.listing_id),
+      listing_kind = COALESCE(EXCLUDED.listing_kind, message_threads.listing_kind),
+      listing_title = COALESCE(EXCLUDED.listing_title, message_threads.listing_title),
+      listing_href = COALESCE(EXCLUDED.listing_href, message_threads.listing_href)
+    RETURNING id
+  `) as Array<{ id: string }>;
+  const opened = await readThread(buyer.id, rows[0]?.id ?? id);
+  if (opened.status !== 200) return { ok: false as const, status: opened.status, error: "That conversation is not available." };
+  return { ok: true as const, thread: opened.thread };
 }
 
-export async function sendThreadMessage(email: string, threadId: string, body: string) {
-  const viewer = email.trim().toLowerCase();
+export async function sendThreadMessage(userId: string, threadId: string, body: string, listingId?: string) {
   const text = body.replace(/\s+/g, " ").trim();
-  if (!text || text.length > 2000) return { ok: false as const, error: "Write a message up to 2,000 characters." };
-  if (!/^[A-Za-z0-9_-]{6,80}$/.test(threadId)) return { ok: false as const, error: "That conversation is not available." };
-  return mutateStore((store) => {
-    const thread = threadsOf(store).find((item) => item.id === threadId && visible(item, viewer));
-    if (!thread) return { ok: false as const, error: "That conversation is not available." };
-    if (thread.messages.length >= 500) return { ok: false as const, error: "This conversation is full." };
-    const now = new Date().toISOString();
-    thread.messages.push({
-      id: randomUUID(),
-      author: viewer === thread.buyerEmail ? "buyer" : "seller",
-      body: text,
-      createdAt: now,
+  if (!text || text.length > 2000) return { ok: false as const, status: 400, error: "Write a message up to 2,000 characters." };
+  if (!/^[A-Za-z0-9_-]{6,80}$/.test(threadId)) return { ok: false as const, status: 404, error: "That conversation is not available." };
+  const attached = listingId && /^[A-Za-z0-9_-]{6,80}$/.test(listingId) ? listingId : null;
+  const existing = await threadById(threadId);
+  if (!existing) return { ok: false as const, status: 404, error: "That conversation is not available." };
+  if (!roleOf(existing, userId)) return { ok: false as const, status: 403, error: "That conversation belongs to someone else." };
+  if (!databaseUrl()) {
+    const count = await mutateFile((db) => db.messages.filter((message) => message.threadId === threadId).length);
+    if (count >= 500) return { ok: false as const, status: 400, error: "This conversation is full." };
+    const thread = await mutateFile((db) => {
+      const row = db.threads.find((item) => item.id === threadId);
+      if (!row) return null;
+      const now = new Date().toISOString();
+      db.messages.push({ id: randomUUID(), threadId, senderId: userId, body: text, listingId: attached, createdAt: now });
+      row.lastMessageAt = now;
+      if (row.buyerId === userId) row.buyerLastReadAt = now;
+      else row.sellerLastReadAt = now;
+      return detail(row, db.messages.filter((message) => message.threadId === threadId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), userId);
     });
-    thread.updatedAt = now;
-    return { ok: true as const, thread: detail(thread, viewer) };
-  });
+    return thread ? { ok: true as const, thread } : { ok: false as const, status: 404, error: "That conversation is not available." };
+  }
+  await ensureSchema();
+  const sql = sqlClient();
+  const countRows = (await sql`SELECT count(*)::int AS count FROM messages WHERE thread_id = ${threadId}`) as Array<{ count: number }>;
+  if (Number(countRows[0]?.count ?? 0) >= 500) return { ok: false as const, status: 400, error: "This conversation is full." };
+  await sql`
+    INSERT INTO messages (id, thread_id, sender_id, body, listing_id)
+    VALUES (${randomUUID()}, ${threadId}, ${userId}, ${text}, ${attached})
+  `;
+  if (existing.buyerId === userId) {
+    await sql`UPDATE message_threads SET last_message_at = now(), buyer_last_read_at = now() WHERE id = ${threadId}`;
+  } else {
+    await sql`UPDATE message_threads SET last_message_at = now(), seller_last_read_at = now() WHERE id = ${threadId}`;
+  }
+  const opened = await readThread(userId, threadId);
+  if (opened.status !== 200) return { ok: false as const, status: opened.status, error: "That conversation is not available." };
+  return { ok: true as const, thread: opened.thread };
 }

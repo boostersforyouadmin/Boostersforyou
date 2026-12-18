@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Menu, MessageCircle, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { AccountMenu } from "@/components/account-menu";
+import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
 import { BrandLogo } from "@/components/brand-logo";
 import { CurrencySelect } from "@/components/currency-select";
 import { SiteSearch } from "@/components/site-search";
@@ -29,6 +30,7 @@ const links = [
 export function SiteHeader() {
   const { count } = useCart();
   const { user } = useAuth();
+  const unread = useUnreadCount();
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -77,6 +79,14 @@ export function SiteHeader() {
         </Link>
         <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 md:ml-1">
           <CurrencySelect />
+          {user ? (
+            <Link href="/messages" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} className="relative grid size-11 place-items-center rounded-xl text-white">
+              <MessageCircle className="size-5" />
+              <span className="absolute top-1 right-1">
+                <UnreadBadge count={unread} />
+              </span>
+            </Link>
+          ) : null}
           <Link
             href="/cart"
             aria-label={count ? `Cart, ${count} items` : "Cart"}
@@ -176,6 +186,12 @@ export function SiteHeader() {
                   >
                     {user?.seller ? "Seller Desk" : "Become a Seller"}
                   </Link>
+                  {user ? (
+                    <Link href="/messages" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium hover:bg-white/5">
+                      Messages
+                      <UnreadBadge count={unread} />
+                    </Link>
+                  ) : null}
                   {links.map((item) => (
                     <Link
                       key={item.href}

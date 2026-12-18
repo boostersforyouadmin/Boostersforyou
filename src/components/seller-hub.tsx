@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 
 import { MessageInbox } from "@/components/message-inbox";
 import { Price } from "@/components/price";
+import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
 import { initials, useAuth } from "@/lib/auth";
 import { games as siteGames } from "@/lib/catalog";
 import { PAYOUT, keepPercent } from "@/lib/marketplace-config";
@@ -94,6 +95,7 @@ const holdNote = "Account sales clear 7 days after the buyer confirms. Boosting,
 
 export function SellerHub() {
   const { user, ready } = useAuth();
+  const unread = useUnreadCount();
   const [view, setView] = useState<View>("listings");
   const [seller, setSeller] = useState<SellerData | null>(null);
   const [coach, setCoach] = useState<CoachData | null>(null);
@@ -162,8 +164,9 @@ export function SellerHub() {
       <div className="mt-5 flex items-center justify-between gap-3 border-b border-white/10">
         <div className="flex min-w-0 gap-1 overflow-x-auto">
           {tabs.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setView(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${view === id ? "border-[#22d3ee] text-white" : "border-transparent text-[#8b98a5]"}`}>
+            <button key={id} type="button" onClick={() => setView(id)} className={`inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${view === id ? "border-[#22d3ee] text-white" : "border-transparent text-[#8b98a5]"}`}>
               {label}{id === "listings" ? ` ${active}` : ""}
+              {id === "messages" ? <UnreadBadge count={unread} /> : null}
             </button>
           ))}
         </div>
@@ -187,7 +190,7 @@ export function SellerHub() {
         <section className="mt-6">
           <h2 className="text-2xl font-extrabold text-white">Messages</h2>
           <Suspense fallback={<p className="mt-3 text-sm text-[#c5ced6]">Loading messages…</p>}>
-            <MessageInbox audience="seller" />
+            <MessageInbox base="desk" />
           </Suspense>
         </section>
       ) : null}

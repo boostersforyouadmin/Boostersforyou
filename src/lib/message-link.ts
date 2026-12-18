@@ -4,5 +4,5 @@ export function sellerMessageHref(sellerId: string, listing?: { kind: string; id
     params.set("kind", listing.kind);
     params.set("listing", listing.id);
   }
-  return `/account/chats?${params.toString()}`;
+  return `/messages?${params.toString()}`;
 }

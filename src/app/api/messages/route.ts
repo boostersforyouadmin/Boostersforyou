@@ -1,40 +1,50 @@
 import { connection } from "next/server";
 
 import { requireActor } from "@/lib/session-actor";
-import { listThreads, openThread, readThread, sendThreadMessage } from "@/lib/seller-messages";
+import { listThreads, openThread, readThread, sendThreadMessage, unreadCount } from "@/lib/seller-messages";
 
 export async function GET(request: Request) {
   await connection();
   const actor = await requireActor();
-  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: 401 });
   const url = new URL(request.url);
-  const box = url.searchParams.get("box") === "seller" ? "seller" : "buyer";
+  if (url.searchParams.get("view") === "unread") {
+    return Response.json({ unread: await unreadCount(actor.user.id) });
+  }
+  const requested = url.searchParams.get("box");
+  const box = requested === "buyer" || requested === "seller" ? requested : "all";
   const threadId = url.searchParams.get("thread") ?? "";
   if (threadId) {
-    const thread = await readThread(actor.user.email, threadId, box);
-    if (!thread) return Response.json({ error: "That conversation is not available." }, { status: 404 });
-    return Response.json({ thread });
+    const result = await readThread(actor.user.id, threadId);
+    if (result.status === 403) return Response.json({ error: "That conversation belongs to someone else." }, { status: 403 });
+    if (result.status === 404) return Response.json({ error: "That conversation is not available." }, { status: 404 });
+    return Response.json({ thread: result.thread });
   }
-  return Response.json({ threads: await listThreads(actor.user.email, box) });
+  const threads = await listThreads(actor.user.id, box);
+  return Response.json({ threads, unread: threads.reduce((sum, thread) => sum + thread.unread, 0) });
 }
 
 export async function POST(request: Request) {
   await connection();
   const actor = await requireActor();
-  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
-  const body = (await request.json().catch(() => null)) as { action?: string; sellerId?: string; listingKind?: string; listingId?: string; threadId?: string; body?: string } | null;
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: 401 });
+  const body = (await request.json().catch(() => null)) as {
+    action?: string;
+    sellerId?: string;
+    listingKind?: string;
+    listingId?: string;
+    threadId?: string;
+    body?: string;
+  } | null;
   if (!body) return Response.json({ error: "Could not read that message." }, { status: 400 });
   if (body.action === "open") {
-    const result = await openThread(
-      { email: actor.user.email, name: actor.user.name },
-      { sellerId: String(body.sellerId ?? ""), listingKind: body.listingKind, listingId: body.listingId },
-    );
-    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    const result = await openThread(actor.user, { sellerId: String(body.sellerId ?? ""), listingKind: body.listingKind, listingId: body.listingId });
+    if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
     return Response.json({ thread: result.thread });
   }
   if (body.action === "send") {
-    const result = await sendThreadMessage(actor.user.email, String(body.threadId ?? ""), String(body.body ?? ""));
-    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    const result = await sendThreadMessage(actor.user.id, String(body.threadId ?? ""), String(body.body ?? ""), body.listingId);
+    if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
     return Response.json({ thread: result.thread });
   }
   return Response.json({ error: "Unknown action." }, { status: 400 });

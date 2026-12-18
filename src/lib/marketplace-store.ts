@@ -10,28 +10,6 @@ import { holdPayment, releasePayment, type HeldPayment } from "@/lib/payments";
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 
-export type SellerThreadMessage = {
-  id: string;
-  author: "buyer" | "seller";
-  body: string;
-  createdAt: string;
-};
-
-export type SellerThread = {
-  id: string;
-  buyerEmail: string;
-  buyerName: string;
-  sellerEmail: string;
-  sellerName: string;
-  listingKind: "boosting" | "accounts" | "currency" | "coaching" | null;
-  listingId: string | null;
-  listingTitle: string | null;
-  listingHref: string | null;
-  createdAt: string;
-  updatedAt: string;
-  messages: SellerThreadMessage[];
-};
-
 export type SellerDesk = "currency" | "coaching" | "boosting" | "accounts";
 
 export type StaffRole = "booster" | "coach" | "accounts" | "currency";

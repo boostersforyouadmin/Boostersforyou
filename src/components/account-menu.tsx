@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Banknote, LayoutDashboard, LogOut, Store } from "lucide-react";
 
+import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
 import { useCurrency } from "@/lib/currency-context";
 import { initials, useAuth } from "@/lib/auth";
 import { accountLinks } from "@/lib/account-nav";
@@ -13,6 +14,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { currency, format } = useCurrency();
   const pathname = usePathname();
   const router = useRouter();
+  const unread = useUnreadCount();
   if (!user) return null;
 
   function leave() {
@@ -54,6 +56,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             >
               <Icon className="size-5" aria-hidden="true" />
               {item.label}
+              {item.href === "/messages" ? <span className="ml-auto"><UnreadBadge count={unread} /></span> : null}
             </Link>
           );
         })}
@@ -70,6 +73,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
               <Link key={item.href} href={item.href} onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white hover:bg-white/5">
                 <item.icon className="size-5" aria-hidden="true" />
                 {item.label}
+                {item.href === "/seller?view=messages" ? <span className="ml-auto"><UnreadBadge count={unread} /></span> : null}
               </Link>
             ))}
           </>

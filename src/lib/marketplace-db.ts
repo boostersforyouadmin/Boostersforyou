@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { neon } from "@neondatabase/serverless";
 
-import type { AccountListing, AccountOrder, BoostJob, BoostListing, BoostOrder, CoachingListing, CoachingOrder, MarketplaceOrder, PlatformCharge, SellerApplication, SellerListing, SellerThread, StaffApplication } from "@/lib/marketplace-store";
+import type { AccountListing, AccountOrder, BoostJob, BoostListing, BoostOrder, CoachingListing, CoachingOrder, MarketplaceOrder, PlatformCharge, SellerApplication, SellerListing, StaffApplication } from "@/lib/marketplace-store";
 
 export type Store = {
   applications: SellerApplication[];
@@ -18,7 +18,6 @@ export type Store = {
   boostOrders: BoostOrder[];
   accountOrders: AccountOrder[];
   platformCharges: PlatformCharge[];
-  threads: SellerThread[];
 };
 
 const file = path.join(process.cwd(), "data", "marketplace-store.json");
@@ -29,7 +28,7 @@ export function databaseUrl() {
 }
 
 export function emptyStore(): Store {
-  return { applications: [], listings: [], accountListings: [], orders: [], coachingListings: [], coachingOrders: [], staffApplications: [], boostJobs: [], boostListings: [], boostOrders: [], accountOrders: [], platformCharges: [], threads: [] };
+  return { applications: [], listings: [], accountListings: [], orders: [], coachingListings: [], coachingOrders: [], staffApplications: [], boostJobs: [], boostListings: [], boostOrders: [], accountOrders: [], platformCharges: [] };
 }
 
 function normalize(value: unknown): Store {
@@ -47,7 +46,6 @@ function normalize(value: unknown): Store {
     boostOrders: parsed?.boostOrders ?? [],
     accountOrders: parsed?.accountOrders ?? [],
     platformCharges: parsed?.platformCharges ?? [],
-    threads: parsed?.threads ?? [],
   };
 }
 

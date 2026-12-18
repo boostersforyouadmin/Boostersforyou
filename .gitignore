@@ -39,6 +39,7 @@ yarn-error.log*
 /data/payout-events.json
 /data/users.json
 /data/sessions.json
+/data/messages.json
 /data/enquiries.json
 /data/listing-photos/
 

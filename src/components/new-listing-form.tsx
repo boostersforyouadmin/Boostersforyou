@@ -156,7 +156,7 @@ export function NewListingForm() {
         setPrice(String(currency.rateUsd ?? ""));
         setStock(String(currency.stock ?? 1));
         setMinOrder(String(currency.minOrder ?? 1));
-        setDeliveryTime(currency.deliveryTime || times[1]);
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(currency.deliveryTime || "") ? times[2] : currency.deliveryTime || times[1]);
         if (currency.spec) setSpec(currency.spec);
       } else if (session && row === session) {
         setMode("session");
@@ -166,7 +166,8 @@ export function NewListingForm() {
         setRegion(session.region || "Global");
         setLanguage(session.language || "English");
         setExperience(session.rank || "");
-        setAvailability(session.availability || "");
+        setAvailability(/^instant(\s+delivery)?$/i.test(session.availability || "") ? "" : session.availability || "");
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(session.availability || "") || !times.includes(session.availability || "") ? times[1] : session.availability || times[1]);
         setPhotos(session.screenshots ?? []);
         setPrice(String(session.priceUsd ?? ""));
         setPrivateNote(session.privateNote ?? "");
@@ -177,7 +178,7 @@ export function NewListingForm() {
   }, [router]);
 
   useEffect(() => {
-    if (mode === "boost") setDeliveryMode("manual");
+    if (mode !== "account") setDeliveryMode("manual");
   }, [mode]);
 
   useEffect(() => {
@@ -245,7 +246,7 @@ export function NewListingForm() {
         : mode === "boost"
           ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : amount, server: place, currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec }
           : mode === "session"
-            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: deliveryMode === "instant" ? privateNote : "", spec }
+            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: "", spec }
             : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
     const response = await fetch(mode === "session" ? "/api/coaching" : "/api/marketplace", {
       method: "POST",
@@ -377,8 +378,8 @@ export function NewListingForm() {
               ) : null}
             </div>
             <p className="mt-3 text-sm font-semibold text-[#22d3ee] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
-            {mode === "boost" ? (
-              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Start / completion time
+            {mode === "boost" || mode === "session" ? (
+              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">{mode === "boost" ? "Start / completion time" : "Session window"}
                 <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
             ) : mode === "currency" ? (

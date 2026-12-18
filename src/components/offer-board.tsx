@@ -104,7 +104,7 @@ function OfferBoardInner({
   const serverOptions = useMemo(() => unique(pool.map((item) => item.server)), [pool]);
   const serviceOptions = useMemo(() => unique(pool.map((item) => item.service)), [pool]);
   const deliveryOptions = useMemo(
-    () => unique(pool.flatMap((item) => item.chips.filter((chip) => chip !== item.server && chip !== item.service && (tab !== "boosting" || !/^instant(\s+delivery)?$/i.test(chip.trim()))))),
+    () => unique(pool.flatMap((item) => item.chips.filter((chip) => chip !== item.server && chip !== item.service && (tab === "accounts" || !/^instant(\s+delivery)?$/i.test(chip.trim()))))),
     [pool, tab],
   );
   const visible = useMemo(() => {

@@ -198,7 +198,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
     const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
-    const chips = [...new Set([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)].filter((item) => item && item.trim().length > 0))] as string[];
+    const chips = [...new Set([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))))];
     cards.push({
       id: listing.id,
       kind: "currency",
@@ -247,7 +247,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [...new Set([...["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
+      chips: [...new Set([...["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))), ...specSummary(listing.spec).filter((item) => !/^instant(\s+delivery)?$/i.test(item.trim()))])],
       server: null,
       service: "Coaching",
       priceUsd: listing.priceUsd,
@@ -297,7 +297,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       fields: [
         { label: "Server", value: listing.server },
         { label: "Faction", value: listing.faction || "Any" },
-        { label: "Delivery", value: `${listing.deliveryMethod} · ${listing.deliveryTime}` },
+        { label: "Delivery", value: `${listing.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => item && !/^instant(\s+delivery)?$/i.test(item)).join(", ") || "Trade"} · ${!listing.deliveryTime || /^instant(\s+delivery)?$/i.test(listing.deliveryTime.trim()) ? "Within 24 hours" : listing.deliveryTime}` },
         { label: "Stock", value: String(listing.stock) },
         { label: "Minimum", value: String(listing.minOrder) },
       ],
@@ -350,7 +350,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         { label: "Region", value: listing.region || "—" },
         { label: "Language", value: listing.language || "—" },
         { label: "Rank", value: listing.rank || "—" },
-        { label: "Availability", value: listing.availability || "—" },
+        { label: "Availability", value: !listing.availability || /^instant(\s+delivery)?$/i.test(listing.availability.trim()) ? "Within 24 hours" : listing.availability },
       ],
       screenshots: publicShots(listing.screenshots),
       buy: "coaching",

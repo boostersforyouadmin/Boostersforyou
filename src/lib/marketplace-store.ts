@@ -541,10 +541,25 @@ function currencyUnit(slug: string) {
   return { slug: game.slug, name: game.name, per: 1, currency: "units" };
 }
 
-function boostEta(value: string | undefined) {
-  const eta = (value ?? "").trim();
-  if (!eta || /^instant(\s+delivery)?$/i.test(eta)) return "Within 24 hours";
-  return eta;
+function deliveryWindow(value: string | undefined, fallback = "Within 24 hours") {
+  const text = (value ?? "").replace(/^instant(\s+delivery)?(\s*[·-]\s*)?/i, "").trim();
+  if (!text || /^instant(\s+delivery)?$/i.test(text)) return fallback;
+  return text;
+}
+
+function withoutInstant(value: string, fallback: string) {
+  const parts = value.split(",").map((item) => item.trim()).filter((item) => item && !/^instant(\s+delivery)?$/i.test(item));
+  return parts.join(", ") || fallback;
+}
+
+function cleanSpec<T extends { highlights?: Record<string, string> } | undefined>(spec: T): T {
+  if (!spec?.highlights) return spec;
+  const highlights: Record<string, string> = {};
+  for (const [key, value] of Object.entries(spec.highlights)) {
+    const cleaned = withoutInstant(value, "");
+    if (cleaned) highlights[key] = cleaned;
+  }
+  return { ...spec, highlights };
 }
 
 function httpsShots(value: string[] | undefined) {
@@ -574,10 +589,10 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
       rateUsd: input.rateUsd,
       stock: input.stock,
       minOrder: input.minOrder,
-      deliveryMethod: input.deliveryMethod.trim(),
-      deliveryTime: input.deliveryTime.trim(),
+      deliveryMethod: withoutInstant(input.deliveryMethod, "Face-to-Face Trade"),
+      deliveryTime: deliveryWindow(input.deliveryTime),
       screenshots: httpsShots(input.screenshots),
-      spec: input.spec,
+      spec: cleanSpec(input.spec),
         paused: input.paused ?? listing.paused,
       });
       return { ok: true as const, listing };
@@ -592,10 +607,10 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
     rateUsd: input.rateUsd,
     stock: input.stock,
     minOrder: input.minOrder,
-    deliveryMethod: input.deliveryMethod.trim(),
-    deliveryTime: input.deliveryTime.trim(),
+    deliveryMethod: withoutInstant(input.deliveryMethod, "Face-to-Face Trade"),
+    deliveryTime: deliveryWindow(input.deliveryTime),
     screenshots: httpsShots(input.screenshots),
-    spec: input.spec,
+    spec: cleanSpec(input.spec),
     paused: false,
     createdAt: new Date().toISOString(),
   };
@@ -820,10 +835,10 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
       region: input.region?.trim() ?? existing?.region ?? "",
       language: input.language?.trim() ?? existing?.language ?? "",
       rank: input.rank?.trim() ?? existing?.rank ?? "",
-      availability: input.availability?.trim() ?? existing?.availability ?? "",
+      availability: deliveryWindow(input.availability, existing?.availability || "Within 24 hours"),
       screenshots: httpsShots(input.screenshots ?? existing?.screenshots),
       privateNote: input.privateNote?.trim() ?? existing?.privateNote ?? "",
-      spec: input.spec ?? existing?.spec,
+      spec: cleanSpec(input.spec ?? existing?.spec),
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
@@ -1337,10 +1352,10 @@ export async function saveBoostListing(
       targetRank: input.targetRank?.trim() ?? "",
       service: input.service.trim(),
       description: input.description?.trim() ?? "",
-      eta: boostEta(input.eta),
+      eta: deliveryWindow(input.eta),
       screenshots: httpsShots(input.screenshots),
-      privateNote: input.privateNote?.trim() ?? "",
-      spec: input.spec,
+      privateNote: "",
+      spec: cleanSpec(input.spec),
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };

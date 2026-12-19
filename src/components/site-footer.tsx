@@ -7,7 +7,7 @@ import { games } from "@/lib/catalog";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#0f1115]">
+    <footer className="border-t border-white/10 bg-[#0f1115] pb-20 md:pb-0">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLogo variant="lockup" alt="Boostersforyou" className="h-8 w-auto" />

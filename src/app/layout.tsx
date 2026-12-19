@@ -79,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CartProvider>
               <SellerHeartbeat />
               <SiteHeader />
-              <main id="content" className="flex-1 pb-44 md:pb-0">
+              <main id="content" className="flex-1 pb-20 md:pb-0">
                 {children}
               </main>
               <SiteFooter />

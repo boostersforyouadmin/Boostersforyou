@@ -10,12 +10,14 @@ export function GameCard({
   href = `/games/${slug}`,
   primary,
   secondary,
+  compact = false,
 }: {
   slug: string;
   name: string;
   href?: string;
   primary?: ReactNode;
   secondary?: ReactNode;
+  compact?: boolean;
 }) {
   const art = realArt(slug);
   const hero = art.hero?.path ?? `/art/${slug}.jpg`;
@@ -45,10 +47,21 @@ export function GameCard({
           </span>
         ) : null}
       </span>
-      <span className="block min-w-0 px-3 py-3">
-        <span className="line-clamp-2 text-sm leading-snug font-extrabold text-[#f4f7f8]">{name}</span>
-        <span className="mt-1 block min-h-5 truncate text-sm text-[#c5ced6]">{primary}</span>
-        <span className="block min-h-5 truncate text-sm text-[#c5ced6]">{secondary}</span>
+      <span className={`relative block min-w-0 ${compact ? "px-2 py-2" : "px-3 py-3"}`}>
+        <span className={`line-clamp-2 font-extrabold text-[#f4f7f8] ${compact ? "pr-4 text-xs leading-snug sm:text-sm" : "text-sm leading-snug"}`}>{name}</span>
+        {compact ? (
+          <span className="mt-1 block truncate text-[11px] text-[#94a3b8]">{primary}</span>
+        ) : (
+          <>
+            <span className="mt-1 block min-h-5 truncate text-sm text-[#c5ced6]">{primary}</span>
+            <span className="block min-h-5 truncate text-sm text-[#c5ced6]">{secondary}</span>
+          </>
+        )}
+        {compact ? (
+          <span className="pointer-events-none absolute top-2 right-2 text-[#22d3ee] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+            →
+          </span>
+        ) : null}
       </span>
     </Link>
   );

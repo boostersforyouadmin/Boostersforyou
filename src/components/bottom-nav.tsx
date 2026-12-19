@@ -1,57 +1,76 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Coins, Gamepad2, GraduationCap, House, ShoppingCart, Users } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Compass, MessageCircle, Search, Store, UserRound } from "lucide-react";
 
-import { useCart } from "@/lib/cart";
+import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
+import { useAuth } from "@/lib/auth";
 
 const items = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/games", label: "Boosting", icon: Gamepad2 },
-  { href: "/accounts", label: "Accounts", icon: Users },
-  { href: "/currency", label: "Currency", icon: Coins },
-  { href: "/coaching", label: "Coaching", icon: GraduationCap },
-  { href: "/cart", label: "Cart", icon: ShoppingCart },
-];
+  { id: "explore", label: "Explore", icon: Compass },
+  { id: "search", label: "Search", icon: Search },
+  { id: "sell", label: "Sell", icon: Store },
+  { id: "messages", label: "Messages", icon: MessageCircle },
+  { id: "profile", label: "Profile", icon: UserRound },
+] as const;
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { count } = useCart();
+  const router = useRouter();
+  const { user, ready } = useAuth();
+  const unread = useUnreadCount();
+
+  function focusSearch() {
+    const input = [...document.querySelectorAll<HTMLInputElement>("[data-home-search]")].find((item) => item.offsetParent !== null);
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ block: "center" });
+      return;
+    }
+    router.push("/?focus=search");
+  }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0f1115] md:hidden" aria-label="Mobile">
-      <ul className="grid grid-cols-6">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0f1115] pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Mobile">
+      <ul className="grid grid-cols-5">
         {items.map((item) => {
-          const active =
-            item.href === "/cart"
-              ? pathname.startsWith("/cart") || pathname.startsWith("/checkout")
-              : item.href === "/games"
-                ? pathname.startsWith("/games")
-                : item.href === "/accounts"
-                  ? pathname.startsWith("/accounts")
-                  : item.href === "/currency"
-                    ? pathname.startsWith("/currency")
-                    : item.href === "/coaching"
-                      ? pathname.startsWith("/coaching")
-                      : pathname === "/";
           const Icon = item.icon;
+          const active =
+            item.id === "explore"
+              ? pathname === "/"
+              : item.id === "sell"
+                ? pathname.startsWith("/seller")
+                : item.id === "messages"
+                  ? pathname.startsWith("/messages")
+                  : item.id === "profile"
+                    ? pathname.startsWith("/account") || pathname.startsWith("/sign-in")
+                    : false;
+          const className = `flex w-full flex-col items-center gap-1 px-0.5 py-2 text-[10px] leading-none font-medium ${active ? "text-[#22d3ee]" : "text-[#8b98a5]"}`;
+          const body = (
+            <>
+              <span className="relative">
+                <Icon className="size-5" />
+                {item.id === "messages" ? (
+                  <span className="absolute -top-1.5 -right-2">
+                    <UnreadBadge count={unread} />
+                  </span>
+                ) : null}
+              </span>
+              {item.label}
+            </>
+          );
           return (
-            <li key={item.label}>
-              <Link
-                href={item.href}
-                className={`flex flex-col items-center gap-1 px-0.5 py-2 text-[10px] leading-none font-medium ${active ? "text-[#22d3ee]" : "text-[#8b98a5]"}`}
-              >
-                <span className="relative">
-                  <Icon className="size-5" />
-                  {item.href === "/cart" && count > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 rounded-full bg-[#22d3ee] px-1 text-[0.6rem] font-bold text-[#041316]">
-                      {count}
-                    </span>
-                  ) : null}
-                </span>
-                {item.label}
-              </Link>
+            <li key={item.id}>
+              {item.id === "search" ? (
+                <button type="button" onClick={focusSearch} className={className}>
+                  {body}
+                </button>
+              ) : (
+                <Link href={item.id === "explore" ? "/" : item.id === "sell" ? "/seller/new" : item.id === "messages" ? "/messages" : !ready || user ? "/account" : "/sign-in"} className={className}>
+                  {body}
+                </Link>
+              )}
             </li>
           );
         })}

@@ -323,7 +323,7 @@ function ProtectionStrip({ kind }: { kind: MarketOffer["kind"] }) {
     <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
       <h2 className="text-sm font-bold text-[#f4f7f8]">Buyer protection</h2>
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">Escrow holds payment until the order is confirmed</li>
+        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">Boostersforyou holds payment until the order is confirmed</li>
         <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">{hold}</li>
         <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">24/7 support if something goes wrong</li>
       </ul>

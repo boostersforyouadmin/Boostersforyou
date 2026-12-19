@@ -130,7 +130,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
             <h2 className="text-sm font-bold text-[#f4f7f8]">Trust & protection</h2>
             <ul className="mt-3 space-y-2">
               {[
-                "Escrow protected payments",
+                "Boostersforyou holds payment until delivery",
                 "7-day payout hold on Accounts",
                 "24h / confirmation payout on Boosting, Currency & Coaching",
                 "Native buyer–seller messaging",

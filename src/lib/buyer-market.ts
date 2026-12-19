@@ -4,9 +4,10 @@ import { games, getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
-import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
+import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import { getGameSchema, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { dedupeOfferChips } from "@/lib/offer-chips";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
 
@@ -37,6 +38,8 @@ export type MarketCard = {
   priceNote: string | null;
   href: string;
   seller: OfferSeller | null;
+  createdAt?: string;
+  art?: string;
 };
 
 export type MarketOffer = MarketCard & {
@@ -63,7 +66,19 @@ export type SellerProfile = {
   presence: PresenceStatus;
   lastSeenLabel: string | null;
   reviewCount: number;
-  groups: { gameSlug: string; gameName: string; art: string; offers: MarketCard[] }[];
+  positiveRate: number | null;
+  memberSince: string | null;
+  bio: string | null;
+  reviews: SellerReview[];
+  groups: { gameSlug: string; gameName: string; art: string; logo: string | null; offers: MarketCard[] }[];
+};
+
+export type SellerReview = {
+  id: string;
+  rating: number;
+  body: string;
+  createdAt: string;
+  gameName: string | null;
 };
 
 const kindLabel: Record<OfferKind, string> = {
@@ -101,13 +116,21 @@ function initials(name: string) {
 
 function tenure(iso: string | undefined) {
   if (!iso) return null;
-  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
-  if (!Number.isFinite(days) || days < 0) return null;
-  if (days < 30) return days <= 1 ? "On the site 1 day" : `On the site ${days} days`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return months === 1 ? "On the site 1 month" : `On the site ${months} months`;
-  const years = Math.floor(months / 12);
-  return years === 1 ? "On the site 1 year" : `On the site ${years} years`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date);
+  return `On Boostersforyou since ${label}`;
+}
+
+function profileStats(store: Store, email: string) {
+  const records = (["currency", "accounts", "boosting", "coaching"] as const).map((category) => sellerFeeRecord(store, email, category));
+  const completed = records.reduce((sum, record) => sum + record.completedSales, 0);
+  let rated = 0;
+  for (const record of records) {
+    if (record.completedSales <= 0) continue;
+    rated += record.positiveRate > 0 ? record.completedSales / record.positiveRate : record.completedSales;
+  }
+  return { completed, positiveRate: rated === 0 ? 0 : completed / rated };
 }
 
 function gameName(slug: string) {
@@ -219,7 +242,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
     const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
-    const chips = [...new Set([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))))];
+    const chips = dedupeOfferChips([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)]);
     cards.push({
       id: listing.id,
       kind: "currency",
@@ -236,6 +259,8 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceNote: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
       href: `/offers/currency/${listing.id}`,
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
+      createdAt: listing.createdAt,
+      art: gameArt(listing.gameSlug),
     });
   }
   for (const listing of store.accountListings ?? []) {
@@ -248,7 +273,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [...new Set([...[listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod].filter((item): item is string => Boolean(item && item.trim())), ...specSummary(listing.spec)])],
+      chips: dedupeOfferChips([listing.platform, listing.region, listing.rank, listing.deliveryMode === "instant" || /^instant(\s+delivery)?$/i.test((listing.deliveryMethod ?? "").trim()) ? "Instant delivery" : listing.deliveryMethod, ...specSummary(listing.spec)], true),
       deliveries: deliveryParts(listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryMethod, listing.deliveryEta),
       server: listing.region,
       service: "Accounts",
@@ -258,6 +283,8 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceNote: null,
       href: `/offers/accounts/${listing.id}`,
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
+      createdAt: listing.createdAt,
+      art: gameArt(listing.gameSlug),
     });
   }
   for (const listing of store.coachingListings ?? []) {
@@ -270,7 +297,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [...new Set([...["Coaching", listing.region, listing.language, listing.rank].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))), ...specSummary(listing.spec).filter((item) => !/^instant(\s+delivery)?$/i.test(item.trim()))])],
+      chips: dedupeOfferChips(["Coaching", listing.region, listing.language, listing.rank, ...specSummary(listing.spec)]),
       deliveries: deliveryParts(listing.availability),
       server: null,
       service: "Coaching",
@@ -280,6 +307,8 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceNote: "per session",
       href: `/offers/coaching/${listing.id}`,
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
+      createdAt: listing.createdAt,
+      art: gameArt(listing.gameSlug),
     });
   }
   for (const listing of store.boostListings ?? []) {
@@ -293,7 +322,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: [...new Set([...[listing.server, listing.service, rank, listing.eta].filter((item): item is string => Boolean(item && item.trim() && !/^instant(\s+delivery)?$/i.test(item.trim()))), ...specSummary(listing.spec).filter((item) => !/^instant(\s+delivery)?$/i.test(item.trim()))])],
+      chips: dedupeOfferChips([listing.server, listing.service, rank, listing.eta, ...specSummary(listing.spec)]),
       deliveries: deliveryParts(listing.eta),
       server: listing.server,
       service: listing.service,
@@ -302,6 +331,8 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceFrom: false,
       priceNote: null,
       href: `/offers/boosting/${listing.id}`,
+      createdAt: listing.createdAt,
+      art: gameArt(listing.gameSlug),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }
@@ -533,25 +564,33 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
       ...(store.boostListings ?? []).filter((item) => item.sellerEmail === email).map((item) => item.sellerName),
     ].filter((name) => name && !name.includes("@"));
     const name = names[0] || "Seller";
-    const stats = combinedSellerStats(store, email);
+    const stats = profileStats(store, email);
     const sells = [...new Set(applications.filter((item) => item.status === "approved").map((item) => deskLabel[item.desk ?? "currency"]))];
     const offers = listingCards(store, undefined, presence).filter((item) => item.seller?.id === id);
     const slugs = [...new Set(offers.map((item) => item.gameSlug))];
+    const joined = applications.map((item) => item.createdAt).filter(Boolean).sort()[0] ?? null;
+    const bio = applications.map((item) => item.experience?.trim()).find((item) => item && !item.includes("@") && !/^seller signup\./i.test(item)) ?? null;
+    const reviews: SellerReview[] = [];
     return {
       id,
       name,
       initials: initials(name),
-      tenure: tenure(applications.map((item) => item.createdAt).sort()[0]),
+      tenure: tenure(joined ?? undefined),
       sells,
       completed: stats.completed,
       positiveLabel: positiveLabel(stats.completed, stats.positiveRate),
+      positiveRate: stats.completed > 0 ? stats.positiveRate : null,
       presence: describePresence(presence.get(email) ?? null).status,
       lastSeenLabel: describePresence(presence.get(email) ?? null).lastSeenLabel,
-      reviewCount: 0,
+      reviewCount: reviews.length,
+      memberSince: joined,
+      bio,
+      reviews,
       groups: slugs.map((slug) => ({
         gameSlug: slug,
         gameName: gameName(slug),
         art: gameArt(slug),
+        logo: realArt(slug).logo?.path ?? null,
         offers: offers.filter((item) => item.gameSlug === slug),
       })),
     };

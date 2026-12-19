@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
-import { OfferCard } from "@/components/offer-card";
+import { GameOfferCard } from "@/components/game-offer-card";
+import { GamePageHelp } from "@/components/game-page-help";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
@@ -249,7 +250,7 @@ function OfferBoardInner({
           </ScrollFade>
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
             <p className="font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers…"}</p>
-            <p className="text-right text-[#8b98a5]">List price, with no sale applied</p>
+            <p className="text-right text-xs font-semibold text-[#22d3ee]">Every order is covered by Buyer Protection</p>
           </div>
         </div>
       </div>
@@ -277,9 +278,9 @@ function OfferBoardInner({
             </div>
           </div>
         ) : null}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visible.slice(0, shown).map((offer) => (
-            <OfferCard key={offer.id} offer={offer} />
+            <GameOfferCard key={`${offer.kind}-${offer.id}`} offer={offer} />
           ))}
         </div>
         {visible.length > shown ? (
@@ -287,6 +288,7 @@ function OfferBoardInner({
             Show more
           </button>
         ) : null}
+        <GamePageHelp />
       </div>
     </div>
   );

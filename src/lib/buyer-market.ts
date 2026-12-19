@@ -40,6 +40,9 @@ export type MarketCard = {
   seller: OfferSeller | null;
   createdAt?: string;
   art?: string;
+  specs?: { label: string; value: string }[];
+  priceCaption?: string | null;
+  nextRun?: string | null;
 };
 
 export type MarketOffer = MarketCard & {
@@ -187,8 +190,14 @@ function siteCards(gameSlug: string): MarketCard[] {
         priceAud: null,
         priceFrom: price != null && !service.fixedPrice,
         priceNote: null,
+        priceCaption: price != null && !service.fixedPrice ? "from" : "total",
         href: `/games/${gameSlug}/${service.slug}`,
         seller: null,
+        specs: cardSpecs([
+          ["SERVICE", category.name],
+          ["START", service.estimate],
+          ["REGION", service.regions.length === 1 ? service.regions[0] : null],
+        ]),
       };
     });
   }
@@ -212,8 +221,13 @@ function siteCards(gameSlug: string): MarketCard[] {
         priceAud: service.exampleFromAud,
         priceFrom: true,
         priceNote: null,
+        priceCaption: "from",
         href: `/games/${gameSlug}/${service.slug}`,
         seller: null,
+        specs: cardSpecs([
+          ["SERVICE", service.category],
+          ["UNIT", service.unit],
+        ]),
       },
     ];
   });
@@ -228,6 +242,29 @@ function isDeliveryLabel(value: string) {
   if (/^within\b/i.test(value)) return true;
   if (/\d+\s*[–-]\s*\d+\s*days/i.test(value)) return true;
   return /mail|face-to-face|auction|escrow|courier|gift|trade/i.test(value);
+}
+
+function cardSpecs(rows: Array<[string, string | null | undefined]>, allowInstant = false) {
+  const specs: { label: string; value: string }[] = [];
+  const seen = new Set<string>();
+  for (const [label, value] of rows) {
+    const text = (value ?? "").trim();
+    if (!text || text === "—" || text === "-") continue;
+    if (!allowInstant && /^instant(\s+delivery)?$/i.test(text)) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    specs.push({ label, value: text });
+    if (specs.length === 4) break;
+  }
+  return specs;
+}
+
+function nextRaidRun(runs: { startUtc: string; openSlots: number }[] | undefined) {
+  const upcoming = (runs ?? [])
+    .filter((run) => run.openSlots > 0 && Date.parse(run.startUtc) > Date.now())
+    .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
+  return upcoming[0]?.startUtc ?? null;
 }
 
 function deliveryParts(...values: Array<string | undefined>) {
@@ -257,7 +294,14 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceAud: null,
       priceFrom: false,
       priceNote: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
+      priceCaption: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
       href: `/offers/currency/${listing.id}`,
+      specs: cardSpecs([
+        ["SERVER", listing.spec?.realm ? `${listing.spec.realm}${listing.spec.realmType ? ` (${listing.spec.realmType})` : ""}` : listing.server],
+        ["FACTION", listing.faction || listing.spec?.faction],
+        ["DELIVERY", listing.deliveryMethod],
+        ["STOCK", String(listing.stock)],
+      ]),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
       createdAt: listing.createdAt,
       art: gameArt(listing.gameSlug),
@@ -281,7 +325,17 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceAud: null,
       priceFrom: false,
       priceNote: null,
+      priceCaption: "total",
       href: `/offers/accounts/${listing.id}`,
+      specs: cardSpecs([
+        ["PLATFORM", listing.platform || listing.spec?.platform],
+        ["REGION", listing.region || listing.spec?.region],
+        ["RANK", listing.rank],
+        listing.deliveryMode === "instant" || /^instant(\s+delivery)?$/i.test((listing.deliveryMethod ?? "").trim())
+          ? ["INSTANT DELIVERY", "Yes"]
+          : ["DELIVERY", listing.deliveryEta || listing.deliveryMethod],
+        ["STOCK", String(listing.stock ?? 1)],
+      ], true),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
       createdAt: listing.createdAt,
       art: gameArt(listing.gameSlug),
@@ -305,7 +359,15 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceAud: null,
       priceFrom: false,
       priceNote: "per session",
+      priceCaption: "per session",
       href: `/offers/coaching/${listing.id}`,
+      specs: cardSpecs([
+        ["REGION", listing.region || listing.spec?.region],
+        ["LANGUAGE", listing.language],
+        ["RANK", listing.rank],
+        ["FORMAT", listing.spec?.coachingFormat || "Live session"],
+        ["START", listing.availability],
+      ]),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
       createdAt: listing.createdAt,
       art: gameArt(listing.gameSlug),
@@ -316,6 +378,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (!supportsCategory(listing.gameSlug, "boosting")) continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const rank = listing.currentRank && listing.targetRank ? `${listing.currentRank} to ${listing.targetRank}` : "";
+    const nextRun = nextRaidRun(listing.spec?.raidRuns);
     cards.push({
       id: listing.id,
       kind: "boosting",
@@ -330,9 +393,19 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceAud: null,
       priceFrom: false,
       priceNote: null,
+      priceCaption: nextRun ? "from / run" : "total",
       href: `/offers/boosting/${listing.id}`,
       createdAt: listing.createdAt,
       art: gameArt(listing.gameSlug),
+      nextRun,
+      specs: cardSpecs([
+        ["SERVER", listing.spec?.realm ? `${listing.spec.realm}${listing.spec.realmType ? ` (${listing.spec.realmType})` : ""}` : listing.server],
+        ["MODE", listing.spec?.playMode],
+        ["START", listing.eta],
+        nextRun ? ["NEXT RUN", nextRun] : ["LOOT", listing.spec?.lootOption],
+        ["RANK", rank],
+        ["SERVICE", listing.service],
+      ]),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
     });
   }

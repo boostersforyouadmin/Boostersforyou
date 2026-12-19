@@ -71,8 +71,9 @@ async function priceOne(item: CartPriceRef): Promise<{ ok: true; line: PricedLin
       const listing = (store.boostListings ?? []).find((row) => row.id === item.listingId && !row.paused);
       if (!listing) return null;
       const run = item.raidRunId ? listing.spec?.raidRuns?.find((row) => row.id === item.raidRunId) : undefined;
-      if (item.raidRunId && (!run || run.openSlots < 1)) return null;
-      return { label: run ? `${listing.title} · ${run.raidName}` : listing.title, usd: run ? run.pricePerSlotUsd : listing.priceUsd };
+      const slots = run ? Math.floor(item.amount ?? 1) : 1;
+      if (item.raidRunId && (!run || !Number.isInteger(slots) || slots < 1 || run.openSlots < slots || Date.parse(run.startUtc) <= Date.now())) return null;
+      return { label: run ? `${listing.title} · ${run.raidName}` : listing.title, usd: run ? run.pricePerSlotUsd * slots : listing.priceUsd };
     }
     const listing = store.listings.find((row) => row.id === item.listingId && !row.paused);
     if (!listing) return null;

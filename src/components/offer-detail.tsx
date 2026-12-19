@@ -2,15 +2,25 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ShoppingCart } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Price } from "@/components/price";
-import { SellerStatus } from "@/components/seller-status";
 import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+import { usdToAud } from "@/lib/currency";
 import { sellerMessageHref } from "@/lib/message-link";
 import type { MarketOffer } from "@/lib/buyer-market";
 import { checkoutQuote, type BuyerPaymentMethod } from "@/lib/marketplace-config";
+import type { RaidRun } from "@/lib/game-schemas";
+
+const kindBadge: Record<MarketOffer["kind"], string> = {
+  boosting: "BOOSTING",
+  accounts: "ACCOUNTS",
+  currency: "CURRENCY",
+  coaching: "COACHING",
+};
 
 export function OfferDetail({ kind, id }: { kind: string; id: string }) {
   const [offer, setOffer] = useState<MarketOffer | null | undefined>(undefined);
@@ -33,71 +43,341 @@ export function OfferDetail({ kind, id }: { kind: string; id: string }) {
   if (offer === undefined) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">Loading offer…</p>;
   if (!offer) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">That offer is not available.</p>;
 
+  return <OfferView offer={offer} />;
+}
+
+function OfferView({ offer }: { offer: MarketOffer }) {
+  const runs = offer.raidRuns ?? [];
+  const [raidRunId, setRaidRunId] = useState(runs[0]?.id ?? "");
+  const selectedRun = runs.find((run) => run.id === raidRunId) ?? runs[0];
+  const fields = populatedFields(offer.fields);
+  const chips = heroChips(offer, fields);
+
+  useEffect(() => {
+    if (!raidRunId && runs[0]) setRaidRunId(runs[0].id);
+  }, [raidRunId, runs]);
+
   return (
-    <article className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1.4fr)_360px]">
-      <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-        <p className="text-sm text-[#c5ced6]">
-          <Link href="/games" className="text-[#22d3ee]">
-            Games
-          </Link>
-          <span aria-hidden="true"> / </span>
-          <Link href={`/games/${offer.gameSlug}`} className="text-[#22d3ee]">
-            {offer.gameName}
-          </Link>
-          <span aria-hidden="true"> / </span>
-          {offer.title}
-        </p>
-        <div className="relative mt-4 h-40 overflow-hidden rounded-xl">
-          <Image src={offer.art} alt="" fill sizes="720px" className="object-cover" />
-        </div>
-        <p className="mt-4 text-xs font-bold tracking-[0.16em] text-[#22d3ee] uppercase">{offer.kind}</p>
-        <h1 className="mt-1 text-3xl font-extrabold text-white">{offer.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-[#c5ced6]">{offer.detail}</p>
-        {offer.screenshots && offer.screenshots.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {offer.screenshots.map((src) => (
-              <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-white/10">
-                <img src={src} alt="" className="h-24 w-full object-cover" />
-              </a>
-            ))}
+    <article className="bg-[#0f1115] text-[#f4f7f8]">
+      <section className="relative isolate min-h-[280px] overflow-hidden">
+        <Image src={offer.art} alt="" fill sizes="100vw" priority className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0f1115] via-[#0f1115]/80 to-[#0f1115]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1115] via-transparent to-[#0f1115]/40" />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 lg:flex-row lg:items-start lg:justify-between lg:py-10">
+          <div className="min-w-0 max-w-3xl">
+            <p className="text-sm text-[#c5ced6]">
+              <Link href="/games" className="text-[#22d3ee]">
+                Games
+              </Link>
+              <span aria-hidden="true"> / </span>
+              <Link href={`/games/${offer.gameSlug}`} className="text-[#22d3ee]">
+                {offer.gameName}
+              </Link>
+              <span aria-hidden="true"> / </span>
+              <span className="text-[#f4f7f8]">{offer.title}</span>
+            </p>
+            <p className="mt-4 inline-flex rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/10 px-2.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#22d3ee]">
+              {kindBadge[offer.kind]}
+            </p>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#f4f7f8] sm:text-4xl">{offer.title}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#c5ced6]">{summaryLine(offer)}</p>
+            {chips.length > 0 ? (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {chips.map((chip) => (
+                  <li key={chip} className="rounded-full border border-white/10 bg-[#171a21]/80 px-2.5 py-1 text-xs font-semibold text-[#f4f7f8]">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
-        ) : null}
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {offer.fields.map((field) => (
-            <div key={field.label} className="rounded-xl bg-[#10141b] px-3 py-2">
-              <p className="text-[11px] font-bold tracking-wide text-[#8b98a5] uppercase">{field.label}</p>
-              <p className="mt-1 text-sm font-semibold text-white">{field.value}</p>
-            </div>
-          ))}
+          {offer.seller ? <SellerCard seller={offer.seller} kind={offer.kind} listingId={offer.id} /> : null}
         </div>
       </section>
-      <div className="space-y-3">
-        <BuyPanel offer={offer} />
-        {offer.seller ? <SoldBy seller={offer.seller} kind={offer.kind} listingId={offer.id} /> : null}
+
+      <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start">
+        <div className="space-y-4">
+          {runs.length > 0 ? <RaidSchedule runs={runs} selectedId={selectedRun?.id ?? ""} onSelect={setRaidRunId} /> : null}
+          {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
+          <DescriptionCard offer={offer} fields={fields} />
+          {offer.screenshots && offer.screenshots.length > 0 ? (
+            <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+              <h2 className="text-sm font-bold text-[#f4f7f8]">Screenshots</h2>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {offer.screenshots.map((src) => (
+                  <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-white/10">
+                    <img src={src} alt="" className="h-24 w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          <HowItWorks kind={offer.kind} />
+          <ProtectionStrip kind={offer.kind} />
+        </div>
+        <div className="space-y-3 lg:sticky lg:top-24">
+          <BuyPanel offer={offer} selectedRun={selectedRun} onSelectRun={setRaidRunId} />
+          <TrustCard kind={offer.kind} />
+        </div>
       </div>
     </article>
   );
 }
 
-function BuyPanel({ offer }: { offer: MarketOffer }) {
+function SellerCard({ seller, kind, listingId }: { seller: NonNullable<MarketOffer["seller"]>; kind: string; listingId: string }) {
+  const initials = seller.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  const rating = seller.positiveLabel?.replace(" positive", "") ?? null;
+  const stats = seller.completed > 0 || rating ? `★ ${rating ?? "New"} · ${seller.completed} orders` : "New seller · 0 orders";
+  const online = seller.presence === "online";
+
+  return (
+    <aside className="w-full shrink-0 rounded-xl border border-white/10 bg-[#171a21]/85 p-4 backdrop-blur-md lg:w-[300px]">
+      <div className="flex items-center gap-3">
+        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-[#22d3ee] text-sm font-bold text-[#041316]">
+          {initials || "S"}
+          <span className={`absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-[#171a21] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate font-bold text-[#f4f7f8]">{seller.name}</p>
+            {seller.completed >= 100 ? <span className="rounded-full bg-[#22d3ee]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#22d3ee] uppercase">Top seller</span> : null}
+          </div>
+          <p className="mt-0.5 text-xs text-[#c5ced6]">{stats}</p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link href={sellerMessageHref(seller.id, { kind, id: listingId })} className="flex h-9 items-center justify-center rounded-lg bg-[#22d3ee] text-xs font-bold text-[#041316]">
+          Message
+        </Link>
+        <Link href={`/sellers/${seller.id}`} className="flex h-9 items-center justify-center rounded-lg border border-white/15 text-xs font-bold text-[#f4f7f8]">
+          Profile
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+function RaidSchedule({ runs, selectedId, onSelect }: { runs: RaidRun[]; selectedId: string; onSelect: (id: string) => void }) {
+  const zone = useLocalZone();
+  const [day, setDay] = useState("");
+  const [difficulty, setDifficulty] = useState("All");
+  const [loot, setLoot] = useState("All");
+
+  const days = useMemo(() => groupDays(runs, zone), [runs, zone]);
+  const difficulties = useMemo(() => unique(runs.map((run) => run.difficulty)), [runs]);
+  const lootTypes = useMemo(() => unique(runs.map((run) => run.lootType)), [runs]);
+  const activeDay = days.some((item) => item.key === day) ? day : (days[0]?.key ?? "");
+  const dayRuns = runs.filter((run) => localParts(run.startUtc, zone).dayKey === activeDay && (difficulty === "All" || run.difficulty === difficulty) && (loot === "All" || run.lootType === loot));
+  const morning = dayRuns.filter((run) => localParts(run.startUtc, zone).hour < 17).sort(byStart);
+  const evening = dayRuns.filter((run) => localParts(run.startUtc, zone).hour >= 17).sort(byStart);
+
+  useEffect(() => {
+    if (!activeDay) return;
+    const visible = runs.filter((run) => localParts(run.startUtc, zone).dayKey === activeDay && (difficulty === "All" || run.difficulty === difficulty) && (loot === "All" || run.lootType === loot));
+    if (visible.length > 0 && !visible.some((run) => run.id === selectedId)) onSelect(visible[0].id);
+  }, [activeDay, difficulty, loot, onSelect, runs, selectedId, zone]);
+
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-extrabold text-[#f4f7f8]">Raid schedule</h2>
+        <p className="text-xs text-[#94a3b8]">Times shown in {zone}</p>
+      </div>
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        {days.map((item) => {
+          const active = item.key === activeDay;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setDay(item.key)}
+              className={`shrink-0 rounded-xl border px-3 py-2 text-left text-xs font-bold ${active ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/10 bg-[#10141b] text-[#c5ced6]"}`}
+            >
+              {item.label} · {item.count} {item.count === 1 ? "run" : "runs"}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <FilterPill label="All" active={difficulty === "All" && loot === "All"} onClick={() => { setDifficulty("All"); setLoot("All"); }} />
+        {difficulties.map((item) => (
+          <FilterPill key={`d-${item}`} label={item} active={difficulty === item} onClick={() => setDifficulty(item)} />
+        ))}
+        {lootTypes.map((item) => (
+          <FilterPill key={`l-${item}`} label={item} active={loot === item} onClick={() => setLoot(item)} />
+        ))}
+      </div>
+      {morning.length > 0 ? <SlotGroup title="Morning & Afternoon" runs={morning} zone={zone} selectedId={selectedId} onSelect={onSelect} /> : null}
+      {evening.length > 0 ? <SlotGroup title="Evening & Night" runs={evening} zone={zone} selectedId={selectedId} onSelect={onSelect} /> : null}
+      {dayRuns.length === 0 ? <p className="mt-4 text-sm text-[#c5ced6]">No runs match these filters on this day.</p> : null}
+    </section>
+  );
+}
+
+function SlotGroup({ title, runs, zone, selectedId, onSelect }: { title: string; runs: RaidRun[]; zone: string; selectedId: string; onSelect: (id: string) => void }) {
+  return (
+    <div className="mt-4">
+      <h3 className="text-xs font-bold tracking-wide text-[#94a3b8] uppercase">{title}</h3>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {runs.map((run) => {
+          const selected = run.id === selectedId;
+          const when = localParts(run.startUtc, zone);
+          return (
+            <button
+              key={run.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onSelect(run.id)}
+              className={`rounded-xl border px-3 py-3 text-left ${selected ? "border-[#22d3ee] bg-[#22d3ee]/10 ring-2 ring-[#22d3ee]" : "border-white/10 bg-[#10141b]"}`}
+            >
+              <span className="block text-base font-extrabold text-[#f4f7f8]">{when.timeLabel}</span>
+              <span className="mt-1 inline-flex rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-semibold text-[#c5ced6]">
+                {run.difficulty} · {run.lootType}
+              </span>
+              <span className="mt-2 flex items-center justify-between text-xs text-[#c5ced6]">
+                <span>
+                  {run.openSlots} open {run.openSlots === 1 ? "slot" : "slots"}
+                </span>
+                <span className="font-bold text-[#f4f7f8]">
+                  <Price usd={run.pricePerSlotUsd} />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FilterPill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${active ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/10 text-[#c5ced6]"}`}>
+      {label}
+    </button>
+  );
+}
+
+function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <h2 className="text-lg font-extrabold text-[#f4f7f8]">Specifications</h2>
+      <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+        {fields.map((field) => (
+          <div key={`${field.label}-${field.value}`} className="rounded-xl bg-[#10141b] px-3 py-2">
+            <dt className="text-[11px] font-bold tracking-wide text-[#94a3b8] uppercase">{field.label}</dt>
+            <dd className="mt-1 text-sm font-semibold text-[#f4f7f8]">{field.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function DescriptionCard({ offer, fields }: { offer: MarketOffer; fields: { label: string; value: string }[] }) {
+  const included = includedItems(offer, fields);
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <h2 className="text-lg font-extrabold text-[#f4f7f8]">Offer description</h2>
+      <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#c5ced6]">{offer.detail}</p>
+      <h3 className="mt-4 text-sm font-bold text-[#f4f7f8]">What&apos;s included</h3>
+      <ul className="mt-2 space-y-2">
+        {included.map((item) => (
+          <li key={item} className="flex gap-2 text-sm text-[#c5ced6]">
+            <span className="mt-0.5 text-[#22d3ee]" aria-hidden="true">
+              ✓
+            </span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function HowItWorks({ kind }: { kind: MarketOffer["kind"] }) {
+  const steps = howSteps(kind);
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <h2 className="text-lg font-extrabold text-[#f4f7f8]">How it works</h2>
+      <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <li key={step} className="rounded-xl bg-[#10141b] px-3 py-3">
+            <p className="text-xs font-bold text-[#22d3ee]">{index + 1}</p>
+            <p className="mt-1 text-sm font-semibold text-[#f4f7f8]">{step}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ProtectionStrip({ kind }: { kind: MarketOffer["kind"] }) {
+  const hold = kind === "accounts" ? "7-day payout hold after you confirm delivery" : "24-hour confirmation after delivery";
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <h2 className="text-sm font-bold text-[#f4f7f8]">Buyer protection</h2>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">Escrow holds payment until the order is confirmed</li>
+        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">{hold}</li>
+        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">24/7 support if something goes wrong</li>
+      </ul>
+    </section>
+  );
+}
+
+function TrustCard({ kind }: { kind: MarketOffer["kind"] }) {
+  const lines =
+    kind === "accounts"
+      ? ["Credentials stay private until payment clears.", "You have 7 days after confirmation before the seller is paid.", "Message the seller from this page if login details need a check."]
+      : kind === "currency"
+        ? ["Pay only for the amount you choose.", "Confirm receipt after the in-game trade or mail.", "Unconfirmed orders release after 24 hours."]
+        : kind === "coaching"
+          ? ["Book a live session with this coach.", "Schedule the session in chat after checkout.", "Confirm the session, or it releases after 24 hours."]
+          : ["Pick the option that matches your character.", "Coordinate the start time with your booster in chat.", "Confirm completion, or the order releases after 24 hours."];
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <h2 className="text-sm font-bold text-[#f4f7f8]">Before you order</h2>
+      <ul className="mt-2 space-y-2">
+        {lines.map((line) => (
+          <li key={line} className="text-sm leading-5 text-[#c5ced6]">
+            {line}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; selectedRun?: RaidRun; onSelectRun: (id: string) => void }) {
   const { user } = useAuth();
   const router = useRouter();
-  const [qty, setQty] = useState(offer.currency?.min ?? 1);
-  const [raidRunId, setRaidRunId] = useState(offer.raidRuns?.[0]?.id ?? "");
+  const cart = useCart();
+  const zone = useLocalZone();
+  const minQty = offer.currency?.min ?? 1;
+  const maxQty = offer.currency?.stock ?? selectedRun?.openSlots ?? 1;
+  const step = offer.currency?.min ?? 1;
+  const [qty, setQty] = useState(minQty);
   const [method, setMethod] = useState<BuyerPaymentMethod>("card");
   const [payments, setPayments] = useState<{ payments: boolean; currency: boolean; accounts: boolean } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const selectedRun = offer.raidRuns?.find((run) => run.id === raidRunId);
+  const [added, setAdded] = useState(false);
   const unitPrice = selectedRun?.pricePerSlotUsd ?? offer.priceUsd ?? 0;
-  const total = offer.currency ? (qty / offer.currency.per) * unitPrice : unitPrice;
-  const quote = checkoutQuote(total, method);
+  const subtotal = offer.currency ? (qty / offer.currency.per) * unitPrice : selectedRun ? unitPrice * qty : unitPrice;
+  const quote = checkoutQuote(subtotal, method);
   const closed = offer.buy === "currency" ? payments?.currency === false : offer.buy === "account" ? payments?.accounts === false : false;
   const unavailable = payments ? !payments.payments || closed : false;
+  const needsRun = (offer.raidRuns?.length ?? 0) > 0;
 
   useEffect(() => {
-    if (!raidRunId && offer.raidRuns?.[0]) setRaidRunId(offer.raidRuns[0].id);
-  }, [offer.raidRuns, raidRunId]);
+    setQty((value) => Math.min(Math.max(minQty, value), Math.max(minQty, maxQty)));
+  }, [maxQty, minQty]);
 
   useEffect(() => {
     void fetch("/api/stripe/config")
@@ -108,6 +388,10 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
 
   async function buy() {
     setError("");
+    if (needsRun && !selectedRun) {
+      setError("Choose a raid run.");
+      return;
+    }
     if (unavailable) {
       setError(closed ? "Checkout coming soon" : "Payments coming soon");
       return;
@@ -125,7 +409,7 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
         offer.buy === "currency"
           ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name, method }
           : offer.buy === "boosting"
-            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method, raidRunId: selectedRun?.id }
+            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method, raidRunId: selectedRun?.id, amount: selectedRun ? qty : undefined }
             : offer.buy === "account"
               ? { action: "buy-account", listingId: offer.id, buyerName: user.name, method }
               : { action: "book", listingId: offer.id, buyerName: user.name, method },
@@ -140,29 +424,73 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
     window.location.href = body.url;
   }
 
+  function addToCart() {
+    if (needsRun && !selectedRun) {
+      setError("Choose a raid run.");
+      return;
+    }
+    const slot = selectedRun ? localParts(selectedRun.startUtc, zone) : null;
+    cart.addItem({
+      id: `offer-${offer.kind}-${offer.id}-${selectedRun?.id ?? "base"}-${qty}`,
+      gameSlug: offer.gameSlug,
+      gameName: offer.gameName,
+      serviceSlug: offer.kind,
+      serviceName: offer.title,
+      summary: selectedRun ? `${selectedRun.raidName} · ${selectedRun.difficulty} · ${slot?.dayLabel} ${slot?.timeLabel} · ${qty} ${qty === 1 ? "slot" : "slots"}` : offer.currency ? `${qty} ${offer.currency.perLabel}` : offer.title,
+      amount: qty,
+      region: offer.server ?? "",
+      queue: "",
+      addons: [],
+      exampleAud: usdToAud(subtotal),
+      priceRef: {
+        type: "offer",
+        kind: offer.kind,
+        listingId: offer.id,
+        amount: offer.currency || selectedRun ? qty : undefined,
+        raidRunId: selectedRun?.id,
+      },
+    });
+    setAdded(true);
+  }
+
+  const slotSummary = selectedRun ? localParts(selectedRun.startUtc, zone) : null;
+
   return (
     <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <p className="text-sm text-[#c5ced6]">Price</p>
-      <p className="mt-1 text-4xl font-extrabold text-white">
+      <p className="text-sm text-[#94a3b8]">{needsRun ? "Book your run" : "Order summary"}</p>
+      <p className="mt-1 text-4xl font-extrabold text-[#f4f7f8]">
         <Price usd={quote.totalUsd} />
       </p>
-      <p className="mt-1 text-xs text-[#c5ced6]">
-        Subtotal <Price usd={quote.subtotalUsd} /> · handling <Price usd={quote.handlingFeeUsd} /> · payment fee <Price usd={quote.paymentFeeUsd} />
-      </p>
-      {offer.priceNote ? <p className="mt-1 text-xs text-[#c5ced6]">{offer.priceNote}</p> : null}
-      {offer.raidRuns && offer.raidRuns.length > 0 ? (
-        <div className="mt-3 space-y-2">
-          <p className="text-xs font-bold tracking-wide text-[#8b98a5] uppercase">Raid calendar</p>
-          {offer.raidRuns.map((run) => {
-            const selected = raidRunId === run.id;
-            return (
-              <button key={run.id} type="button" aria-pressed={selected} onClick={() => setRaidRunId(run.id)} className={`block w-full rounded-xl border px-3 py-2 text-left text-sm ${selected ? "border-[#22d3ee] text-white ring-2 ring-[#22d3ee]" : "border-white/10 text-[#c5ced6]"}`}>
-                <span className="block font-semibold text-white">{run.raidName} · {run.difficulty}</span>
-                <span className="block text-xs">{formatRaidWhen(run.startUtc, run.displayTimeZone)} · {run.lootType} · {run.openSlots} open {run.openSlots === 1 ? "slot" : "slots"} · ${run.pricePerSlotUsd} per slot</span>
-              </button>
-            );
-          })}
+      <dl className="mt-3 space-y-1 text-xs text-[#c5ced6]">
+        <div className="flex justify-between gap-3">
+          <dt>Subtotal</dt>
+          <dd>
+            <Price usd={quote.subtotalUsd} />
+          </dd>
         </div>
+        <div className="flex justify-between gap-3">
+          <dt>Handling fee</dt>
+          <dd>
+            <Price usd={quote.handlingFeeUsd} />
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>Payment fee</dt>
+          <dd>
+            <Price usd={quote.paymentFeeUsd} />
+          </dd>
+        </div>
+      </dl>
+      {offer.priceNote ? <p className="mt-2 text-xs text-[#94a3b8]">{offer.priceNote}</p> : null}
+      {selectedRun && slotSummary ? (
+        <button type="button" onClick={() => onSelectRun(selectedRun.id)} className="mt-3 w-full rounded-xl border border-[#22d3ee]/50 bg-[#22d3ee]/10 px-3 py-2 text-left text-xs text-[#f4f7f8]">
+          <span className="block font-bold">
+            {slotSummary.dayLabel} · {slotSummary.timeLabel}
+          </span>
+          <span className="mt-0.5 block text-[#c5ced6]">
+            {selectedRun.raidName} · {selectedRun.difficulty} · {selectedRun.lootType} · {selectedRun.openSlots} open {selectedRun.openSlots === 1 ? "slot" : "slots"}
+          </span>
+        </button>
       ) : null}
       <label className="mt-3 block text-xs text-[#c5ced6]">
         Payment method
@@ -173,69 +501,144 @@ function BuyPanel({ offer }: { offer: MarketOffer }) {
           <option value="google_pay">Google Pay</option>
         </select>
       </label>
-      <div className="mt-4 flex items-center justify-between rounded-xl bg-[#10141b] px-2 py-1">
-        <button type="button" onClick={() => setQty((value) => Math.max(offer.currency?.min ?? 1, value - (offer.currency?.min ?? 1)))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-[#10141b] px-2 py-1">
+        <button type="button" onClick={() => setQty((value) => Math.max(minQty, value - step))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
           −
         </button>
         <span className="text-sm font-bold text-white">{qty}</span>
-        <button
-          type="button"
-          onClick={() => setQty((value) => Math.min(offer.currency?.stock ?? 1, value + (offer.currency?.min ?? 1)))}
-          className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white"
-          aria-label="Increase quantity"
-        >
+        <button type="button" onClick={() => setQty((value) => Math.min(maxQty, value + step))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Increase quantity">
           +
         </button>
       </div>
       <button type="button" onClick={() => void buy()} disabled={busy || unavailable} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:opacity-60">
         {busy ? "Opening checkout…" : unavailable ? (closed ? "Checkout coming soon" : "Payments coming soon") : "Pay now"}
       </button>
+      <button type="button" onClick={addToCart} className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#10141b] text-sm font-bold text-[#f4f7f8]">
+        <ShoppingCart className="size-4" aria-hidden="true" />
+        Add to cart
+      </button>
+      {added ? (
+        <p className="mt-2 text-sm text-[#c5ced6]">
+          Added to cart ✓{" "}
+          <Link href="/cart" className="font-bold text-[#22d3ee]">
+            View cart
+          </Link>
+        </p>
+      ) : null}
       {error ? <p className="mt-3 text-sm text-[#c5ced6]">{error}</p> : null}
     </section>
   );
 }
 
-function formatRaidWhen(startUtc: string, timeZone: string) {
-  const date = new Date(startUtc);
-  if (Number.isNaN(date.getTime())) return startUtc;
-  const zone = timeZone || "UTC";
-  try {
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" }).format(date);
-  } catch {
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" }).format(date);
-  }
+function useLocalZone() {
+  const [zone, setZone] = useState("UTC");
+  useEffect(() => {
+    setZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  }, []);
+  return zone;
 }
 
-function SoldBy({ seller, kind, listingId }: { seller: NonNullable<MarketOffer["seller"]>; kind: string; listingId: string }) {
-  return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <p className="text-[11px] font-bold tracking-[0.16em] text-[#8b98a5]">SOLD BY</p>
-      <Link href={`/sellers/${seller.id}`} className="mt-3 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-[#22d3ee] text-sm font-bold text-[#041316]">
-          {seller.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("")}
-        </span>
-        <span>
-          <span className="block font-bold text-[#22d3ee]">{seller.name}</span>
-          <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
-          <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
-        </span>
-      </Link>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-[#10141b] px-3 py-2">
-          <p className="text-lg font-extrabold text-white">{seller.positiveLabel ? seller.positiveLabel.replace(" positive", "") : "—"}</p>
-          <p className="text-[11px] text-[#c5ced6]">Rating</p>
-        </div>
-        <div className="rounded-xl bg-[#10141b] px-3 py-2">
-          <p className="text-lg font-extrabold text-white">{seller.completed}</p>
-          <p className="text-[11px] text-[#c5ced6]">Completed orders</p>
-        </div>
-      </div>
-      <Link href={`/sellers/${seller.id}`} className="mt-3 flex h-11 items-center justify-center rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
-        View profile
-      </Link>
-      <Link href={sellerMessageHref(seller.id, { kind, id: listingId })} className="mt-2 flex h-11 w-full items-center justify-center rounded-xl border border-white/15 text-sm font-bold text-white">
-        Message seller
-      </Link>
-    </section>
-  );
+function populatedFields(fields: { label: string; value: string }[]) {
+  return fields.filter((field) => {
+    const value = field.value.trim();
+    return value.length > 0 && value !== "—" && value !== "-";
+  });
+}
+
+function heroChips(offer: MarketOffer, fields: { label: string; value: string }[]) {
+  const chips = fields
+    .filter((field) => field.value.trim() && field.value.trim() !== "—" && field.value.trim() !== "-")
+    .filter((field) => offer.kind === "accounts" || !/^instant(\s+delivery)?$/i.test(field.value.trim()))
+    .map((field) => `${field.label} ${field.value}`);
+  return [...new Set(chips)].slice(0, 8);
+}
+
+function summaryLine(offer: MarketOffer) {
+  const text = offer.detail.trim();
+  if (text.length <= 160) return text;
+  const sentence = text.split(/(?<=\.)\s/)[0] ?? text;
+  return sentence.length <= 180 ? sentence : `${text.slice(0, 157).trim()}…`;
+}
+
+function includedItems(offer: MarketOffer, fields: { label: string; value: string }[]) {
+  const value = (label: string) => fields.find((field) => field.label.toLowerCase() === label.toLowerCase())?.value;
+  if (offer.kind === "accounts") {
+    return [
+      offer.instantDelivery ? "Instant delivery of account credentials after payment" : `Manual delivery${value("Delivery") ? ` · ${value("Delivery")}` : ""}`,
+      "Log in, verify the account, and secure it",
+      "Payment stays held for 7 days after you confirm delivery",
+    ];
+  }
+  if (offer.kind === "currency") {
+    return [
+      value("Delivery") ? `Delivery by ${value("Delivery")}` : "In-game trade or mail delivery",
+      offer.currency ? `Minimum order ${offer.currency.min} · ${offer.currency.stock} in stock` : "Amount chosen at checkout",
+      "Confirm receipt to release the seller payout",
+    ];
+  }
+  if (offer.kind === "coaching") {
+    return [
+      value("Format") ? `${value("Format")} with this coach` : "Live coaching session",
+      value("Availability") ? `Availability: ${value("Availability")}` : "Schedule the session in chat",
+      "Confirm the session to release the seller payout",
+    ];
+  }
+  return [
+    offer.playMode ? `${offer.playMode} boost` : "Self-play or piloted boost, as listed",
+    value("ETA") ? `ETA ${value("ETA")}` : "Seller ETA confirmed in chat",
+    "Confirm completion to release the seller payout",
+  ];
+}
+
+function howSteps(kind: MarketOffer["kind"]) {
+  if (kind === "accounts") return ["Purchase & receive credentials", "Log in, verify & secure account", "Confirm delivery (7-day payout protection)"];
+  if (kind === "currency") return ["Choose amount & delivery details", "Receive currency in-game", "Confirm receipt & release payout"];
+  if (kind === "coaching") return ["Book your session", "Schedule & join your coach", "Confirm session & release payout"];
+  return ["Pick your option & book", "Coordinate with your booster in chat", "Confirm completion & release payout"];
+}
+
+function groupDays(runs: RaidRun[], zone: string) {
+  const map = new Map<string, { key: string; label: string; count: number }>();
+  for (const run of [...runs].sort(byStart)) {
+    const parts = localParts(run.startUtc, zone);
+    const current = map.get(parts.dayKey);
+    if (current) current.count += 1;
+    else map.set(parts.dayKey, { key: parts.dayKey, label: parts.dayLabel, count: 1 });
+  }
+  return [...map.values()];
+}
+
+function localParts(startUtc: string, zone: string) {
+  const date = new Date(startUtc);
+  const safeZone = zone || "UTC";
+  const format = (options: Intl.DateTimeFormatOptions) => {
+    try {
+      return new Intl.DateTimeFormat("en-US", { ...options, timeZone: safeZone }).format(date);
+    } catch {
+      return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(date);
+    }
+  };
+  const dayKey = (() => {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: safeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    } catch {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    }
+  })();
+  const hour = Number(format({ hour: "numeric", hourCycle: "h23" }));
+  const normalizedHour = hour === 24 ? 0 : hour;
+  return {
+    dayKey,
+    hour: Number.isFinite(normalizedHour) ? normalizedHour : 0,
+    dayLabel: format({ weekday: "short", month: "short", day: "numeric" }),
+    timeLabel: format({ hour: "numeric", minute: "2-digit" }),
+  };
+}
+
+function unique(values: string[]) {
+  return [...new Set(values.map((value) => value.trim()).filter(Boolean))];
+}
+
+function byStart(a: RaidRun, b: RaidRun) {
+  return Date.parse(a.startUtc) - Date.parse(b.startUtc);
 }

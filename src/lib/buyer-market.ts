@@ -6,7 +6,7 @@ import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-ca
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
-import { getGameSchema, specSummary, supportsCategory, type RaidRun } from "@/lib/game-schemas";
+import { getGameSchema, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
 
@@ -45,6 +45,9 @@ export type MarketOffer = MarketCard & {
   fields: { label: string; value: string }[];
   buy: "currency" | "coaching" | "account" | "boosting";
   currency?: { min: number; stock: number; per: number; perLabel: string };
+  stock?: number;
+  playMode?: string | null;
+  instantDelivery?: boolean;
   screenshots?: string[];
   raidRuns?: RaidRun[];
 };
@@ -108,7 +111,13 @@ function tenure(iso: string | undefined) {
 }
 
 function gameName(slug: string) {
-  return getGameCatalogue(slug)?.name ?? getGame(slug)?.name ?? getCurrency(slug)?.name ?? slug;
+  const known = getGameCatalogue(slug)?.name ?? getGame(slug)?.name ?? getCurrency(slug)?.name ?? getGameSchema(slug)?.name;
+  if (known) return known;
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
 
 function gameArt(slug: string) {
@@ -299,6 +308,58 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   return cards;
 }
 
+function filledValue(value: string | null | undefined) {
+  const text = (value ?? "").trim();
+  if (!text || text === "—" || text === "-") return null;
+  return text;
+}
+
+function offerField(label: string, value: string | null | undefined) {
+  const text = filledValue(value);
+  return text ? { label, value: text } : null;
+}
+
+function withoutInstant(value: string | null | undefined) {
+  const text = filledValue(value);
+  if (!text || /^instant(\s+delivery)?$/i.test(text)) return null;
+  return text;
+}
+
+function specFields(spec: ListingSpec | undefined, seen: Set<string>) {
+  if (!spec) return [];
+  const realm = spec.realm ? `${spec.realm}${spec.realmType ? ` (${spec.realmType})` : ""}` : "";
+  const rows = [
+    offerField("Platform", spec.platform),
+    offerField("Region", spec.region),
+    offerField("Realm", realm),
+    offerField("Ruleset", spec.ruleset),
+    offerField("Data center", spec.dataCenter),
+    offerField("World", spec.world),
+    offerField("Server", spec.server),
+    offerField("League", spec.league),
+    offerField("Faction", spec.faction),
+    offerField("Service", spec.serviceType),
+    offerField("Play mode", spec.playMode),
+    offerField("Current rank", spec.currentRank),
+    offerField("Target rank", spec.targetRank),
+    offerField("Loot", spec.lootOption),
+    offerField("Format", spec.coachingFormat),
+    offerField("Unit", spec.currencyUnit),
+    ...Object.entries(spec.highlights ?? {}).map(([label, value]) => offerField(label, /^instant(\s+delivery)?$/i.test(value.trim()) ? null : value)),
+  ];
+  return rows.filter((row): row is { label: string; value: string } => {
+    if (!row || seen.has(row.label.toLowerCase())) return false;
+    seen.add(row.label.toLowerCase());
+    return true;
+  });
+}
+
+function populatedFields(rows: Array<{ label: string; value: string } | null>, spec?: ListingSpec) {
+  const fields = rows.filter((row): row is { label: string; value: string } => Boolean(row && filledValue(row.value)));
+  const seen = new Set(fields.map((row) => row.label.toLowerCase()));
+  return [...fields, ...specFields(spec, seen)];
+}
+
 function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<string, string>): MarketOffer | null {
   if (kind === "currency") {
     const listing = store.listings.find((item) => item.id === id && !item.paused);
@@ -306,17 +367,20 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     const game = getCurrency(listing.gameSlug);
     const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "currency");
     if (!card) return null;
+    const deliveryMethod = listing.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => item && !/^instant(\s+delivery)?$/i.test(item)).join(", ") || "Trade";
+    const deliveryTime = !listing.deliveryTime || /^instant(\s+delivery)?$/i.test(listing.deliveryTime.trim()) ? "Within 24 hours" : listing.deliveryTime;
     return {
       ...card,
       art: gameArt(listing.gameSlug),
       detail: "The seller delivers this currency. Payment stays held until you confirm it arrived, or for 24 hours after it is marked delivered.",
-      fields: [
-        { label: "Server", value: listing.server },
-        { label: "Faction", value: listing.faction || "Any" },
-        { label: "Delivery", value: `${listing.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => item && !/^instant(\s+delivery)?$/i.test(item)).join(", ") || "Trade"} · ${!listing.deliveryTime || /^instant(\s+delivery)?$/i.test(listing.deliveryTime.trim()) ? "Within 24 hours" : listing.deliveryTime}` },
-        { label: "Stock", value: String(listing.stock) },
-        { label: "Minimum", value: String(listing.minOrder) },
-      ],
+      fields: populatedFields([
+        offerField("Server", listing.server),
+        offerField("Faction", listing.faction),
+        offerField("Delivery", `${deliveryMethod} · ${deliveryTime}`),
+        offerField("Stock", String(listing.stock)),
+        offerField("Minimum", String(listing.minOrder)),
+        offerField("Unit", game?.perLabel),
+      ], listing.spec),
       screenshots: publicShots(listing.screenshots),
       buy: "currency",
       currency: {
@@ -332,23 +396,26 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     if (!listing) return null;
     const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "accounts");
     if (!card || !card.seller) return null;
+    const instant = listing.deliveryMode === "instant" || /^instant(\s+delivery)?$/i.test((listing.deliveryMethod ?? "").trim());
     return {
       ...card,
       art: gameArt(listing.gameSlug),
       detail: listing.description?.trim() || listing.title,
-      fields: [
-        { label: "Region", value: listing.region },
-        { label: "Rank", value: listing.rank },
-        { label: "Platform", value: listing.platform || "—" },
-        { label: "Server", value: listing.server || "—" },
-        { label: "Stock", value: String(listing.stock ?? 1) },
-        { label: "Delivery", value: listing.deliveryMode === "instant" ? "Instant delivery" : listing.deliveryEta ? `Manual · ${listing.deliveryEta}` : listing.deliveryMethod },
-        ...(listing.highlights ? [{ label: "Highlights", value: listing.highlights }] : []),
-        ...(listing.skins ? [{ label: "Skins", value: listing.skins }] : []),
-        ...(listing.agents ? [{ label: "Agents", value: listing.agents }] : []),
-      ],
+      fields: populatedFields([
+        offerField("Region", listing.region),
+        offerField("Rank", listing.rank),
+        offerField("Platform", listing.platform),
+        offerField("Server", listing.server),
+        offerField("Stock", String(listing.stock ?? 1)),
+        offerField("Delivery", instant ? "Instant delivery" : listing.deliveryEta ? `Manual · ${listing.deliveryEta}` : withoutInstant(listing.deliveryMethod) ?? "Manual delivery"),
+        offerField("Highlights", listing.highlights),
+        offerField("Skins", listing.skins),
+        offerField("Agents", listing.agents),
+      ], listing.spec),
       screenshots: publicShots(listing.screenshots),
       buy: "account",
+      stock: listing.stock ?? 1,
+      instantDelivery: instant,
     };
   }
   if (kind === "coaching") {
@@ -360,14 +427,14 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       ...card,
       art: gameArt(listing.gameSlug),
       detail: listing.description?.trim() || "A live coaching session with this seller. Payment stays held until you confirm the session, or for 24 hours after it is marked delivered.",
-      fields: [
-        { label: "Game", value: card.gameName },
-        { label: "Format", value: "Live session" },
-        { label: "Region", value: listing.region || "—" },
-        { label: "Language", value: listing.language || "—" },
-        { label: "Rank", value: listing.rank || "—" },
-        { label: "Availability", value: !listing.availability || /^instant(\s+delivery)?$/i.test(listing.availability.trim()) ? "Within 24 hours" : listing.availability },
-      ],
+      fields: populatedFields([
+        offerField("Game", card.gameName),
+        offerField("Format", listing.spec?.coachingFormat || "Live session"),
+        offerField("Region", listing.region),
+        offerField("Language", listing.language),
+        offerField("Rank", listing.rank),
+        offerField("Availability", withoutInstant(listing.availability) ?? "Within 24 hours"),
+      ], listing.spec),
       screenshots: publicShots(listing.screenshots),
       buy: "coaching",
     };
@@ -381,16 +448,17 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       ...card,
       art: gameArt(listing.gameSlug),
       detail: listing.description?.trim() || "The seller plays this boost at the price they set. Payment stays held until you confirm it is done, or for 24 hours after it is marked delivered.",
-      fields: [
-        { label: "Server", value: listing.server },
-        { label: "Service", value: listing.service },
-        { label: "Current rank", value: listing.currentRank || "—" },
-        { label: "Target rank", value: listing.targetRank || "—" },
-        { label: "ETA", value: !listing.eta || /^instant(\s+delivery)?$/i.test(listing.eta.trim()) ? "Within 24 hours" : listing.eta },
-      ],
+      fields: populatedFields([
+        offerField("Server", listing.server),
+        offerField("Service", listing.service),
+        offerField("Current rank", listing.currentRank),
+        offerField("Target rank", listing.targetRank),
+        offerField("ETA", withoutInstant(listing.eta) ?? "Within 24 hours"),
+      ], listing.spec),
       screenshots: publicShots(listing.screenshots),
       raidRuns: (listing.spec?.raidRuns ?? []).filter((run) => run.openSlots > 0 && Date.parse(run.startUtc) > Date.now()),
       buy: "boosting",
+      playMode: filledValue(listing.spec?.playMode),
     };
   }
   return null;

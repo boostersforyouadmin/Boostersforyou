@@ -208,6 +208,7 @@ export async function POST(request: Request) {
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
       method: body.method,
       raidRunId: text(body.raidRunId) || undefined,
+      amount: body.amount === undefined || body.amount === "" ? undefined : num(body.amount),
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });

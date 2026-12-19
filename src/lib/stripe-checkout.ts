@@ -114,7 +114,7 @@ export async function startListingCheckout(input: {
         ? await placeCoachingOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
         : input.kind === "accounts"
           ? await placeAccountOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
-          : await placeBoostOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, raidRunId: input.raidRunId });
+          : await placeBoostOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, raidRunId: input.raidRunId, slots: input.amount });
   if (!placed.ok) return placed;
   const order = placed.order;
   const quote = checkoutQuote(order.totalUsd, method, order.tipUsd ?? 0);

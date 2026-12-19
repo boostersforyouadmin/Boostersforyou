@@ -43,8 +43,8 @@ export default function CartPage() {
                   <p className="text-sm font-bold text-[#22d3ee]"><Price aud={item.exampleAud} /></p>
                 </div>
                 <div className="mt-3 flex gap-4 text-sm font-semibold">
-                  <Link href={`/games/${item.gameSlug}/${item.serviceSlug}?edit=${item.id}`} className="text-[#22d3ee]">
-                    Edit
+                  <Link href={item.priceRef?.type === "offer" ? `/offers/${item.priceRef.kind}/${item.priceRef.listingId}` : `/games/${item.gameSlug}/${item.serviceSlug}?edit=${item.id}`} className="text-[#22d3ee]">
+                    {item.priceRef?.type === "offer" ? "View offer" : "Edit"}
                   </Link>
                   <button type="button" onClick={() => removeItem(item.id)} className="inline-flex items-center gap-1 text-zinc-500">
                     <Trash2 className="size-4" />

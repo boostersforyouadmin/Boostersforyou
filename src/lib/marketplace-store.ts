@@ -155,6 +155,7 @@ export type BoostOrder = {
   tippedAt?: string;
   raidRunId?: string;
   raidRunLabel?: string;
+  raidSlots?: number;
   status: CurrencyOrderStatus;
   payment: HeldPayment;
   createdAt: string;
@@ -1405,20 +1406,21 @@ export async function getBoostOrder(id: string, viewerEmail: string) {
   });
 }
 
-export async function placeBoostOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number; raidRunId?: string }) {
+export async function placeBoostOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number; raidRunId?: string; slots?: number }) {
   return mutateStore((store) => {
     settle(store);
     const listing = (store.boostListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That offer is not available." };
     const run = input.raidRunId ? listing.spec?.raidRuns?.find((item) => item.id === input.raidRunId) : undefined;
-    if (input.raidRunId && (!run || run.openSlots < 1 || Date.parse(run.startUtc) <= Date.now())) {
+    const slots = run ? Math.floor(input.slots ?? 1) : 1;
+    if (input.raidRunId && (!run || !Number.isInteger(slots) || slots < 1 || run.openSlots < slots || Date.parse(run.startUtc) <= Date.now())) {
       return { ok: false as const, error: "That raid run is no longer open." };
     }
-    if (run) run.openSlots -= 1;
+    if (run) run.openSlots -= slots;
     const sales = sellerFeeRecord(store, listing.sellerEmail, "boosting");
     const keep = boostingKeep(sales.completedSales, sales.positiveRate);
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
-    const totalUsd = run ? run.pricePerSlotUsd : listing.priceUsd;
+    const totalUsd = run ? Math.round(run.pricePerSlotUsd * slots * 100) / 100 : listing.priceUsd;
     const tipUsd = cleanTip(input.tipUsd);
     if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
     const netUsd = Math.round(totalUsd * keep * 100) / 100;
@@ -1446,6 +1448,7 @@ export async function placeBoostOrder(input: { buyerEmail: string; buyerName: st
       tippedAt: tipUsd > 0 ? now.toISOString() : undefined,
       raidRunId: run?.id,
       raidRunLabel: run ? `${run.raidName} · ${run.difficulty} · ${run.startUtc}` : undefined,
+      raidSlots: run ? slots : undefined,
       status: "held",
       payment: holdPayment(totalUsd + tipUsd),
       createdAt: now.toISOString(),
@@ -1565,6 +1568,7 @@ export async function markStripeRefunded(paymentIntentId: string) {
     order.payment = { ...order.payment, mode: "stripe", state: "released", label: "Refunded." };
     restoreAccountListing(store, order);
     restoreCurrencyStock(store, order);
+    restoreRaidSlot(store, order);
     return { ok: true as const };
   });
 }
@@ -1644,7 +1648,8 @@ function restoreRaidSlot(store: Store, order: Sale) {
   if (!("raidRunId" in order) || !order.raidRunId || !("listingId" in order) || !order.listingId) return;
   const listing = (store.boostListings ?? []).find((item) => item.id === order.listingId);
   const run = listing?.spec?.raidRuns?.find((item) => item.id === order.raidRunId);
-  if (run) run.openSlots += 1;
+  const slots = "raidSlots" in order && typeof order.raidSlots === "number" && order.raidSlots > 0 ? order.raidSlots : 1;
+  if (run) run.openSlots += slots;
 }
 
 export async function expirePendingCheckout(match: { sessionId?: string; paymentIntentId?: string; orderId?: string }) {

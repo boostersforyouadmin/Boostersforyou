@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { EbayReviewList } from "@/components/ebay-reviews";
 import { GameCard } from "@/components/game-card";
+import { HomeLower } from "@/components/home-lower";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import { gamesForCategory, listGameSchemas, supportedCategories, type CategoryId } from "@/lib/game-schemas";
@@ -194,7 +194,7 @@ export function HomeDirectory() {
 
       <section className="mx-auto w-full max-w-7xl px-4 pb-6">
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-3 text-xs font-semibold text-[#c5ced6] sm:text-sm">
-          <li>Escrow Protected</li>
+          <li>Buyer Protection</li>
           <li aria-hidden="true" className="text-[#94a3b8]">
             ·
           </li>
@@ -206,15 +206,7 @@ export function HomeDirectory() {
         </ul>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10" aria-labelledby="ebay-reviews-heading">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Verified eBay feedback</p>
-        <h2 id="ebay-reviews-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-[#f4f7f8]">
-          What our clients say
-        </h2>
-        <div className="mt-5">
-          <EbayReviewList featuredOnly />
-        </div>
-      </section>
+      <HomeLower stats={stats} />
     </div>
   );
 }

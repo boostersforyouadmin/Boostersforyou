@@ -1,8 +1,8 @@
 {
   "researched": "2026-11-26",
   "note": "Games follow Overgear's public roster (homepage, sitemap footer, and llms.txt) as of November 2026. Service names, blurbs, and prices are original Boostersforyou examples, not copied listings.",
-  "gameCount": 73,
-  "serviceCount": 337,
+  "gameCount": 72,
+  "serviceCount": 334,
   "games": [
     {
       "slug": "world-of-warcraft",
@@ -6030,67 +6030,7 @@
         }
       ]
     },
-    {
-      "slug": "warcraft-rumble",
-      "name": "Warcraft Rumble",
-      "genre": "Strategy",
-      "blurb": "Warcraft Rumble services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.",
-      "services": [
         {
-          "slug": "rank-boost",
-          "category": "Rank",
-          "name": "Rank climb",
-          "blurb": "A rank job for Warcraft Rumble: rank climb, played by hand and priced before it starts.",
-          "mode": "ranks",
-          "unit": "per division",
-          "exampleFromAud": 16,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "ladder": "ranked"
-        },
-        {
-          "slug": "collection",
-          "category": "Progress",
-          "name": "Collection progress",
-          "blurb": "A progress job for Warcraft Rumble: collection progress, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per set",
-          "exampleFromAud": 14,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Sets",
-            "min": 1,
-            "max": 8
-          }
-        },
-        {
-          "slug": "coaching",
-          "category": "Coaching",
-          "name": "Deck coaching",
-          "blurb": "A coaching job for Warcraft Rumble: deck coaching, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per hour",
-          "exampleFromAud": 28,
-          "addons": [
-            "notes",
-            "priority"
-          ],
-          "count": {
-            "label": "Hours",
-            "min": 1,
-            "max": 5
-          }
-        }
-      ]
-    },
-    {
       "slug": "marathon",
       "name": "Marathon",
       "genre": "Extraction",

@@ -2466,30 +2466,6 @@
       "note": "Official Steam store in-game screenshot. The store page does not label the activity, so different service types use different frames when more than one was published."
     },
     {
-      "game": "warcraft-rumble",
-      "service": "rank-boost",
-      "path": "/art/warcraft-rumble/rank-boost.webp",
-      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
-      "fit": "general",
-      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
-    },
-    {
-      "game": "warcraft-rumble",
-      "service": "collection",
-      "path": "/art/warcraft-rumble/collection.webp",
-      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
-      "fit": "general",
-      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
-    },
-    {
-      "game": "warcraft-rumble",
-      "service": "coaching",
-      "path": "/art/warcraft-rumble/coaching.webp",
-      "source": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
-      "fit": "general",
-      "note": "Official key art already sourced for this game. No separate in-game screenshot set was available."
-    },
-    {
       "game": "marathon",
       "service": "quests",
       "path": "/art/marathon/quests.webp",

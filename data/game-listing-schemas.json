@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "generated": "2026-12-18",
-  "source": "Game list: boostersforyouadmin/Boostersforyou data/catalogue.json (73 games), read via GitHub API.",
+  "source": "Game list: boostersforyouadmin/Boostersforyou data/catalogue.json (72 games), read via GitHub API.",
   "categoryIds": [
     "boosting",
     "accounts",
@@ -9401,58 +9401,7 @@
         ]
       }
     },
-    {
-      "slug": "warcraft-rumble",
-      "name": "Warcraft Rumble",
-      "genre": "Strategy",
-      "supportedCategories": [
-        "boosting",
-        "accounts",
-        "coaching"
-      ],
-      "platforms": [
-        "Mobile (iOS / Android)",
-        "PC"
-      ],
-      "regions": [
-        "Global"
-      ],
-      "serverModel": "none (region/platform only)",
-      "boosting": {
-        "serviceTypes": [
-          "Ranked PvP",
-          "PvE Progression / Campaign",
-          "Collection / Minis",
-          "Custom"
-        ],
-        "ranks": null,
-        "playModes": [
-          "Self-Play",
-          "Piloted"
-        ],
-        "raidCalendar": false
-      },
-      "accounts": {
-        "highlightFields": [
-          "Level",
-          "Mini collection",
-          "Rank"
-        ]
-      },
-      "coaching": {
-        "formats": [
-          "Live session (buyer plays)",
-          "Duo session",
-          "VOD review"
-        ],
-        "topics": [
-          "Aim / mechanics",
-          "Game sense",
-          "Role / agent / hero guides"
-        ]
-      }
-    },
-    {
+        {
       "slug": "marathon",
       "name": "Marathon",
       "genre": "Extraction",

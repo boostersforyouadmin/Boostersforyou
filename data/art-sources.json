@@ -974,18 +974,6 @@
       "wordmark": false,
       "logoNote": null
     },
-    "warcraft-rumble": {
-      "name": "Warcraft Rumble",
-      "hero": {
-        "path": "/art/real/warcraft-rumble-hero.jpg",
-        "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt7dfe5c83c8dfe10f/bltda3b6d261bf4b7b8/64c29759c08cca00b49b2a29/WR_Updated_News_Trailer_Thumbnail_1920x1080.png",
-        "note": "Official Warcraft Rumble key art from warcraftrumble.blizzard.com. The artwork already includes the logo. Page: https://warcraftrumble.blizzard.com/en-us/"
-      },
-      "logo": null,
-      "wordmark": false,
-      "logoNote": "The official key art already centers the Warcraft Rumble logo.",
-      "logoInArt": true
-    },
     "marathon": {
       "name": "Marathon",
       "hero": {

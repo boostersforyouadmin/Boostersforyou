@@ -59,7 +59,6 @@ const games = [
   ["arknights-endfield", "Arknights: Endfield", "Gacha"],
   ["ea-sports-fc", "EA Sports FC", "Sports"],
   ["world-of-tanks", "World of Tanks", "Shooter"],
-  ["warcraft-rumble", "Warcraft Rumble", "Strategy"],
   ["marathon", "Marathon", "Extraction"],
   ["highguard", "Highguard", "Shooter"],
   ["pioner", "Pioner", "Extraction"],

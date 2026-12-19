@@ -51,7 +51,6 @@ const aliases: Record<string, string[]> = {
   "arknights-endfield": ["endfield", "ak"],
   "ea-sports-fc": ["fc", "fifa", "eafc"],
   "world-of-tanks": ["wot"],
-  "warcraft-rumble": ["rumble"],
   fortnite: ["fn"],
   "gta-6": ["gta", "gta6", "gta 6"],
   "nba-2k": ["nba", "2k"],

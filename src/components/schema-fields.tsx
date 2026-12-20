@@ -64,6 +64,11 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
   const serviceType = value.serviceType || boost?.serviceTypes?.[0] || "";
 
   useEffect(() => {
+    setRealmQuery("");
+    setServerQuery("");
+  }, [gameSlug]);
+
+  useEffect(() => {
     const defaults = defaultListingSpec(gameSlug, mode);
     const merged: ListingSpec = { ...defaults };
     for (const [key, field] of Object.entries(value) as Array<[keyof ListingSpec, ListingSpec[keyof ListingSpec]]>) {

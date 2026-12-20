@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { GameOfferCard } from "@/components/game-offer-card";
 import { GamePageHelp } from "@/components/game-page-help";
@@ -332,14 +333,28 @@ function FilterMenu({
   onChange: (next: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [menuBox, setMenuBox] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    function close(event: MouseEvent) {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    function place() {
+      const rect = ref.current?.getBoundingClientRect();
+      if (rect) setMenuBox({ top: rect.bottom + 8, left: rect.left });
     }
+    function close(event: MouseEvent) {
+      const target = event.target as Node;
+      if (!ref.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
+    }
+    place();
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
   }, [open]);
   const summary = selected.length ? `${label} · ${selected.length}` : label;
   return (
@@ -347,8 +362,8 @@ function FilterMenu({
       <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm font-semibold text-[#c5ced6]">
         {summary} ▾
       </button>
-      {open ? (
-        <div className="absolute left-0 z-40 mt-2 max-h-64 w-56 overflow-y-auto rounded-xl border border-white/10 bg-[#171a21] p-2 shadow-xl">
+      {open && menuBox ? createPortal(
+        <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-xl border border-white/10 bg-[#171a21] p-2 shadow-xl" style={{ top: menuBox.top, left: menuBox.left }}>
           {options.length === 0 ? <p className="px-2 py-1 text-sm text-[#8b98a5]">Nothing to filter</p> : null}
           {options.map((option) => {
             const on = selected.includes(option);
@@ -364,7 +379,8 @@ function FilterMenu({
               </label>
             );
           })}
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

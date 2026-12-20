@@ -360,7 +360,7 @@ export function NewListingForm() {
                 <ul className="mt-2 max-h-72 overflow-y-auto">
                   {matches.map((game) => (
                     <li key={game.slug}>
-                      <button type="button" onClick={() => { setGameSlug(game.slug); setOpen(false); setQuery(""); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-white hover:bg-white/5">
+                      <button type="button" onClick={() => { setGameSlug(game.slug); setSpec({}); setOpen(false); setQuery(""); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-white hover:bg-white/5">
                         {artFor(game.slug) ? <img src={artFor(game.slug)} alt="" className="size-6 rounded object-cover" /> : <span className="size-6 rounded bg-white/10" />}
                         {game.name}
                       </button>

@@ -45,7 +45,7 @@ export function SearchResults() {
   const empty = data && ((showGames ? data.games.length : 0) + (showSellers ? data.sellers.length : 0) + (showOffers ? offers.length : 0)) === 0;
 
   return (
-    <article className="mx-auto w-full max-w-7xl px-4 py-8 pb-24">
+    <article className="site-shell py-8 pb-24">
       <h1 className="text-3xl font-extrabold text-white">Search</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">{query.trim() ? `Results for “${query.trim()}”` : "Type a game, offer, or seller."}</p>
       <ScrollFade className="mt-4">

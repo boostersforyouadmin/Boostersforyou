@@ -54,7 +54,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0f1115]/75 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4">
+      <div className="site-shell flex h-16 items-center gap-3">
         <Link href="/" aria-label="Boostersforyou" className="flex min-w-0 shrink items-center">
           <BrandLogo variant="short" className="h-8 w-auto sm:hidden" />
           <BrandLogo variant="lockup" className="hidden h-8 w-auto sm:block" />

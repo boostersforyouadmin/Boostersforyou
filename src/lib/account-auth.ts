@@ -202,6 +202,18 @@ export async function accountByEmail(email: string): Promise<AccountUser | null>
   return user ? publicUser(user) : null;
 }
 
+export async function accountById(id: string): Promise<AccountUser | null> {
+  if (!id) return null;
+  if (!databaseUrl()) {
+    const user = readJson<UserRow[]>(usersFile, []).find((item) => item.id === id);
+    return user ? publicUser(user) : null;
+  }
+  await ensureSchema();
+  const rows = await sqlClient()`SELECT id, email, name, provider, seller FROM users WHERE id = ${id}`;
+  const row = rows[0] as AccountUser | undefined;
+  return row ? { ...row, seller: Boolean(row.seller) } : null;
+}
+
 export async function markUserSeller(email: string): Promise<AccountUser | null> {
   const normalized = email.trim().toLowerCase();
   if (!databaseUrl()) {

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Seller" };
 
 export default function SellerPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">Loading seller…</p>}>
+    <Suspense fallback={<p className="site-shell py-10 text-sm text-[#c5ced6]">Loading seller…</p>}>
       <SellerLoader params={params} />
     </Suspense>
   );

@@ -11,6 +11,7 @@ import { GamePageHelp } from "@/components/game-page-help";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
+import { formatFromUsd, type CurrencyCode } from "@/lib/currency";
 import { useCurrency } from "@/lib/currency-context";
 import { supportsCategory } from "@/lib/game-schemas";
 
@@ -154,7 +155,7 @@ function OfferBoardInner({
         <Image src={hero} alt="" fill priority sizes="100vw" className="object-cover object-[center_30%] sm:object-[70%_center]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#0f1115_0%,rgba(15,17,21,0.82)_46%,rgba(15,17,21,0.35)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.35)_34%,transparent_62%)]" />
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-end px-4 pt-8 pb-14 sm:min-h-[22rem] sm:pt-10">
+        <div className="relative z-10 site-shell flex flex-col justify-end pt-8 pb-14 sm:min-h-[22rem] sm:pt-10">
           {versions.length > 1 ? (
             <ScrollFade className="mb-3">
               <div className="flex w-max gap-2 pb-1">
@@ -181,7 +182,7 @@ function OfferBoardInner({
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
               {logo ? (
                 <span className="relative block h-14 w-[120px] shrink-0 sm:h-16">
-                  <Image src={logo} alt="" fill sizes="120px" className="object-contain object-left" />
+                  <Image src={logo} alt="" fill sizes="120px" className="object-contain object-left" unoptimized={gameSlug === "world-of-warcraft"} />
                 </span>
               ) : null}
               <div className="min-w-0">
@@ -223,7 +224,7 @@ function OfferBoardInner({
         </div>
       </section>
 
-      <div className="relative z-20 mx-auto -mt-7 w-full max-w-7xl px-4">
+      <div className="relative z-20 site-shell -mt-7">
         <div className="grid w-full gap-1 rounded-2xl bg-[#171a21] p-1 shadow-lg" style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.filter((item) => supportsCategory(gameSlug, item.id)).length)}, minmax(0, 1fr))` }}>
           {tabs.filter((item) => supportsCategory(gameSlug, item.id)).map((item) => (
             <button
@@ -239,21 +240,23 @@ function OfferBoardInner({
       </div>
 
       <div className="sticky top-16 z-30 border-b border-white/10 bg-[#0f1115]/95 backdrop-blur">
-        <div className="mx-auto w-full max-w-7xl px-4 py-3">
+        <div className="site-shell py-3">
           <ScrollFade>
           <div className="flex w-max items-center gap-2 pb-1">
             <FilterMenu label="Server" options={serverOptions} selected={servers} onChange={setServers} />
             <FilterMenu label="Service" options={serviceOptions} selected={services} onChange={setServices} />
             <FilterMenu label="Delivery" options={deliveryOptions} selected={deliveries} onChange={setDeliveries} />
-            <label className="shrink-0 rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm text-[#c5ced6]">
-              Price{" "}
-              <select value={priceBand} onChange={(event) => setPriceBand(event.target.value)} className="cursor-pointer bg-transparent font-semibold text-[#f4f7f8]">
-                <option value="any">Any</option>
-                <option value="under">Under $20</option>
-                <option value="mid">$20–$50</option>
-                <option value="over">Over $50</option>
-              </select>
-            </label>
+            <ChoiceMenu
+              label="Price"
+              value={priceBand}
+              onChange={setPriceBand}
+              options={[
+                { id: "any", label: "Any" },
+                { id: "under", label: `Under ${moneyLabel(20, currency)}` },
+                { id: "mid", label: `${moneyLabel(20, currency)}–${moneyLabel(50, currency)}` },
+                { id: "over", label: `Over ${moneyLabel(50, currency)}` },
+              ]}
+            />
             <button
               type="button"
               aria-pressed={onlineOnly}
@@ -265,14 +268,16 @@ function OfferBoardInner({
                 <span className={`absolute top-0.5 size-4 rounded-full bg-white transition ${onlineOnly ? "left-4" : "left-0.5"}`} />
               </span>
             </button>
-            <label className="shrink-0 rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm text-[#c5ced6] md:ml-auto">
-              Sort by{" "}
-              <select value={sort} onChange={(event) => setSort(event.target.value)} className="cursor-pointer bg-transparent font-semibold text-[#f4f7f8]">
-                <option value="recommended">Recommended</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-              </select>
-            </label>
+            <ChoiceMenu
+              label="Sort by"
+              value={sort}
+              onChange={setSort}
+              options={[
+                { id: "recommended", label: "Recommended" },
+                { id: "low", label: "Price: low to high" },
+                { id: "high", label: "Price: high to low" },
+              ]}
+            />
           </div>
           </ScrollFade>
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
@@ -282,7 +287,7 @@ function OfferBoardInner({
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 pt-4">
+      <div className="site-shell pt-4">
         {offers && visible.length === 0 && pool.length > 0 ? (
           <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
             <p className="font-bold text-white">No offers match your filters</p>
@@ -384,6 +389,78 @@ function FilterMenu({
       ) : null}
     </div>
   );
+}
+
+function ChoiceMenu({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { id: string; label: string }[];
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [menuBox, setMenuBox] = useState<{ top: number; left: number } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function place() {
+      const rect = ref.current?.getBoundingClientRect();
+      if (rect) setMenuBox({ top: rect.bottom + 8, left: rect.left });
+    }
+    function close(event: MouseEvent) {
+      const target = event.target as Node;
+      if (!ref.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
+    }
+    place();
+    document.addEventListener("mousedown", close);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
+  const current = options.find((item) => item.id === value)?.label ?? label;
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button type="button" onClick={() => setOpen((item) => !item)} className="rounded-full border border-white/10 bg-[#171a21] px-3 py-2 text-sm font-semibold text-[#c5ced6]">
+        {label === current ? label : `${label} · ${current}`} ▾
+      </button>
+      {open && menuBox
+        ? createPortal(
+            <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-xl border border-white/10 bg-[#171a21] p-2 shadow-xl" style={{ top: menuBox.top, left: menuBox.left }}>
+              {options.map((option) => {
+                const on = option.id === value;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => {
+                      onChange(option.id);
+                      setOpen(false);
+                    }}
+                    className={`flex w-full cursor-pointer items-center rounded-lg px-2 py-1.5 text-left text-sm ${on ? "bg-[#22d3ee]/10 font-bold text-[#22d3ee]" : "text-[#f4f7f8] hover:bg-white/5"}`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+}
+
+function moneyLabel(usd: number, currency: CurrencyCode) {
+  return formatFromUsd(usd, currency);
 }
 
 function unique(values: Array<string | null>) {

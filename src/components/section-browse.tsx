@@ -135,7 +135,7 @@ export function SectionBrowse({
 
   return (
     <>
-      <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-2">
+      <section className="site-shell pt-8 pb-2">
         <SectionTabs active={section} />
         <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">{details.eyebrow}</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">

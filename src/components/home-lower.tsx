@@ -1,21 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { EbayReviewList } from "@/components/ebay-reviews";
-import { GameCard } from "@/components/game-card";
 import { TrustpilotWidget } from "@/components/trustpilot-widget";
-import type { GameStat, OfferKind } from "@/lib/buyer-market";
-import { gamesForCategory, type CategoryId } from "@/lib/game-schemas";
 
-const shelves: { id: CategoryId; label: string; href: string }[] = [
+const shelves = [
   { id: "boosting", label: "Boosting", href: "/games" },
   { id: "accounts", label: "Accounts", href: "/accounts" },
   { id: "currency", label: "Currency", href: "/currency" },
   { id: "coaching", label: "Coaching", href: "/coaching" },
-];
+] as const;
 
 const faqs = [
   {
@@ -42,16 +38,12 @@ const faqs = [
 
 const payments = ["Visa", "Mastercard", "American Express", "Apple Pay", "Google Pay"];
 
-export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, GameStat>> | null }) {
+export function HomeLower() {
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <div className="bg-[#0f1115] text-[#f4f7f8]">
-      {shelves.map((shelf) => (
-        <CategoryShelf key={shelf.id} shelf={shelf} stats={stats} />
-      ))}
-
-      <section className="mx-auto grid w-full max-w-7xl gap-3 px-4 py-4 md:grid-cols-2">
+    <div className="bg-transparent text-[#f4f7f8]">
+      <section className="site-shell grid gap-3 py-4 md:grid-cols-2">
         <article className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
           <h2 className="text-xl font-extrabold text-[#f4f7f8]">Start Selling on Boostersforyou</h2>
           <p className="mt-2 text-sm leading-6 text-[#c5ced6]">
@@ -72,7 +64,7 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
         </article>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-4">
+      <section className="site-shell py-4">
         <div className="rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.12),transparent_55%),#171a21] p-5">
           <h2 className="text-2xl font-extrabold text-[#f4f7f8]">Trade Securely with Buyer Protection</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -83,7 +75,7 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-6" aria-labelledby="ebay-reviews-heading">
+      <section className="site-shell py-6" aria-labelledby="ebay-reviews-heading">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Verified buyer reviews</p>
@@ -92,7 +84,7 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
             </h2>
           </div>
           <div className="w-full max-w-sm">
-            <TrustpilotWidget />
+            <TrustpilotWidget plain />
             <a href="https://www.trustpilot.com/review/boostersforyou.com" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-bold text-[#22d3ee]">
               Review us on Trustpilot
             </a>
@@ -103,7 +95,7 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-4">
+      <section className="site-shell py-4">
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-3">
           <p className="text-sm font-semibold text-[#c5ced6]">Secure checkout with</p>
           {payments.map((method) => (
@@ -115,7 +107,7 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-6 md:grid-cols-2">
+      <section className="site-shell grid gap-4 py-6 md:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
           <h2 className="text-xl font-extrabold text-[#f4f7f8]">About Boostersforyou</h2>
           <p className="mt-3 text-sm leading-6 text-[#c5ced6]">
@@ -150,46 +142,6 @@ export function HomeLower({ stats }: { stats: Record<OfferKind, Record<string, G
         </div>
       </section>
     </div>
-  );
-}
-
-function CategoryShelf({ shelf, stats }: { shelf: (typeof shelves)[number]; stats: Record<OfferKind, Record<string, GameStat>> | null }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const games = gamesForCategory(shelf.id);
-
-  function scrollByCard(direction: number) {
-    scroller.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
-  }
-
-  return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold text-[#f4f7f8]">
-          {shelf.label} · {games.length} games
-        </h2>
-        <div className="flex items-center gap-2">
-          <Link href={shelf.href} className="text-sm font-bold text-[#22d3ee]">
-            View all →
-          </Link>
-          <button type="button" aria-label={`Scroll ${shelf.label} left`} onClick={() => scrollByCard(-1)} className="hidden size-9 place-items-center rounded-lg border border-white/10 text-[#f4f7f8] md:grid">
-            <ChevronLeft className="size-4" />
-          </button>
-          <button type="button" aria-label={`Scroll ${shelf.label} right`} onClick={() => scrollByCard(1)} className="hidden size-9 place-items-center rounded-lg border border-white/10 text-[#f4f7f8] md:grid">
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      </div>
-      <div ref={scroller} className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {games.map((game) => {
-          const count = stats?.[shelf.id]?.[game.slug]?.count ?? 0;
-          return (
-            <div key={game.slug} className="w-[42%] shrink-0 snap-start sm:w-44 md:w-48">
-              <GameCard compact slug={game.slug} name={game.name} href={`/games/${game.slug}?tab=${shelf.id}`} primary={count > 0 ? `${count} ${count === 1 ? "offer" : "offers"}` : shelf.label} />
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

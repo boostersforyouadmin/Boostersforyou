@@ -8,7 +8,7 @@ import { games } from "@/lib/catalog";
 export function SiteFooter() {
   return (
     <footer className="border-t border-white/10 bg-[#0f1115] pb-24 md:pb-0">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="site-shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-3">
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLogo variant="lockup" alt="Boostersforyou" className="h-8 w-auto" />
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -75,7 +75,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <details className="mx-auto w-full max-w-6xl border-t border-white/10 px-5 py-6 md:hidden">
+      <details className="site-shell border-t border-white/10 py-6 md:hidden">
         <summary className="cursor-pointer font-mono text-[0.68rem] tracking-[0.16em] text-primary uppercase">Games</summary>
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {[...games].sort((a, b) => a.name.localeCompare(b.name, "en")).map((game) => (
@@ -87,7 +87,7 @@ export function SiteFooter() {
           ))}
         </ul>
       </details>
-      <div className="mx-auto hidden w-full max-w-6xl border-t border-white/10 px-5 py-10 md:block">
+      <div className="site-shell hidden border-t border-white/10 py-10 md:block">
         <p className="font-mono text-[0.68rem] tracking-[0.16em] text-primary uppercase">
           Games
         </p>
@@ -105,7 +105,7 @@ export function SiteFooter() {
         </ul>
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pt-6 pb-6 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
+        <div className="site-shell flex flex-col gap-3 pt-6 pb-6 text-xs leading-5 text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
           <p>© 2026 Boostersforyou.</p>
           <p className="max-w-xl sm:text-right">
             Game names are trademarks of their owners. Boostersforyou is not

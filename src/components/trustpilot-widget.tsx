@@ -12,7 +12,7 @@ type TrustpilotWindow = Window & {
   Trustpilot?: { loadFromElement: (element: HTMLElement, force?: boolean) => void };
 };
 
-export function TrustpilotWidget() {
+export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
   const businessUnitId = process.env.NEXT_PUBLIC_TRUSTPILOT_BUSINESS_UNIT_ID?.trim() || DEFAULT_BUSINESS_UNIT_ID;
   const templateId = process.env.NEXT_PUBLIC_TRUSTPILOT_TEMPLATE_ID?.trim() || DEFAULT_TEMPLATE_ID;
   const ref = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function TrustpilotWidget() {
   }, [businessUnitId, templateId]);
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#171a21] px-3">
+    <div className={plain ? "w-full max-w-sm" : "w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#171a21] px-3"}>
       <Script
         src={SCRIPT_SRC}
         strategy="afterInteractive"

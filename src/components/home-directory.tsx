@@ -10,25 +10,9 @@ import { GameCard } from "@/components/game-card";
 import { HomeLower } from "@/components/home-lower";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 import { gameMatchesQuery } from "@/lib/game-aliases";
-import { gamesForCategory, listGameSchemas, supportedCategories, type CategoryId } from "@/lib/game-schemas";
+import { gameCardLine } from "@/lib/game-card-copy";
+import { listGameSchemas } from "@/lib/game-schemas";
 import { realArt } from "@/lib/real-art";
-
-const tabs = [
-  { id: "trending", label: "Trending" },
-  { id: "boosting", label: "Boosting" },
-  { id: "accounts", label: "Accounts" },
-  { id: "currency", label: "Currency" },
-  { id: "coaching", label: "Coaching" },
-] as const;
-
-type TabId = (typeof tabs)[number]["id"];
-
-const categoryLabel: Record<CategoryId, string> = {
-  boosting: "Boosting",
-  accounts: "Accounts",
-  currency: "Currency",
-  coaching: "Coaching",
-};
 
 const featured = [
   { slug: "world-of-warcraft", line: "Raid Carry · Mythic+ · Gold" },
@@ -38,20 +22,14 @@ const featured = [
 
 const letters = ["All", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
-function tabFromParam(value: string | null): TabId {
-  if (value === "boosting" || value === "accounts" || value === "currency" || value === "coaching") return value;
-  return "trending";
-}
-
 export function HomeDirectory() {
   const params = useSearchParams();
-  const [tab, setTab] = useState<TabId>(() => tabFromParam(params.get("tab") ?? params.get("category")));
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [letter, setLetter] = useState("All");
   const [stats, setStats] = useState<Record<OfferKind, Record<string, GameStat>> | null>(null);
+  const gameCount = listGameSchemas().length;
 
   useEffect(() => {
-    setTab(tabFromParam(params.get("tab") ?? params.get("category")));
     const nextQuery = params.get("q");
     if (nextQuery != null) setQuery(nextQuery);
   }, [params]);
@@ -77,80 +55,41 @@ export function HomeDirectory() {
     };
   }, []);
 
-  const counts = useMemo(
-    () => ({
-      trending: listGameSchemas().length,
-      boosting: gamesForCategory("boosting").length,
-      accounts: gamesForCategory("accounts").length,
-      currency: gamesForCategory("currency").length,
-      coaching: gamesForCategory("coaching").length,
-    }),
-    [],
-  );
-
   const games = useMemo(() => {
-    const source = tab === "trending" ? listGameSchemas() : gamesForCategory(tab);
     const needle = query.trim().toLowerCase();
-    return source.filter((game) => {
+    return listGameSchemas().filter((game) => {
       const letterOk = letter === "All" || game.name.toUpperCase().startsWith(letter);
       const textOk = needle.length === 0 || game.name.toLowerCase().includes(needle) || gameMatchesQuery(game, needle);
       return letterOk && textOk;
     });
-  }, [letter, query, tab]);
-
-  function chooseTab(next: TabId) {
-    setTab(next);
-    setLetter("All");
-    const url = new URL(window.location.href);
-    if (next === "trending") url.searchParams.delete("tab");
-    else url.searchParams.set("tab", next);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
-  }
+  }, [letter, query]);
 
   return (
-    <div className="bg-[#0f1115] text-[#f4f7f8]">
+    <div className="bg-transparent text-[#f4f7f8]">
       <div className="sticky top-16 z-30 border-b border-white/10 bg-[#0f1115]/95 backdrop-blur md:hidden">
-        <label className="mx-auto flex h-12 max-w-7xl items-center gap-2 px-4">
+        <label className="site-shell flex h-12 items-center gap-2">
           <Search className="size-4 shrink-0 text-[#94a3b8]" aria-hidden="true" />
-            <input
-              data-home-search
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search games"
-              className="h-10 w-full bg-transparent text-sm text-[#f4f7f8] outline-none placeholder:text-[#94a3b8]"
-            />
+          <input
+            data-home-search
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search games"
+            className="h-10 w-full bg-transparent text-sm text-[#f4f7f8] outline-none placeholder:text-[#94a3b8]"
+          />
         </label>
       </div>
 
-      <div className="relative border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:overflow-visible [&::-webkit-scrollbar]:hidden">
-          {tabs.map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => chooseTab(item.id)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold ${active ? "bg-[#22d3ee] text-[#041316]" : "border border-white/10 text-[#c5ced6]"}`}
-              >
-                {item.label}
-                <span className={`ml-1.5 text-xs ${active ? "text-[#041316]/70" : "text-[#94a3b8]"}`}>{counts[item.id]}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0f1115] to-transparent md:hidden" />
-      </div>
-
-      <section className="mx-auto w-full max-w-7xl px-4 pt-4">
-        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-3 md:overflow-visible">
+      <section className="site-shell pt-6">
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#f4f7f8]">Popular games</h2>
+        <p className="mt-1 text-sm text-[#c5ced6]">The most-requested games on Boostersforyou right now</p>
+        <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-3 md:overflow-visible">
           {featured.map((item) => (
             <FeaturedCard key={item.slug} slug={item.slug} line={item.line} />
           ))}
         </div>
       </section>
 
-      <section id="games" className="mx-auto w-full max-w-7xl scroll-mt-28 px-4 pt-5 pb-8">
+      <section id="games" className="site-shell scroll-mt-28 pt-8 pb-8">
         <div className="mb-3 hidden md:block">
           <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#171a21] px-3">
             <Search className="size-4 text-[#94a3b8]" aria-hidden="true" />
@@ -175,18 +114,23 @@ export function HomeDirectory() {
             </button>
           ))}
         </div>
+        <div className="mt-5">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#f4f7f8]">All games</h2>
+          <p className="mt-1 text-sm text-[#c5ced6]">{gameCount} games · browse every game and compare live seller offers</p>
+        </div>
         {games.length === 0 ? (
           <p className="mt-6 text-sm text-[#c5ced6]">No games match that search.</p>
         ) : (
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {games.map((game) => (
               <li key={game.slug} className="min-w-0">
                 <GameCard
                   compact
                   slug={game.slug}
                   name={game.name}
-                  href={tab === "trending" ? `/games/${game.slug}` : `/games/${game.slug}?tab=${tab}`}
-                  primary={cardSubtitle(game.slug, tab, stats)}
+                  href={`/games/${game.slug}`}
+                  primary={gameCardLine(game.slug)}
+                  offerCount={offerCount(game.slug, stats)}
                 />
               </li>
             ))}
@@ -194,7 +138,7 @@ export function HomeDirectory() {
         )}
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-6">
+      <section className="site-shell pb-6">
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-3 text-xs font-semibold text-[#c5ced6] sm:text-sm">
           <li>Buyer Protection</li>
           <li aria-hidden="true" className="text-[#94a3b8]">
@@ -208,7 +152,7 @@ export function HomeDirectory() {
         </ul>
       </section>
 
-      <HomeLower stats={stats} />
+      <HomeLower />
     </div>
   );
 }
@@ -218,6 +162,7 @@ function FeaturedCard({ slug, line }: { slug: string; line: string }) {
   const art = realArt(slug);
   const hero = art.hero?.path ?? `/art/${slug}.jpg`;
   const logo = art.logo?.path;
+  const wow = slug === "world-of-warcraft";
   return (
     <Link href={`/games/${slug}`} className="group relative block h-28 w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 md:h-32 md:w-auto">
       <Image src={hero} alt="" fill sizes="(max-width: 768px) 78vw, 33vw" className="object-cover" />
@@ -225,11 +170,11 @@ function FeaturedCard({ slug, line }: { slug: string; line: string }) {
       <span className="relative flex h-full items-center gap-3 px-4">
         {logo ? (
           <span className="relative h-12 w-20 shrink-0">
-            <Image src={logo} alt="" fill sizes="80px" className="object-contain object-center [filter:drop-shadow(0_0_1px_rgba(244,247,248,0.9))_drop-shadow(0_2px_8px_rgba(0,0,0,0.92))]" />
+            <Image src={logo} alt="" fill sizes="80px" className={`object-contain object-center ${wow ? "" : "drop-shadow-[0_2px_8px_rgba(0,0,0,0.92)]"}`} />
           </span>
         ) : null}
         <span className="min-w-0">
-          <span className="block truncate text-sm font-extrabold text-[#f4f7f8]">{game?.name ?? slug}</span>
+          <span className="block text-sm font-extrabold leading-snug text-[#f4f7f8]">{game?.name ?? slug}</span>
           <span className="mt-1 block text-xs text-[#c5ced6]">{line}</span>
         </span>
       </span>
@@ -237,11 +182,7 @@ function FeaturedCard({ slug, line }: { slug: string; line: string }) {
   );
 }
 
-function cardSubtitle(slug: string, tab: TabId, stats: Record<OfferKind, Record<string, GameStat>> | null) {
-  const kinds: OfferKind[] = tab === "trending" ? ["boosting", "accounts", "currency", "coaching"] : [tab];
-  const count = kinds.reduce((sum, kind) => sum + (stats?.[kind]?.[slug]?.count ?? 0), 0);
-  if (count > 0) return `${count} ${count === 1 ? "offer" : "offers"}`;
-  return supportedCategories(slug)
-    .map((category) => categoryLabel[category])
-    .join(" · ");
+function offerCount(slug: string, stats: Record<OfferKind, Record<string, GameStat>> | null) {
+  const kinds: OfferKind[] = ["boosting", "accounts", "currency", "coaching"];
+  return kinds.reduce((sum, kind) => sum + (stats?.[kind]?.[slug]?.count ?? 0), 0);
 }

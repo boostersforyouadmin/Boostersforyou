@@ -22,7 +22,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 md:grid-cols-[260px_1fr]">
+    <div className="site-shell grid gap-6 py-6 md:grid-cols-[260px_1fr]">
       <aside className="hidden md:block">
         <AccountMenu />
       </aside>

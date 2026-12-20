@@ -74,6 +74,14 @@ export type SellerProfile = {
   bio: string | null;
   reviews: SellerReview[];
   groups: { gameSlug: string; gameName: string; art: string; logo: string | null; offers: MarketCard[] }[];
+  bannerUrl: string | null;
+  avatarUrl: string | null;
+  showcaseUrl: string | null;
+  languages: string[];
+  featuredListingIds: string[];
+  followerCount: number;
+  deliveryRate: number | null;
+  responseLabel: string | null;
 };
 
 export type SellerReview = {
@@ -625,7 +633,7 @@ function sellerEmails(store: Store) {
 
 export async function loadSellerProfile(id: string): Promise<SellerProfile | null> {
   const presence = await readSellerPresence();
-  return withStore((store) => {
+  const profile = await withStore((store) => {
     const email = [...sellerEmails(store)].find((item) => sellerPublicId(item) === id);
     if (!email) return null;
     const applications = store.applications.filter((item) => item.email === email);
@@ -642,8 +650,10 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
     const offers = listingCards(store, undefined, presence).filter((item) => item.seller?.id === id);
     const slugs = [...new Set(offers.map((item) => item.gameSlug))];
     const joined = applications.map((item) => item.createdAt).filter(Boolean).sort()[0] ?? null;
-    const bio = applications.map((item) => item.experience?.trim()).find((item) => item && !item.includes("@") && !/^seller signup\./i.test(item)) ?? null;
+    const fallbackBio = applications.map((item) => item.experience?.trim()).find((item) => item && !item.includes("@") && !/^seller signup\./i.test(item)) ?? null;
     const reviews: SellerReview[] = [];
+    const paid = [...store.orders, ...(store.coachingOrders ?? []), ...(store.boostOrders ?? []), ...(store.accountOrders ?? [])].filter((order) => order.sellerEmail === email);
+    const delivered = paid.filter((order) => order.status === "delivered" || order.status === "completed" || order.status === "released" || Boolean("deliveredAt" in order && order.deliveredAt));
     return {
       id,
       name,
@@ -657,7 +667,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
       lastSeenLabel: describePresence(presence.get(email) ?? null).lastSeenLabel,
       reviewCount: reviews.length,
       memberSince: joined,
-      bio,
+      bio: fallbackBio,
       reviews,
       groups: slugs.map((slug) => ({
         gameSlug: slug,
@@ -666,8 +676,31 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
         logo: realArt(slug).logo?.path ?? null,
         offers: offers.filter((item) => item.gameSlug === slug),
       })),
+      bannerUrl: null,
+      avatarUrl: null,
+      showcaseUrl: null,
+      languages: [],
+      featuredListingIds: [],
+      followerCount: 0,
+      deliveryRate: paid.length > 0 ? delivered.length / paid.length : null,
+      responseLabel: null,
+      email,
     };
   });
+  if (!profile) return null;
+  const { loadStorefrontByEmail } = await import("@/lib/seller-profile-store");
+  const storefront = await loadStorefrontByEmail(profile.email);
+  const { email: _email, ...publicProfile } = profile;
+  return {
+    ...publicProfile,
+    bio: storefront.bio || publicProfile.bio,
+    bannerUrl: storefront.bannerUrl,
+    avatarUrl: storefront.avatarUrl,
+    showcaseUrl: storefront.showcaseUrl,
+    languages: storefront.languages,
+    featuredListingIds: storefront.featuredListingIds,
+    followerCount: storefront.followerCount,
+  };
 }
 
 export type GameHit = { slug: string; name: string; thumb: string };

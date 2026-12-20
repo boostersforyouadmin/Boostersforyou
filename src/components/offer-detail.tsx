@@ -12,7 +12,6 @@ import { useCart } from "@/lib/cart";
 import { usdToAud } from "@/lib/currency";
 import { sellerMessageHref } from "@/lib/message-link";
 import type { MarketOffer } from "@/lib/buyer-market";
-import { checkoutQuote, type BuyerPaymentMethod } from "@/lib/marketplace-config";
 import type { RaidRun } from "@/lib/game-schemas";
 
 const kindBadge: Record<MarketOffer["kind"], string> = {
@@ -40,8 +39,8 @@ export function OfferDetail({ kind, id }: { kind: string; id: string }) {
     };
   }, [kind, id]);
 
-  if (offer === undefined) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">Loading offer…</p>;
-  if (!offer) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">That offer is not available.</p>;
+  if (offer === undefined) return <p className="site-shell py-10 text-sm text-[#c5ced6]">Loading offer…</p>;
+  if (!offer) return <p className="site-shell py-10 text-sm text-[#c5ced6]">That offer is not available.</p>;
 
   return <OfferView offer={offer} />;
 }
@@ -63,7 +62,7 @@ function OfferView({ offer }: { offer: MarketOffer }) {
         <Image src={offer.art} alt="" fill sizes="100vw" priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0f1115] via-[#0f1115]/80 to-[#0f1115]/55" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0f1115] via-transparent to-[#0f1115]/40" />
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 lg:flex-row lg:items-start lg:justify-between lg:py-10">
+        <div className="site-shell relative flex flex-col gap-5 py-8 lg:flex-row lg:items-start lg:justify-between lg:py-10">
           <div className="min-w-0 max-w-3xl">
             <p className="text-sm text-[#c5ced6]">
               <Link href="/games" className="text-[#22d3ee]">
@@ -95,7 +94,7 @@ function OfferView({ offer }: { offer: MarketOffer }) {
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start">
+      <div className="site-shell grid gap-4 py-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start">
         <div className="space-y-4">
           {runs.length > 0 ? <RaidSchedule runs={runs} selectedId={selectedRun?.id ?? ""} onSelect={setRaidRunId} /> : null}
           {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
@@ -363,74 +362,19 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
   const maxQty = offer.currency?.stock ?? selectedRun?.openSlots ?? 1;
   const step = offer.currency?.min ?? 1;
   const [qty, setQty] = useState(minQty);
-  const [method, setMethod] = useState<BuyerPaymentMethod>("card");
-  const [payments, setPayments] = useState<{ payments: boolean; currency: boolean; accounts: boolean } | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
   const unitPrice = selectedRun?.pricePerSlotUsd ?? offer.priceUsd ?? 0;
   const subtotal = offer.currency ? (qty / offer.currency.per) * unitPrice : selectedRun ? unitPrice * qty : unitPrice;
-  const quote = checkoutQuote(subtotal, method);
-  const closed = offer.buy === "currency" ? payments?.currency === false : offer.buy === "account" ? payments?.accounts === false : false;
-  const unavailable = payments ? !payments.payments || closed : false;
   const needsRun = (offer.raidRuns?.length ?? 0) > 0;
 
   useEffect(() => {
     setQty((value) => Math.min(Math.max(minQty, value), Math.max(minQty, maxQty)));
   }, [maxQty, minQty]);
 
-  useEffect(() => {
-    void fetch("/api/stripe/config")
-      .then((response) => response.json())
-      .then((body) => setPayments(body))
-      .catch(() => setPayments({ payments: false, currency: false, accounts: true }));
-  }, []);
-
-  async function buy() {
-    setError("");
-    if (needsRun && !selectedRun) {
-      setError("Choose a raid run.");
-      return;
-    }
-    if (unavailable) {
-      setError(closed ? "Checkout coming soon" : "Payments coming soon");
-      return;
-    }
-    if (!user) {
-      router.push("/sign-in");
-      return;
-    }
-    setBusy(true);
-    const path = offer.buy === "coaching" ? "/api/coaching" : "/api/marketplace";
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-bfy-email": user.email },
-      body: JSON.stringify(
-        offer.buy === "currency"
-          ? { action: "buy", listingId: offer.id, amount: qty, buyerName: user.name, method }
-          : offer.buy === "boosting"
-            ? { action: "buy-boost", listingId: offer.id, buyerName: user.name, method, raidRunId: selectedRun?.id, amount: selectedRun ? qty : undefined }
-            : offer.buy === "account"
-              ? { action: "buy-account", listingId: offer.id, buyerName: user.name, method }
-              : { action: "book", listingId: offer.id, buyerName: user.name, method },
-      ),
-    });
-    const body = await response.json();
-    setBusy(false);
-    if (!response.ok || !body.url) {
-      setError(body.error ?? (closed ? "Checkout coming soon" : "Payments coming soon"));
-      return;
-    }
-    window.location.href = body.url;
-  }
-
-  function addToCart() {
-    if (needsRun && !selectedRun) {
-      setError("Choose a raid run.");
-      return;
-    }
+  function cartItem() {
     const slot = selectedRun ? localParts(selectedRun.startUtc, zone) : null;
-    cart.addItem({
+    return {
       id: `offer-${offer.kind}-${offer.id}-${selectedRun?.id ?? "base"}-${qty}`,
       gameSlug: offer.gameSlug,
       gameName: offer.gameName,
@@ -440,47 +384,47 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
       amount: qty,
       region: offer.server ?? "",
       queue: "",
-      addons: [],
+      addons: [] as string[],
       exampleAud: usdToAud(subtotal),
       priceRef: {
-        type: "offer",
+        type: "offer" as const,
         kind: offer.kind,
         listingId: offer.id,
         amount: offer.currency || selectedRun ? qty : undefined,
         raidRunId: selectedRun?.id,
       },
-    });
+    };
+  }
+
+  function addToCart() {
+    setError("");
+    if (needsRun && !selectedRun) {
+      setError("Choose a raid run.");
+      return false;
+    }
+    if (!cart.ready) return false;
+    cart.addItem(cartItem());
     setAdded(true);
+    return true;
+  }
+
+  function buyNow() {
+    if (!addToCart()) return;
+    if (!user) {
+      router.push("/sign-in?next=/checkout");
+      return;
+    }
+    router.push("/checkout");
   }
 
   const slotSummary = selectedRun ? localParts(selectedRun.startUtc, zone) : null;
 
   return (
     <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <p className="text-sm text-[#94a3b8]">{needsRun ? "Book your run" : "Order summary"}</p>
+      <p className="text-sm text-[#94a3b8]">{needsRun ? "Book your run" : "Listing price"}</p>
       <p className="mt-1 text-4xl font-extrabold text-[#f4f7f8]">
-        <Price usd={quote.totalUsd} />
+        <Price usd={subtotal} />
       </p>
-      <dl className="mt-3 space-y-1 text-xs text-[#c5ced6]">
-        <div className="flex justify-between gap-3">
-          <dt>Subtotal</dt>
-          <dd>
-            <Price usd={quote.subtotalUsd} />
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt>Handling fee</dt>
-          <dd>
-            <Price usd={quote.handlingFeeUsd} />
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt>Payment fee</dt>
-          <dd>
-            <Price usd={quote.paymentFeeUsd} />
-          </dd>
-        </div>
-      </dl>
       {offer.priceNote ? <p className="mt-2 text-xs text-[#94a3b8]">{offer.priceNote}</p> : null}
       {selectedRun && slotSummary ? (
         <button type="button" onClick={() => onSelectRun(selectedRun.id)} className="mt-3 w-full rounded-xl border border-[#22d3ee]/50 bg-[#22d3ee]/10 px-3 py-2 text-left text-xs text-[#f4f7f8]">
@@ -492,15 +436,6 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           </span>
         </button>
       ) : null}
-      <label className="mt-3 block text-xs text-[#c5ced6]">
-        Payment method
-        <select value={method} onChange={(event) => setMethod(event.target.value as BuyerPaymentMethod)} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-[#10141b] px-2 text-sm text-white">
-          <option value="card">Card (Visa/Mastercard)</option>
-          <option value="amex">Amex</option>
-          <option value="apple_pay">Apple Pay</option>
-          <option value="google_pay">Google Pay</option>
-        </select>
-      </label>
       <div className="mt-3 flex items-center justify-between rounded-xl bg-[#10141b] px-2 py-1">
         <button type="button" onClick={() => setQty((value) => Math.max(minQty, value - step))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
           −
@@ -510,13 +445,14 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           +
         </button>
       </div>
-      <button type="button" onClick={() => void buy()} disabled={busy || unavailable} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:opacity-60">
-        {busy ? "Opening checkout…" : unavailable ? (closed ? "Checkout coming soon" : "Payments coming soon") : "Pay now"}
+      <button type="button" onClick={buyNow} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
+        Buy now
       </button>
-      <button type="button" onClick={addToCart} className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#10141b] text-sm font-bold text-[#f4f7f8]">
+      <button type="button" onClick={() => addToCart()} className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#10141b] text-sm font-bold text-[#f4f7f8]">
         <ShoppingCart className="size-4" aria-hidden="true" />
         Add to cart
       </button>
+      <p className="mt-3 text-xs leading-5 text-[#c5ced6]">Buyer Protection: Boostersforyou holds payment until you confirm delivery.</p>
       {added ? (
         <p className="mt-2 text-sm text-[#c5ced6]">
           Added to cart ✓{" "}

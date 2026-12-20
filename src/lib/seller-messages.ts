@@ -4,9 +4,12 @@ import path from "node:path";
 
 import { neon } from "@neondatabase/serverless";
 
-import { accountByEmail } from "@/lib/account-auth";
+import { accountByEmail, accountById } from "@/lib/account-auth";
 import { sellerPublicId } from "@/lib/buyer-market";
+import { combinedSellerStats, withStore } from "@/lib/marketplace-store";
+import { describePresence } from "@/lib/marketplace-config";
 import { databaseUrl, mutateStore, type Store } from "@/lib/marketplace-db";
+import { readSellerPresence } from "@/lib/seller-presence";
 
 const kinds = ["boosting", "accounts", "currency", "coaching"] as const;
 type ListingKind = (typeof kinds)[number];
@@ -42,20 +45,31 @@ type FileDb = { threads: ThreadRow[]; messages: MessageRow[] };
 export type ThreadSummary = {
   id: string;
   counterpart: string;
+  counterpartInitials: string;
+  role: "buyer" | "seller";
   listingTitle: string | null;
   listingHref: string | null;
   preview: string;
   updatedAt: string;
   unread: number;
+  presence: "online" | "away" | "offline";
 };
 
 export type ThreadDetail = {
   id: string;
   counterpart: string;
+  counterpartInitials: string;
+  counterpartPublicId: string | null;
   role: "buyer" | "seller";
   listingId: string | null;
+  listingKind: ListingKind | null;
   listingTitle: string | null;
   listingHref: string | null;
+  listingPriceUsd: number | null;
+  listingGame: string | null;
+  counterpartCompleted: number;
+  counterpartPositiveLabel: string | null;
+  presence: "online" | "away" | "offline";
   updatedAt: string;
   messages: { id: string; mine: boolean; body: string; listingId: string | null; createdAt: string }[];
 };
@@ -165,29 +179,86 @@ function unreadFor(thread: ThreadRow, messages: MessageRow[], userId: string) {
   return messages.filter((message) => message.threadId === thread.id && message.senderId !== userId && (!seen || message.createdAt > seen)).length;
 }
 
-function summary(thread: ThreadRow, messages: MessageRow[], userId: string): ThreadSummary {
-  const role = roleOf(thread, userId);
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "S";
+}
+
+function summary(thread: ThreadRow, messages: MessageRow[], userId: string, presence: Map<string, string> = new Map(), emails: Map<string, string> = new Map()): ThreadSummary {
+  const role = roleOf(thread, userId) ?? "buyer";
   const last = messages.filter((message) => message.threadId === thread.id).at(-1);
+  const counterpart = role === "seller" ? thread.buyerName : thread.sellerName;
+  const counterpartId = role === "seller" ? thread.buyerId : thread.sellerId;
+  const email = emails.get(counterpartId);
+  const seen = describePresence(email ? presence.get(email) ?? null : null);
   return {
     id: thread.id,
-    counterpart: role === "seller" ? thread.buyerName : thread.sellerName,
+    counterpart,
+    counterpartInitials: initials(counterpart),
+    role,
     listingTitle: thread.listingTitle,
     listingHref: thread.listingHref,
     preview: last?.body ?? "No messages yet",
     updatedAt: thread.lastMessageAt ?? thread.createdAt,
     unread: unreadFor(thread, messages, userId),
+    presence: seen.status,
   };
 }
 
-function detail(thread: ThreadRow, messages: MessageRow[], userId: string): ThreadDetail {
+function listingMeta(store: Store, thread: ThreadRow) {
+  if (!thread.listingId || !thread.listingKind) return { priceUsd: null as number | null, game: null as string | null };
+  if (thread.listingKind === "currency") {
+    const row = store.listings.find((item) => item.id === thread.listingId);
+    return { priceUsd: row?.rateUsd ?? null, game: row?.gameSlug ?? null };
+  }
+  if (thread.listingKind === "accounts") {
+    const row = (store.accountListings ?? []).find((item) => item.id === thread.listingId);
+    return { priceUsd: row?.priceUsd ?? null, game: row?.gameSlug ?? null };
+  }
+  if (thread.listingKind === "coaching") {
+    const row = (store.coachingListings ?? []).find((item) => item.id === thread.listingId);
+    return { priceUsd: row?.priceUsd ?? null, game: row?.gameSlug ?? null };
+  }
+  const row = (store.boostListings ?? []).find((item) => item.id === thread.listingId);
+  return { priceUsd: row?.priceUsd ?? null, game: row?.gameSlug ?? null };
+}
+
+function detail(
+  thread: ThreadRow,
+  messages: MessageRow[],
+  userId: string,
+  extra?: {
+    presence: Map<string, string>;
+    emails: Map<string, string>;
+    stats?: { completed: number; positiveRate: number };
+    listing?: { priceUsd: number | null; game: string | null };
+  },
+): ThreadDetail {
   const role = roleOf(thread, userId) ?? "buyer";
+  const counterpart = role === "seller" ? thread.buyerName : thread.sellerName;
+  const counterpartId = role === "seller" ? thread.buyerId : thread.sellerId;
+  const email = extra?.emails.get(counterpartId);
+  const seen = describePresence(email ? extra?.presence.get(email) ?? null : null);
+  const stats = extra?.stats;
   return {
     id: thread.id,
-    counterpart: role === "seller" ? thread.buyerName : thread.sellerName,
+    counterpart,
+    counterpartInitials: initials(counterpart),
+    counterpartPublicId: role === "buyer" && email ? sellerPublicId(email) : null,
     role,
     listingId: thread.listingId,
+    listingKind: thread.listingKind,
     listingTitle: thread.listingTitle,
     listingHref: thread.listingHref,
+    listingPriceUsd: extra?.listing?.priceUsd ?? null,
+    listingGame: extra?.listing?.game ?? null,
+    counterpartCompleted: stats?.completed ?? 0,
+    counterpartPositiveLabel: stats && stats.completed > 0 ? `${Math.round(stats.positiveRate * 100)}% positive` : null,
+    presence: seen.status,
     updatedAt: thread.lastMessageAt ?? thread.createdAt,
     messages: messages
       .filter((message) => message.threadId === thread.id)
@@ -199,6 +270,28 @@ function detail(thread: ThreadRow, messages: MessageRow[], userId: string): Thre
         createdAt: message.createdAt,
       })),
   };
+}
+
+async function enrichDetail(thread: ThreadRow, messages: MessageRow[], userId: string) {
+  const presence = await readSellerPresence();
+  const emails = await emailsFor([thread.buyerId, thread.sellerId]);
+  const role = roleOf(thread, userId) ?? "buyer";
+  const counterpartId = role === "seller" ? thread.buyerId : thread.sellerId;
+  const email = emails.get(counterpartId);
+  const listing = await withStore((store) => listingMeta(store, thread));
+  const stats = email && role === "buyer" ? await withStore((store) => combinedSellerStats(store, email)) : undefined;
+  return detail(thread, messages, userId, { presence, emails, stats, listing });
+}
+
+async function emailsFor(ids: string[]) {
+  const emails = new Map<string, string>();
+  await Promise.all(
+    [...new Set(ids)].map(async (id) => {
+      const user = await accountById(id);
+      if (user?.email) emails.set(id, user.email.trim().toLowerCase());
+    }),
+  );
+  return emails;
 }
 
 function sellerEmails(store: Store) {
@@ -314,7 +407,9 @@ export async function unreadCount(userId: string) {
 
 export async function listThreads(userId: string, box: Box = "all") {
   const { threads, messages } = await loadRows(userId, box);
-  return threads.map((thread) => summary(thread, messages, userId));
+  const presence = await readSellerPresence();
+  const emails = await emailsFor(threads.flatMap((thread) => [thread.buyerId, thread.sellerId]));
+  return threads.map((thread) => summary(thread, messages, userId, presence, emails));
 }
 
 async function threadById(id: string): Promise<ThreadRow | null> {
@@ -340,9 +435,9 @@ export async function readThread(userId: string, id: string) {
       if (!row) return null;
       if (row.buyerId === userId) row.buyerLastReadAt = now;
       else row.sellerLastReadAt = now;
-      return detail(row, db.messages.filter((message) => message.threadId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), userId);
+      return { row, messages: db.messages.filter((message) => message.threadId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)) };
     });
-    return viewed ? { status: 200 as const, thread: viewed } : { status: 404 as const };
+    return viewed ? { status: 200 as const, thread: await enrichDetail(viewed.row, viewed.messages, userId) } : { status: 404 as const };
   }
   await ensureSchema();
   const sql = sqlClient();
@@ -353,7 +448,7 @@ export async function readThread(userId: string, id: string) {
     SELECT id, thread_id, sender_id, body, listing_id, created_at
     FROM messages WHERE thread_id = ${id} ORDER BY created_at ASC
   `) as Record<string, unknown>[]).map(mapMessage);
-  return fresh ? { status: 200 as const, thread: detail(fresh, messages, userId) } : { status: 404 as const };
+  return fresh ? { status: 200 as const, thread: await enrichDetail(fresh, messages, userId) } : { status: 404 as const };
 }
 
 export async function openThread(buyer: { id: string; name: string }, input: { sellerId: string; listingKind?: string; listingId?: string }) {
@@ -403,9 +498,11 @@ export async function openThread(buyer: { id: string; name: string }, input: { s
       }
       if (row.buyerId === buyer.id) row.buyerLastReadAt = now;
       else row.sellerLastReadAt = now;
-      return detail(row, db.messages.filter((message) => message.threadId === row!.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), buyer.id);
+      return row.id;
     });
-    return { ok: true as const, thread };
+    const opened = await readThread(buyer.id, thread);
+    if (opened.status !== 200) return { ok: false as const, status: opened.status, error: "That conversation is not available." };
+    return { ok: true as const, thread: opened.thread };
   }
 
   await ensureSchema();
@@ -465,9 +562,12 @@ export async function sendThreadMessage(userId: string, threadId: string, body: 
       row.lastMessageAt = now;
       if (row.buyerId === userId) row.buyerLastReadAt = now;
       else row.sellerLastReadAt = now;
-      return detail(row, db.messages.filter((message) => message.threadId === threadId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), userId);
+      return row.id;
     });
-    return thread ? { ok: true as const, thread } : { ok: false as const, status: 404, error: "That conversation is not available." };
+    if (!thread) return { ok: false as const, status: 404, error: "That conversation is not available." };
+    const opened = await readThread(userId, threadId);
+    if (opened.status !== 200) return { ok: false as const, status: opened.status, error: "That conversation is not available." };
+    return { ok: true as const, thread: opened.thread };
   }
   await ensureSchema();
   const sql = sqlClient();

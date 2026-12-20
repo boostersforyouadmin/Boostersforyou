@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
 import { MessageInbox } from "@/components/message-inbox";
+import { SellerStorefrontForm } from "@/components/seller-storefront-form";
 import { Price } from "@/components/price";
 import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
 import { initials, useAuth } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { PAYOUT, keepPercent } from "@/lib/marketplace-config";
 import type { PayoutBalance } from "@/lib/payouts";
 import { realArt } from "@/lib/real-art";
 
-type View = "listings" | "orders" | "payouts" | "messages";
+type View = "listings" | "orders" | "payouts" | "messages" | "storefront";
 
 type CurrencyRow = {
   id: string;
@@ -115,7 +116,7 @@ export function SellerHub() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("view");
-    if (requested === "listings" || requested === "orders" || requested === "payouts" || requested === "messages") setView(requested);
+    if (requested === "listings" || requested === "orders" || requested === "payouts" || requested === "messages" || requested === "storefront") setView(requested);
   }, []);
 
   const accounts = seller?.accountListings ?? [];
@@ -145,10 +146,10 @@ export function SellerHub() {
     );
   }
 
-  const tabs: Array<[View, string]> = [["listings", "Listings"], ["orders", "Orders"], ["payouts", "Payouts"], ["messages", "Messages"]];
+  const tabs: Array<[View, string]> = [["listings", "Listings"], ["orders", "Orders"], ["payouts", "Payouts"], ["messages", "Messages"], ["storefront", "Storefront"]];
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 pb-28">
+    <div className="site-shell min-w-0 py-6 pb-28">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">Seller Desk</h1>
@@ -193,6 +194,16 @@ export function SellerHub() {
             <MessageInbox base="desk" />
           </Suspense>
         </section>
+      ) : null}
+      {view === "storefront" ? (
+        <SellerStorefrontForm
+          listings={[
+            ...accounts.map((row) => ({ id: row.id, title: row.title })),
+            ...boosts.map((row) => ({ id: row.id, title: row.title })),
+            ...sessions.map((row) => ({ id: row.id, title: row.title })),
+            ...currencies.map((row) => ({ id: row.id, title: `${row.server} currency` })),
+          ]}
+        />
       ) : null}
     </div>
   );

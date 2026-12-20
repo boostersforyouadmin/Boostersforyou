@@ -4,26 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { Price } from "@/components/price";
+import { GameOfferCard } from "@/components/game-offer-card";
+import { useAuth } from "@/lib/auth";
 import type { MarketCard, SellerProfile as SellerData } from "@/lib/buyer-market";
 import { sellerMessageHref } from "@/lib/message-link";
-import { dedupeOfferChips } from "@/lib/offer-chips";
 
-const kindLabel = {
-  boosting: "BOOSTING",
-  accounts: "ACCOUNTS",
-  currency: "CURRENCY",
-  coaching: "COACHING",
-} as const;
-
-const categoryName = {
-  boosting: "Boosting",
-  accounts: "Accounts",
-  currency: "Currency",
-  coaching: "Coaching",
-} as const;
-
-type SortKey = "newest" | "price-asc" | "price-desc";
+type TabId = "overview" | "reviews" | "featured" | "store";
 
 export function SellerProfile({ id }: { id: string }) {
   const [seller, setSeller] = useState<SellerData | null | undefined>(undefined);
@@ -43,34 +29,48 @@ export function SellerProfile({ id }: { id: string }) {
     };
   }, [id]);
 
-  if (seller === undefined) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">Loading seller…</p>;
-  if (!seller) return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#c5ced6]">That seller profile is not available.</p>;
+  if (seller === undefined) return <p className="site-shell py-10 text-sm text-[#c5ced6]">Loading seller…</p>;
+  if (!seller) return <p className="site-shell py-10 text-sm text-[#c5ced6]">That seller profile is not available.</p>;
 
   return <SellerStorefront seller={seller} />;
 }
 
 function SellerStorefront({ seller }: { seller: SellerData }) {
+  const { user } = useAuth();
   const offers = useMemo(() => seller.groups.flatMap((group) => group.offers), [seller.groups]);
-  const [game, setGame] = useState("all");
-  const [category, setCategory] = useState<"all" | MarketCard["kind"]>("all");
-  const [sort, setSort] = useState<SortKey>("newest");
+  const featured = seller.featuredListingIds.length
+    ? offers.filter((offer) => seller.featuredListingIds.includes(offer.id))
+    : offers.slice(0, 6);
+  const [tab, setTab] = useState<TabId>("overview");
   const [copied, setCopied] = useState(false);
-  const categories = [...new Set(offers.map((offer) => offer.kind))];
-  const visible = offers
-    .filter((offer) => (game === "all" || offer.gameSlug === game) && (category === "all" || offer.kind === category))
-    .sort((a, b) => {
-      if (sort === "price-asc") return (a.priceUsd ?? Number.POSITIVE_INFINITY) - (b.priceUsd ?? Number.POSITIVE_INFINITY);
-      if (sort === "price-desc") return (b.priceUsd ?? -1) - (a.priceUsd ?? -1);
-      return Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? "") || a.title.localeCompare(b.title);
-    });
-  const cover = seller.groups[0]?.art;
+  const [owner, setOwner] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [followers, setFollowers] = useState(seller.followerCount);
   const online = seller.presence === "online";
-  const rating = seller.positiveLabel ? seller.positiveLabel.replace(" positive", "") : "New";
   const positive = seller.positiveRate != null ? `${Math.round(seller.positiveRate * 100)}%` : "New";
+  const delivery = seller.deliveryRate != null ? `${Math.round(seller.deliveryRate * 100)}%` : "—";
+  const games = seller.groups.map((group) => group.gameName);
 
-  function selectGame(slug: string) {
-    setGame((current) => (current === slug ? "all" : slug));
-  }
+  useEffect(() => {
+    if (!user) {
+      setOwner(false);
+      return;
+    }
+    void fetch("/api/seller-profile?me=1")
+      .then((response) => response.json())
+      .then((body) => setOwner(body.publicId === seller.id))
+      .catch(() => setOwner(false));
+  }, [user, seller.id]);
+
+  useEffect(() => {
+    void fetch(`/api/seller-profile?id=${encodeURIComponent(seller.id)}`)
+      .then((response) => response.json())
+      .then((body) => {
+        setFollowing(Boolean(body.following));
+        if (typeof body.followerCount === "number") setFollowers(body.followerCount);
+      })
+      .catch(() => undefined);
+  }, [seller.id]);
 
   async function shareProfile() {
     try {
@@ -82,240 +82,173 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
     }
   }
 
-  return (
-    <article className="mx-auto w-full max-w-6xl px-4 py-6 text-[#f4f7f8]">
-      <p className="text-sm text-[#c5ced6]">
-        <Link href="/games" className="text-[#22d3ee]">
-          Games
-        </Link>
-        <span aria-hidden="true"> / </span>
-        {seller.name}
-      </p>
+  async function toggleFollow() {
+    if (!user) {
+      window.location.href = `/sign-in?next=${encodeURIComponent(`/sellers/${seller.id}`)}`;
+      return;
+    }
+    const response = await fetch("/api/seller-profile", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "follow", sellerId: seller.id, follow: !following }),
+    });
+    const body = await response.json();
+    if (!response.ok) return;
+    setFollowing(Boolean(body.following));
+    if (typeof body.followerCount === "number") setFollowers(body.followerCount);
+  }
 
-      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-          <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#171a21]">
-            <div className="relative h-20 bg-[#10141b]">
-              {cover ? <Image src={cover} alt="" fill sizes="340px" className="object-cover" /> : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171a21] via-[#0f1115]/55 to-[#0f1115]/25" />
-            </div>
-            <div className="px-4 pb-4">
-              <span className="relative -mt-8 grid size-16 place-items-center rounded-full border-4 border-[#171a21] bg-[#22d3ee] text-lg font-extrabold text-[#041316]">
-                {seller.initials}
-                <span className={`absolute right-0.5 bottom-0.5 size-3 rounded-full border-2 border-[#171a21] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
+  return (
+    <article className="bg-transparent text-[#f4f7f8]">
+      <div className="relative z-0 h-[240px] overflow-hidden sm:h-[260px]">
+        {seller.bannerUrl ? (
+          <Image src={seller.bannerUrl} alt="" fill sizes="100vw" className="object-cover" unoptimized />
+        ) : (
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.28),transparent_55%),linear-gradient(135deg,#14343a,#0f1115_62%)]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1115] via-[#0f1115]/35 to-transparent" />
+      </div>
+
+      <div className="site-shell relative z-10 -mt-16 pb-10">
+        <section className="relative z-10 rounded-2xl border border-white/10 bg-[#171a21] p-4 sm:p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#171a21] bg-[#22d3ee] text-xl font-extrabold text-[#041316] sm:size-24">
+                {seller.avatarUrl ? <Image src={seller.avatarUrl} alt="" fill sizes="96px" className="object-cover" unoptimized /> : seller.initials}
+                <span className={`absolute right-1 bottom-1 size-3.5 rounded-full border-2 border-[#171a21] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
               </span>
-              <h1 className="mt-3 text-2xl font-extrabold text-[#f4f7f8]">{seller.name}</h1>
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-xs text-[#c5ced6]">
-                <span className={`size-1.5 rounded-full ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
-                {online ? "Online" : seller.presence === "away" ? "Away" : seller.lastSeenLabel ? `Last seen ${seller.lastSeenLabel}` : "Offline"}
-              </p>
-              <p className="mt-3 text-sm leading-5 text-[#c5ced6]">{seller.bio || (seller.sells.length > 0 ? seller.sells.join(" · ") : "No public offers yet")}</p>
-              {seller.tenure ? <p className="mt-1 text-xs text-[#94a3b8]">{seller.tenure}</p> : null}
-              <dl className="mt-4 grid grid-cols-2 gap-2">
-                <Metric label="Rating" value={rating} />
-                <Metric label="Positive %" value={positive} />
-                <Metric label="Completed orders" value={String(seller.completed)} />
-                <Metric label="Reviews" value={String(seller.reviewCount)} />
-              </dl>
-              <Link href={sellerMessageHref(seller.id)} className="mt-4 flex h-11 items-center justify-center rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
-                Message seller
-              </Link>
-              <button type="button" onClick={() => void shareProfile()} className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-white/15 text-sm font-bold text-[#f4f7f8]">
-                {copied ? "Copied ✓" : "Share profile"}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-extrabold text-[#f4f7f8] sm:text-3xl">{seller.name}</h1>
+                  <span className="rounded-full bg-[#22d3ee]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#22d3ee] uppercase">Verified</span>
+                  {seller.completed >= 100 ? <span className="rounded-full border border-[#22d3ee]/40 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#22d3ee] uppercase">Top seller</span> : <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] uppercase">Seller</span>}
+                </div>
+                <p className="mt-2 text-sm text-[#c5ced6]">{online ? "Online now" : seller.presence === "away" ? "Away" : seller.lastSeenLabel ? `Last seen ${seller.lastSeenLabel}` : "Offline"}</p>
+                {owner ? (
+                  <Link href="/seller?view=storefront" className="mt-2 inline-block text-sm font-bold text-[#22d3ee]">
+                    Customize Profile
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {owner ? null : (
+                <Link href={sellerMessageHref(seller.id)} className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+                  Message
+                </Link>
+              )}
+              {owner ? null : (
+                <button type="button" onClick={() => void toggleFollow()} className={`h-11 rounded-xl px-4 text-sm font-bold ${following ? "border border-[#22d3ee] text-[#22d3ee]" : "border border-white/15 text-[#f4f7f8]"}`}>
+                  {following ? "Following" : "Follow"}
+                </button>
+              )}
+              <button type="button" onClick={() => void shareProfile()} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-[#f4f7f8]">
+                {copied ? "Copied ✓" : "Share"}
               </button>
             </div>
-          </section>
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#1c212c] p-3 sm:grid-cols-4">
+            <Stat label="Positive rating" value={positive} />
+            <Stat label="Completed orders" value={String(seller.completed)} />
+            <Stat label="Delivery rate" value={delivery} />
+            <Stat label="Avg. response" value={seller.responseLabel ?? "—"} />
+          </dl>
+        </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-            <h2 className="text-sm font-bold text-[#f4f7f8]">Trust & protection</h2>
-            <ul className="mt-3 space-y-2">
-              {[
-                "Boostersforyou holds payment until delivery",
-                "7-day payout hold on Accounts",
-                "24h / confirmation payout on Boosting, Currency & Coaching",
-                "Native buyer–seller messaging",
-              ].map((item) => (
-                <li key={item} className="flex gap-2 text-sm leading-5 text-[#c5ced6]">
-                  <span className="text-[#22d3ee]" aria-hidden="true">
-                    ✓
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <div className="mt-4 flex gap-1 overflow-x-auto border-b border-white/10">
+          {([
+            ["overview", "Overview"],
+            ["reviews", "Reviews"],
+            ["featured", "Featured Listings"],
+            ["store", "Store"],
+          ] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setTab(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${tab === id ? "border-[#22d3ee] text-[#f4f7f8]" : "border-transparent text-[#94a3b8]"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
 
-          <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-            <h2 className="text-sm font-bold text-[#f4f7f8]">Games offered</h2>
-            {seller.groups.length === 0 ? (
-              <p className="mt-3 text-sm text-[#c5ced6]">No active games yet.</p>
-            ) : (
-              <ul className="mt-3 space-y-1">
-                <li>
-                  <button type="button" onClick={() => setGame("all")} className={`flex w-full items-center justify-between rounded-xl px-2 py-2 text-left text-sm ${game === "all" ? "bg-[#22d3ee]/10 text-[#22d3ee]" : "text-[#c5ced6]"}`}>
-                    <span className="font-semibold">All Games</span>
-                    <span>{offers.length}</span>
-                  </button>
-                </li>
-                {seller.groups.map((group) => {
-                  const active = game === group.gameSlug;
-                  return (
-                    <li key={group.gameSlug}>
-                      <button type="button" onClick={() => selectGame(group.gameSlug)} className={`flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left ${active ? "bg-[#22d3ee]/10 text-[#22d3ee]" : "text-[#c5ced6]"}`}>
-                        <span className="relative size-8 shrink-0 overflow-hidden rounded-lg bg-[#10141b]">
-                          <Image src={group.logo ?? group.art} alt="" fill sizes="32px" className="object-cover" />
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{group.gameName}</span>
-                        <span className="text-xs">{group.offers.length}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        </aside>
+        {tab === "overview" ? (
+          <div className="mt-5 grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-[#171a21]">
+              {seller.showcaseUrl ? (
+                <Image src={seller.showcaseUrl} alt="" fill sizes="360px" className="object-cover" unoptimized />
+              ) : (
+                <div className="grid h-full place-items-center bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.18),transparent_60%),#14343a] p-6 text-center">
+                  <p className="text-sm font-bold text-[#f4f7f8]">Boostersforyou storefront</p>
+                </div>
+              )}
+            </div>
+            <section className="rounded-2xl border border-white/10 bg-[#171a21] p-5">
+              <h2 className="text-lg font-extrabold text-[#f4f7f8]">About</h2>
+              <p className="mt-3 text-sm leading-6 text-[#c5ced6]">{seller.bio || "This seller has not added a public bio yet."}</p>
+              <h3 className="mt-4 text-sm font-bold text-[#f4f7f8]">Supported games</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {games.length === 0 ? <p className="text-sm text-[#c5ced6]">No active games yet.</p> : games.map((game) => (
+                  <span key={game} className="rounded-full border border-white/10 px-2.5 py-1 text-xs font-semibold text-[#c5ced6]">{game}</span>
+                ))}
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-[#94a3b8]">
+                {seller.tenure ? <span>{seller.tenure.replace("On Boostersforyou since ", "Member since ")}</span> : null}
+                <span>{followers} {followers === 1 ? "follower" : "followers"}</span>
+                {seller.languages.map((language) => (
+                  <span key={language} className="rounded-full bg-[#1c212c] px-2 py-0.5 font-semibold text-[#f4f7f8]">{language}</span>
+                ))}
+              </div>
+            </section>
+          </div>
+        ) : null}
 
-        <div className="min-w-0 space-y-6">
-          <section className="min-w-0 rounded-2xl border border-white/10 bg-[#171a21] p-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-xl font-extrabold text-[#f4f7f8]">
-                Active offers <span className="text-sm font-semibold text-[#94a3b8]">{visible.length}</span>
-              </h2>
-              <label className="text-xs text-[#94a3b8]">
-                Sort
-                <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)} className="mt-1 block h-10 rounded-xl border border-white/10 bg-[#10141b] px-2 text-sm text-[#f4f7f8]">
-                  <option value="newest">Newest</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                </select>
-              </label>
-            </div>
-            <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1">
-              <FilterTab label="All Games" active={game === "all"} onClick={() => setGame("all")} />
-              {seller.groups.map((group) => (
-                <FilterTab key={group.gameSlug} label={group.gameName} active={game === group.gameSlug} onClick={() => selectGame(group.gameSlug)} />
-              ))}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <FilterTab label="All" active={category === "all"} onClick={() => setCategory("all")} />
-              {categories.map((kind) => (
-                <FilterTab key={kind} label={categoryName[kind]} active={category === kind} onClick={() => setCategory(kind)} />
-              ))}
-            </div>
-            {visible.length === 0 ? (
-              <p className="mt-4 rounded-xl bg-[#10141b] px-3 py-4 text-sm text-[#c5ced6]">No offers match these filters.</p>
+        {tab === "reviews" ? (
+          <section className="mt-5 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+            <h2 className="text-xl font-extrabold text-[#f4f7f8]">Buyer reviews <span className="text-sm font-semibold text-[#94a3b8]">{seller.reviewCount}</span></h2>
+            {seller.reviews.length === 0 ? (
+              <p className="mt-4 rounded-xl bg-[#1c212c] px-4 py-6 text-center text-sm text-[#c5ced6]">No reviews yet — verified buyer reviews appear here after completed orders.</p>
             ) : (
               <ul className="mt-4 space-y-3">
-                {visible.map((offer) => (
-                  <OfferRow key={`${offer.kind}-${offer.id}`} offer={offer} />
+                {seller.reviews.map((review) => (
+                  <li key={review.id} className="rounded-xl bg-[#1c212c] px-3 py-3">
+                    <p className="text-sm font-bold text-[#f4f7f8]">★ {review.rating.toFixed(1)}</p>
+                    <p className="mt-1 text-sm leading-5 text-[#c5ced6]">{review.body}</p>
+                  </li>
                 ))}
               </ul>
             )}
           </section>
+        ) : null}
 
-          <section id="reviews" className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-            <h2 className="text-xl font-extrabold text-[#f4f7f8]">
-              Buyer reviews <span className="text-sm font-semibold text-[#94a3b8]">{seller.reviewCount}</span>
-            </h2>
-            {seller.reviews.length === 0 ? (
-              <div className="mt-4 rounded-xl bg-[#10141b] px-4 py-6 text-center">
-                <p className="text-sm text-[#c5ced6]">No reviews yet — verified buyer reviews appear here after completed orders.</p>
-              </div>
-            ) : (
-              <ReviewList reviews={seller.reviews} />
-            )}
+        {tab === "featured" ? <OfferGrid offers={featured} empty="No featured listings yet." /> : null}
+        {tab === "store" ? <OfferGrid offers={offers} empty="No active offers yet." /> : null}
+
+        {tab === "overview" ? (
+          <section className="mt-6">
+            <h2 className="text-xl font-extrabold text-[#f4f7f8]">Featured listings</h2>
+            <OfferGrid offers={featured} empty="No featured listings yet." />
           </section>
-        </div>
+        ) : null}
       </div>
     </article>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function OfferGrid({ offers, empty }: { offers: MarketCard[]; empty: string }) {
+  if (offers.length === 0) return <p className="mt-4 rounded-xl bg-[#171a21] px-4 py-6 text-sm text-[#c5ced6]">{empty}</p>;
   return (
-    <div className="rounded-xl bg-[#10141b] px-3 py-2">
+    <ul className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {offers.map((offer) => (
+        <li key={`${offer.kind}-${offer.id}`}>
+          <GameOfferCard offer={offer} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
       <dd className="text-base font-extrabold text-[#f4f7f8]">{value}</dd>
       <dt className="text-[11px] text-[#94a3b8]">{label}</dt>
-    </div>
-  );
-}
-
-function FilterTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${active ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/10 text-[#c5ced6]"}`}>
-      {label}
-    </button>
-  );
-}
-
-function OfferRow({ offer }: { offer: MarketCard }) {
-  const chips = dedupeOfferChips(offer.chips, offer.kind === "accounts");
-  return (
-    <li className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#10141b] p-3 sm:flex-row sm:items-center">
-      <span className="relative h-20 w-full shrink-0 overflow-hidden rounded-lg sm:h-16 sm:w-24">
-        <Image src={offer.art ?? "/art/world-of-warcraft.jpg"} alt="" fill sizes="96px" className="object-cover" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold tracking-[0.14em] text-[#22d3ee]">{kindLabel[offer.kind]}</p>
-        <h3 className="mt-1 text-sm font-bold text-[#f4f7f8]">{offer.title}</h3>
-        {chips.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {chips.map((chip) => (
-              <span key={chip} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#c5ced6]">
-                {chip}
-              </span>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
-        <p className="text-lg font-extrabold text-[#f4f7f8]">
-          {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : "Quote"}
-          {offer.priceNote ? <span className="mt-0.5 block text-[11px] font-medium text-[#94a3b8]">{offer.priceNote}</span> : null}
-        </p>
-        <Link href={offer.href} className="rounded-lg bg-[#22d3ee] px-4 py-2 text-sm font-bold text-[#041316]">
-          View
-        </Link>
-      </div>
-    </li>
-  );
-}
-
-function ReviewList({ reviews }: { reviews: SellerData["reviews"] }) {
-  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
-  const buckets = [5, 4, 3, 2, 1].map((stars) => ({
-    stars,
-    count: reviews.filter((review) => Math.round(review.rating) === stars).length,
-  }));
-  return (
-    <div className="mt-4">
-      <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
-        <div>
-          <p className="text-3xl font-extrabold text-[#f4f7f8]">{average.toFixed(1)}</p>
-          <p className="text-sm text-[#c5ced6]">★ average</p>
-        </div>
-        <ul className="space-y-1">
-          {buckets.map((bucket) => (
-            <li key={bucket.stars} className="flex items-center gap-2 text-xs text-[#c5ced6]">
-              <span className="w-8">{bucket.stars}★</span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-                <span className="block h-full bg-[#22d3ee]" style={{ width: `${(bucket.count / reviews.length) * 100}%` }} />
-              </span>
-              <span className="w-6 text-right">{bucket.count}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <ul className="mt-4 space-y-3">
-        {reviews.map((review) => (
-          <li key={review.id} className="rounded-xl bg-[#10141b] px-3 py-3">
-            <p className="text-sm font-bold text-[#f4f7f8]">★ {review.rating.toFixed(1)}</p>
-            <p className="mt-1 text-sm leading-5 text-[#c5ced6]">{review.body}</p>
-            {review.gameName ? <p className="mt-1 text-xs text-[#94a3b8]">{review.gameName}</p> : null}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

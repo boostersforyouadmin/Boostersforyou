@@ -51,6 +51,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --background: #0f1115;
   --foreground: #f4f7f8;
   --card: #171a21;
@@ -124,11 +125,32 @@
     @apply border-border outline-ring/50;
   }
   html {
+    color-scheme: dark;
     @apply scroll-smooth font-sans;
   }
   body {
-    background: #0f1115;
+    background:
+      radial-gradient(ellipse 42% 70% at 0% 18%, rgba(20, 72, 82, 0.28), transparent 58%),
+      radial-gradient(ellipse 42% 70% at 100% 22%, rgba(20, 72, 82, 0.22), transparent 58%),
+      #0f1115;
     color: var(--foreground);
+  }
+  select,
+  select option,
+  select optgroup {
+    background-color: #171a21;
+    color: #f4f7f8;
+  }
+  .site-shell {
+    width: 100%;
+    max-width: 1520px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .site-shell {
+      padding-inline: 1.5rem;
+    }
   }
   ::selection {
     background: #22d3ee;

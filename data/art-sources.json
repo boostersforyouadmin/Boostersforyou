@@ -10,9 +10,8 @@
       "logo": {
         "path": "/art/real/world-of-warcraft-logo.png",
         "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt72f16e066f85e164/blt50bb85e2fded08e7/638855153b13b1106f74ec64/wow-logo.webp",
-        "note": "Official World of Warcraft logo from Blizzard Contentstack CDN (converted from webp to trimmed PNG). Dark official logo brightened so it reads on charcoal.",
-        "overlay": true,
-        "treatment": "lightened"
+        "note": "Official World of Warcraft logo from Blizzard Contentstack CDN (converted from webp to trimmed PNG). Full-color gold-and-blue mark on a transparent background.",
+        "overlay": true
       },
       "wordmark": false,
       "logoNote": null

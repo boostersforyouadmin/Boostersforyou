@@ -569,7 +569,10 @@ function uniqueRaidRuns<T extends { raidRuns?: { raidName: string; difficulty: s
   return { ...spec, raidRuns };
 }
 
-function cleanSpec<T extends { highlights?: Record<string, string> } | undefined>(spec: T): T {
+function cleanSpec<T extends { highlights?: Record<string, string>; realm?: string; realmType?: string } | undefined>(spec: T): T {
+  if (spec?.realm && /^any(\s+server)?$/i.test(spec.realm.trim())) {
+    spec = { ...spec, realm: "Any", realmType: "" };
+  }
   if (!spec?.highlights) return spec;
   const highlights: Record<string, string> = {};
   for (const [key, value] of Object.entries(spec.highlights)) {

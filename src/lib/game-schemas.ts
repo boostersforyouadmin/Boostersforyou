@@ -129,6 +129,17 @@ export function realmsFor(schema: GameSchema, region: string): RealmInfo[] {
   return schema.realms?.[key] ?? [];
 }
 
+export function isAnyServer(value: string | null | undefined) {
+  return /^any(\s+server)?$/i.test((value ?? "").trim());
+}
+
+export function serverDisplay(value: string | null | undefined, realmType?: string | null) {
+  const text = (value ?? "").trim();
+  if (!text) return "";
+  if (isAnyServer(text)) return "Any Server";
+  return realmType?.trim() ? `${text} (${realmType.trim()})` : text;
+}
+
 export function dataCenterNames(schema: GameSchema) {
   return Object.keys(schema.dataCenters ?? {});
 }
@@ -213,7 +224,7 @@ export function specSummary(spec: ListingSpec | undefined): string[] {
   return [
     spec.platform,
     spec.region,
-    spec.realm ? `${spec.realm}${spec.realmType ? ` (${spec.realmType})` : ""}` : "",
+    spec.realm ? serverDisplay(spec.realm, spec.realmType) : "",
     spec.ruleset,
     spec.dataCenter,
     spec.world,

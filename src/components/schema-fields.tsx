@@ -12,6 +12,7 @@ import {
   isRaidService,
   leaguesFor,
   raidCalendarEnabled,
+  isAnyServer,
   realmsFor,
   serverGroups,
   serverModelOf,
@@ -93,18 +94,23 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
       ) : null}
       {model === "realm" ? (
         <Field label="Realm">
-          <input className={inputClass} value={realmQuery || value.realm || ""} placeholder="Search realms" onChange={(event) => { setRealmQuery(event.target.value); patch({ realm: event.target.value }); }} />
-          {realmQuery ? (
-            <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0f1115]">
-              {realmHits.map((realm) => (
+          <input className={inputClass} value={realmQuery || (isAnyServer(value.realm) ? "Any" : value.realm) || ""} placeholder="Search realms" onChange={(event) => { setRealmQuery(event.target.value); patch({ realm: event.target.value, realmType: isAnyServer(event.target.value) ? "" : value.realmType }); }} />
+          <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0f1115]">
+            {!realmQuery || "any".includes(realmQuery.trim().toLowerCase()) || "any server".includes(realmQuery.trim().toLowerCase()) ? (
+              <li>
+                <button type="button" className="block w-full px-3 py-2 text-left text-sm font-semibold text-[#22d3ee] hover:bg-white/5" onClick={() => { patch({ realm: "Any", realmType: "" }); setRealmQuery(""); }}>
+                  Any
+                </button>
+              </li>
+            ) : null}
+            {realmQuery ? realmHits.map((realm) => (
                 <li key={realm.name}>
                   <button type="button" className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-white/5" onClick={() => { patch({ realm: realm.name, realmType: realm.type }); setRealmQuery(""); }}>
                     {realm.name} <span className="text-[#8b98a5]">{[realm.type, realm.subregion].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
-              ))}
-            </ul>
-          ) : null}
+              )) : null}
+          </ul>
         </Field>
       ) : null}
       {model === "realm" || model === "ruleset" ? (

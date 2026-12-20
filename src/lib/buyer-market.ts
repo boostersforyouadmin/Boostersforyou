@@ -6,7 +6,7 @@ import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-ca
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
-import { getGameSchema, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { dedupeOfferChips } from "@/lib/offer-chips";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
@@ -279,16 +279,16 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
     const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
-    const chips = dedupeOfferChips([listing.spec?.realm, listing.spec?.faction, listing.server, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)]);
+    const chips = dedupeOfferChips([serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType), listing.spec?.faction, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)]);
     cards.push({
       id: listing.id,
       kind: "currency",
       gameSlug: listing.gameSlug,
       gameName: game?.name ?? gameName(listing.gameSlug),
-      title: game ? `${game.currency} · ${listing.server}` : `${gameName(listing.gameSlug)} · ${listing.server || "Any server"}`,
+      title: game ? `${game.currency} · ${serverDisplay(listing.server) || "Any Server"}` : `${gameName(listing.gameSlug)} · ${serverDisplay(listing.server) || "Any Server"}`,
       chips,
       deliveries: deliveryParts(listing.deliveryTime, listing.deliveryMethod, listing.spec?.highlights?.delivery),
-      server: listing.server,
+      server: serverDisplay(listing.server) || listing.server,
       service: "Currency",
       priceUsd: listing.rateUsd,
       priceAud: null,
@@ -297,7 +297,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceCaption: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
       href: `/offers/currency/${listing.id}`,
       specs: cardSpecs([
-        ["SERVER", listing.spec?.realm ? `${listing.spec.realm}${listing.spec.realmType ? ` (${listing.spec.realmType})` : ""}` : listing.server],
+        ["SERVER", serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType)],
         ["FACTION", listing.faction || listing.spec?.faction],
         ["DELIVERY", listing.deliveryMethod],
         ["STOCK", String(listing.stock)],
@@ -385,9 +385,9 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: dedupeOfferChips([listing.server, listing.service, rank, listing.eta, ...specSummary(listing.spec)]),
+      chips: dedupeOfferChips([serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType), listing.service, rank, listing.eta, ...specSummary(listing.spec)]),
       deliveries: deliveryParts(listing.eta),
-      server: listing.server,
+      server: serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType) || listing.server,
       service: listing.service,
       priceUsd: listing.priceUsd,
       priceAud: null,
@@ -399,7 +399,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       art: gameArt(listing.gameSlug),
       nextRun,
       specs: cardSpecs([
-        ["SERVER", listing.spec?.realm ? `${listing.spec.realm}${listing.spec.realmType ? ` (${listing.spec.realmType})` : ""}` : listing.server],
+        ["SERVER", serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType)],
         ["MODE", listing.spec?.playMode],
         ["START", listing.eta],
         nextRun ? ["NEXT RUN", nextRun] : ["LOOT", listing.spec?.lootOption],
@@ -431,7 +431,7 @@ function withoutInstant(value: string | null | undefined) {
 
 function specFields(spec: ListingSpec | undefined, seen: Set<string>) {
   if (!spec) return [];
-  const realm = spec.realm ? `${spec.realm}${spec.realmType ? ` (${spec.realmType})` : ""}` : "";
+  const realm = spec.realm ? serverDisplay(spec.realm, spec.realmType) : "";
   const rows = [
     offerField("Platform", spec.platform),
     offerField("Region", spec.region),
@@ -478,7 +478,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       art: gameArt(listing.gameSlug),
       detail: "The seller delivers this currency. Payment stays held until you confirm it arrived, or for 24 hours after it is marked delivered.",
       fields: populatedFields([
-        offerField("Server", listing.server),
+        offerField("Server", serverDisplay(listing.server)),
         offerField("Faction", listing.faction),
         offerField("Delivery", `${deliveryMethod} · ${deliveryTime}`),
         offerField("Stock", String(listing.stock)),
@@ -553,7 +553,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       art: gameArt(listing.gameSlug),
       detail: listing.description?.trim() || "The seller plays this boost at the price they set. Payment stays held until you confirm it is done, or for 24 hours after it is marked delivered.",
       fields: populatedFields([
-        offerField("Server", listing.server),
+        offerField("Server", serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType)),
         offerField("Service", listing.service),
         offerField("Current rank", listing.currentRank),
         offerField("Target rank", listing.targetRank),

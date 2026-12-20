@@ -10,6 +10,7 @@ import { GamePageHelp } from "@/components/game-page-help";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Price } from "@/components/price";
 import type { MarketCard, OfferKind } from "@/lib/buyer-market";
+import { useCurrency } from "@/lib/currency-context";
 import { supportsCategory } from "@/lib/game-schemas";
 
 const tabs: { id: OfferKind; label: string }[] = [
@@ -37,7 +38,7 @@ export function OfferBoard(props: {
   gameSlug: string;
   gameName: string;
   hero: string;
-  thumb: string;
+  logo?: string | null;
   versions?: Version[];
 }) {
   return (
@@ -51,16 +52,17 @@ function OfferBoardInner({
   gameSlug,
   gameName,
   hero,
-  thumb,
+  logo = null,
   versions = [],
 }: {
   gameSlug: string;
   gameName: string;
   hero: string;
-  thumb: string;
+  logo?: string | null;
   versions?: Version[];
 }) {
   const router = useRouter();
+  const { currency } = useCurrency();
   const searchParams = useSearchParams();
   const requestedRaw = searchParams.get("tab");
   const requestedTab = sectionTab(requestedRaw);
@@ -129,7 +131,7 @@ function OfferBoardInner({
   const deliveryOptions = useMemo(() => unique(pool.flatMap((item) => item.deliveries ?? [])), [pool]);
   const visible = useMemo(() => {
     const filtered = pool.filter((item) => {
-      if (servers.length && (!item.server || !servers.includes(item.server))) return false;
+      if (servers.length && !/^any(\s+server)?$/i.test(item.server ?? "") && (!item.server || !servers.includes(item.server))) return false;
       if (services.length && (!item.service || !services.includes(item.service))) return false;
       if (deliveries.length && !item.chips.some((chip) => deliveries.includes(chip))) return false;
       if (onlineOnly && item.seller?.presence !== "online") return false;
@@ -169,29 +171,53 @@ function OfferBoardInner({
           ) : null}
           <p className="text-sm text-[#c5ced6]">
             <Link href="/games" className="hover:text-[#22d3ee]">Games</Link>
-            <span aria-hidden="true"> / </span>
-            <span className="text-[#f4f7f8]">{gameName}</span>
+            <span aria-hidden="true"> › </span>
+            <Link href={`/games/${gameSlug}`} className="hover:text-[#22d3ee]">{gameName}</Link>
+            <span aria-hidden="true"> › </span>
+            <span className="text-[#f4f7f8]">{tabs.find((item) => item.id === tab)?.label ?? "Boosting"}</span>
           </p>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="relative block size-12 shrink-0 overflow-hidden rounded-xl border border-white/15 sm:size-16">
-              <Image src={thumb} alt="" fill sizes="64px" className="object-cover" />
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#f4f7f8] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)] sm:text-5xl">{gameName}</h1>
-          </div>
-          <p className="mt-3 max-w-xl text-sm text-[#c5ced6]">Seller offers for this game. Click a seller’s name to open their profile.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">{offers ? countLabel : "Loading offers"}</span>
-            {onlineSellers > 0 ? (
-              <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">
-                <span className="mr-1 inline-block size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                {onlineSellers} {onlineSellers === 1 ? "seller" : "sellers"} online now
-              </span>
-            ) : null}
-            {lowest ? (
-              <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold text-[#f4f7f8]">
-                From {lowest.usd != null ? <Price usd={lowest.usd} /> : <Price aud={lowest.aud ?? 0} />}
-              </span>
-            ) : null}
+          <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+              {logo ? (
+                <span className="relative block h-14 w-[120px] shrink-0 sm:h-16">
+                  <Image src={logo} alt="" fill sizes="120px" className="object-contain object-left" />
+                </span>
+              ) : null}
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-[0.16em] text-[#22d3ee] uppercase">
+                  {gameName} · {tabs.find((item) => item.id === tab)?.label ?? "Boosting"}
+                </p>
+                <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#f4f7f8] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)] sm:text-5xl">
+                  {gameName} {tabs.find((item) => item.id === tab)?.label ?? "Boosting"}
+                </h1>
+                <p className="mt-2 max-w-xl text-sm text-[#c5ced6]">Seller offers for this game. Open an offer to see the seller and message them before you buy.</p>
+              </div>
+            </div>
+            <div className="grid w-full grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/10 bg-[#0f1218]/85 px-2 py-3 sm:px-5 lg:w-auto lg:min-w-[28rem]">
+              <div className="px-2 text-center sm:px-3">
+                <p className="text-lg font-extrabold text-[#f4f7f8]">{offers ? pool.length : "—"}</p>
+                <p className="mt-0.5 text-[11px] text-[#c5ced6]">{offers ? `${tab} ${pool.length === 1 ? "offer" : "offers"}` : "Loading"}</p>
+              </div>
+              <div className="px-2 text-center sm:px-3">
+                <p className="text-lg font-extrabold text-[#f4f7f8]">
+                  {offers && pool.length > 0 ? (
+                    <>
+                      <span className="mr-1 text-emerald-400" aria-hidden="true">•</span>
+                      {onlineSellers}
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#c5ced6]">{offers && pool.length === 0 ? "No offers yet" : "sellers online now"}</p>
+              </div>
+              <div className="px-2 text-center sm:px-3">
+                <p className="text-lg font-extrabold text-[#f4f7f8]">
+                  {lowest ? <>From {lowest.usd != null ? <Price usd={lowest.usd} /> : <Price aud={lowest.aud ?? 0} />}</> : "—"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#c5ced6]">{lowest ? `${currency} · all prices` : "No offers yet"}</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

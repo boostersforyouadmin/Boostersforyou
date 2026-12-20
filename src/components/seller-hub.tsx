@@ -255,7 +255,7 @@ function Listings({ accounts, currencies, sessions, boosts, onChange }: { accoun
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {["All", "Boosting", "Accounts", "Currency", "Coaching"].map((item) => (
-            <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-white text-[#ffffff]" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>{item}</button>
+            <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-white" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>{item}</button>
           ))}
         </div>
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your listings" className="h-10 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm text-white sm:max-w-xs" />

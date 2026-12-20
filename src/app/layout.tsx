@@ -93,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {crispId ? (
           <>
             <Script id="crisp-init" strategy="beforeInteractive">
-              {`window.$crisp=[];window.CRISP_WEBSITE_ID=${JSON.stringify(crispId)};window.$crisp.push(["config","color:theme",["cyan"]]);window.$crisp.push(["config","color:mode",["dark"]]);window.$crisp.push(["config","position:offset",[[16,20],[12,84]]]);`}
+              {`window.$crisp=[];window.CRISP_WEBSITE_ID=${JSON.stringify(crispId)};window.$crisp.push(["config","color:theme",["purple"]]);window.$crisp.push(["config","color:mode",["dark"]]);window.$crisp.push(["config","position:offset",[[16,20],[12,84]]]);`}
             </Script>
             <Script src="https://client.crisp.chat/l.js" strategy="afterInteractive" />
           </>

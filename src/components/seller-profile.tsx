@@ -104,7 +104,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
         {seller.bannerUrl ? (
           <Image src={seller.bannerUrl} alt="" fill sizes="100vw" className="object-cover" unoptimized />
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.28),transparent_55%),linear-gradient(135deg,#1b1938,#0b0d14_62%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,#1b1938,#0b0d14_62%)]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/35 to-transparent" />
       </div>
@@ -174,7 +174,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
               {seller.showcaseUrl ? (
                 <Image src={seller.showcaseUrl} alt="" fill sizes="360px" className="object-cover" unoptimized />
               ) : (
-                <div className="grid h-full place-items-center bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.18),transparent_60%),#1b1938] p-6 text-center">
+                <div className="grid h-full place-items-center bg-[#1b1938] p-6 text-center">
                   <p className="text-sm font-bold text-[#f8fafc]">Boostersforyou storefront</p>
                 </div>
               )}

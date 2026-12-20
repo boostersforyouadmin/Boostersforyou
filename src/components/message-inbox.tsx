@@ -190,7 +190,7 @@ export function MessageInbox({ base }: { base: "messages" | "desk" }) {
   const emptyInbox = threads.length === 0 && !active;
 
   return (
-    <div className="mt-4 grid min-h-[32rem] gap-3 xl:h-[calc(100vh-120px)] xl:min-h-[700px] xl:grid-cols-[280px_minmax(0,1fr)_280px]">
+    <div className="mt-4 grid min-h-[32rem] gap-3 xl:h-[calc(100vh-12rem)] xl:min-h-[32rem] xl:grid-cols-[280px_minmax(0,1fr)_280px]">
       <aside className={`${active ? "hidden xl:flex" : "flex"} min-h-0 flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[rgba(255,255,255,0.045)] backdrop-blur-md`}>
         <div className="border-b border-white/10 p-3">
           <input

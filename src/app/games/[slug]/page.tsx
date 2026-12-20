@@ -30,7 +30,5 @@ export default async function GamePage({ params }: GamePageProps) {
   if (!game) notFound();
   const art = realArt(game.slug);
   const hero = art.hero?.path ?? `/art/${game.slug}.jpg`;
-  const thumb = art.hero?.path ?? art.logo?.path ?? hero;
-
-  return <OfferBoard gameSlug={game.slug} gameName={game.name} hero={hero} thumb={thumb} />;
+  return <OfferBoard gameSlug={game.slug} gameName={game.name} hero={hero} logo={art.logo?.path ?? null} />;
 }

@@ -45,13 +45,15 @@ function tabFromParam(value: string | null): TabId {
 
 export function HomeDirectory() {
   const params = useSearchParams();
-  const [tab, setTab] = useState<TabId>(() => tabFromParam(params.get("tab")));
-  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<TabId>(() => tabFromParam(params.get("tab") ?? params.get("category")));
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [letter, setLetter] = useState("All");
   const [stats, setStats] = useState<Record<OfferKind, Record<string, GameStat>> | null>(null);
 
   useEffect(() => {
-    setTab(tabFromParam(params.get("tab")));
+    setTab(tabFromParam(params.get("tab") ?? params.get("category")));
+    const nextQuery = params.get("q");
+    if (nextQuery != null) setQuery(nextQuery);
   }, [params]);
 
   useEffect(() => {

@@ -312,16 +312,16 @@ export function NewListingForm() {
   if (!ready) return <p className="px-4 py-16 text-sm text-[#c5ced6]">Loading…</p>;
 
   const summary = (
-    <aside className="rounded-2xl border border-white/10 bg-[#171a21] p-4 lg:sticky lg:top-24">
+    <aside className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 lg:sticky lg:top-24">
       <h2 className="text-sm font-bold text-white">Payout summary</h2>
       <p className="mt-2 text-xs text-[#8b98a5]">{categories.find((item) => item.id === mode)?.label} · {selected?.name} · {mode === "currency" ? server : region}</p>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between text-[#c5ced6]"><dt>Listing price</dt><dd>${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}</dd></div>
         <div className="flex justify-between text-[#c5ced6]"><dt>Marketplace fee ({feePercent(keepRate)}%)</dt><dd>−${fee.toFixed(2)}</dd></div>
-        <div className="flex items-end justify-between border-t border-white/10 pt-3"><dt className="font-bold text-white">You keep</dt><dd className="text-2xl font-extrabold text-[#22d3ee]">${keep.toFixed(2)}</dd></div>
+        <div className="flex items-end justify-between border-t border-white/10 pt-3"><dt className="font-bold text-white">You keep</dt><dd className="text-2xl font-extrabold text-[#c4b5fd]">${keep.toFixed(2)}</dd></div>
       </dl>
-      <p className="mt-4 rounded-xl bg-[#0f1115] px-3 py-2 text-xs leading-5 text-[#c5ced6]">Drops to {feePercent(PAYOUT.seller.topKeep)}% after {PAYOUT.seller.topMinSales} sales in a category with a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating. Tips are yours in full.</p>
-      <p className="mt-2 rounded-xl bg-[#0f1115] px-3 py-2 text-xs leading-5 text-[#c5ced6]">{hold}</p>
+      <p className="mt-4 rounded-xl bg-[#0b0d14] px-3 py-2 text-xs leading-5 text-[#c5ced6]">Drops to {feePercent(PAYOUT.seller.topKeep)}% after {PAYOUT.seller.topMinSales} sales in a category with a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating. Tips are yours in full.</p>
+      <p className="mt-2 rounded-xl bg-[#0b0d14] px-3 py-2 text-xs leading-5 text-[#c5ced6]">{hold}</p>
       <p className="mt-3 text-xs text-[#8b98a5]">Buyers also pay a 2% handling fee (min $0.50). This does not come out of your payout.</p>
     </aside>
   );
@@ -333,7 +333,7 @@ export function NewListingForm() {
       <p className="mt-2 text-sm text-[#c5ced6]">Pick a category and game, add your details, set a price. Your listing goes live straight away.</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
-          <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">1. Category & game</h2>
             <p className="mt-3 text-xs font-semibold text-[#8b98a5]">Category</p>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -341,7 +341,7 @@ export function NewListingForm() {
                 const Icon = item.icon;
                 const on = mode === item.id;
                 return (
-                  <button key={item.id} type="button" onClick={() => chooseMode(item.id)} className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${on ? "border-[#22d3ee] bg-[#134e4a] text-white" : "border-white/10 text-[#c5ced6]"}`}>
+                  <button key={item.id} type="button" onClick={() => chooseMode(item.id)} className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${on ? "border-[#c4b5fd] bg-[rgba(139,92,246,0.28)] text-white" : "border-white/10 text-[#c5ced6]"}`}>
                     <Icon className="size-4" aria-hidden="true" />
                     {item.label}
                   </button>
@@ -349,14 +349,14 @@ export function NewListingForm() {
               })}
             </div>
             <label className="mt-4 block text-xs font-semibold text-[#8b98a5]">Game
-              <button type="button" onClick={() => setOpen((value) => !value)} className="mt-2 flex h-11 w-full items-center gap-2 rounded-xl border border-white/10 bg-[#0f1115] px-3 text-left text-sm text-white">
+              <button type="button" onClick={() => setOpen((value) => !value)} className="mt-2 flex h-11 w-full items-center gap-2 rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-left text-sm text-white">
                 {artFor(gameSlug) ? <img src={artFor(gameSlug)} alt="" className="size-6 rounded object-cover" /> : null}
                 {selected?.name ?? "Choose a game"}
               </button>
             </label>
             {open ? (
-              <div className="mt-2 rounded-xl border border-white/10 bg-[#0f1115] p-2">
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games" className="h-10 w-full rounded-lg border border-white/10 bg-[#171a21] px-3 text-sm text-white" />
+              <div className="mt-2 rounded-xl border border-white/10 bg-[#0b0d14] p-2">
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games" className="h-10 w-full rounded-lg border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm text-white" />
                 <ul className="mt-2 max-h-72 overflow-y-auto">
                   {matches.map((game) => (
                     <li key={game.slug}>
@@ -369,19 +369,19 @@ export function NewListingForm() {
                 </ul>
               </div>
             ) : null}
-            <p className="mt-2 text-xs text-[#8b98a5]">Can&apos;t find your game? <Link href={`/contact?notes=${encodeURIComponent("I want to sell a game that is not listed yet.")}`} className="font-semibold text-[#22d3ee]">Request a game</Link></p>
+            <p className="mt-2 text-xs text-[#8b98a5]">Can&apos;t find your game? <Link href={`/contact?notes=${encodeURIComponent("I want to sell a game that is not listed yet.")}`} className="font-semibold text-[#c4b5fd]">Request a game</Link></p>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">2. Listing details</h2>
             {mode !== "currency" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Title
-                <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
+                <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
               </label>
             ) : null}
             {mode !== "currency" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Description
-                <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 py-2 text-sm text-white" />
+                <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-white" />
               </label>
             ) : null}
             <SchemaFields mode={mode} gameSlug={gameSlug} value={spec} onChange={setSpec} />
@@ -390,7 +390,7 @@ export function NewListingForm() {
               <label
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => { event.preventDefault(); void addPhotos(event.dataTransfer.files); }}
-                className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#0f1115] px-3 py-6 text-center text-sm text-[#c5ced6]"
+                className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#0b0d14] px-3 py-6 text-center text-sm text-[#c5ced6]"
               >
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => void addPhotos(event.target.files)} />
                 {uploading ? "Uploading…" : "Drop photos here or browse from device"}
@@ -409,45 +409,45 @@ export function NewListingForm() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">3. Pricing & delivery</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : mode === "session" ? "Hourly price" : "Price"}
-                <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
+                <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
               </label>
               <label className="text-xs font-semibold text-[#8b98a5]">Stock
-                <input value={stock} onChange={(event) => setStock(event.target.value)} inputMode="numeric" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
+                <input value={stock} onChange={(event) => setStock(event.target.value)} inputMode="numeric" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
               </label>
               {mode === "currency" ? (
                 <label className="text-xs font-semibold text-[#8b98a5]">Minimum order
-                  <input value={minOrder} onChange={(event) => setMinOrder(event.target.value)} inputMode="numeric" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white" />
+                  <input value={minOrder} onChange={(event) => setMinOrder(event.target.value)} inputMode="numeric" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
                 </label>
               ) : null}
             </div>
-            <p className="mt-3 text-sm font-semibold text-[#22d3ee] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
+            <p className="mt-3 text-sm font-semibold text-[#c4b5fd] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
             {mode === "boost" || mode === "session" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">{mode === "boost" ? "Start / completion time" : "Session window"}
-                <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
+                <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
             ) : mode === "currency" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Delivery time
-                <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
+                <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
             ) : (
               <fieldset className="mt-4">
                 <legend className="text-xs font-semibold text-[#8b98a5]">Delivery mode</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "manual" ? "border-[#22d3ee]" : "border-white/10"}`}>
+                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "manual" ? "border-[#c4b5fd]" : "border-white/10"}`}>
                     <span className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "manual"} onChange={() => setDeliveryMode("manual")} /> Manual delivery</span>
                     <span className="mt-1 block text-xs text-[#8b98a5]">You hand the order over after the buyer pays.</span>
-                    {deliveryMode === "manual" ? <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-[#0f1115] px-2 text-xs text-white">{times.map((item) => <option key={item}>{item}</option>)}</select> : null}
+                    {deliveryMode === "manual" ? <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-[#0b0d14] px-2 text-xs text-white">{times.map((item) => <option key={item}>{item}</option>)}</select> : null}
                   </label>
-                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "instant" ? "border-[#22d3ee]" : "border-white/10"}`}>
+                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "instant" ? "border-[#c4b5fd]" : "border-white/10"}`}>
                     <span className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "instant"} onChange={() => setDeliveryMode("instant")} /> Instant delivery</span>
                     <span className="mt-1 block text-xs text-[#8b98a5]">Details stay private until the buyer has paid.</span>
                   </label>
                 </div>
-                {deliveryMode === "instant" ? <textarea value={privateNote} onChange={(event) => setPrivateNote(event.target.value)} rows={3} placeholder="Private delivery details" className="mt-3 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 py-2 text-sm text-white" /> : null}
+                {deliveryMode === "instant" ? <textarea value={privateNote} onChange={(event) => setPrivateNote(event.target.value)} rows={3} placeholder="Private delivery details" className="mt-3 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-white" /> : null}
               </fieldset>
             )}
             <div className="mt-4 lg:hidden">{summary}</div>
@@ -455,7 +455,7 @@ export function NewListingForm() {
           {error ? <p className="text-sm text-amber-300">{error}</p> : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Link href="/seller" className="inline-flex h-11 items-center justify-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Cancel</Link>
-            <button type="submit" disabled={sending || uploading} className="h-11 rounded-xl bg-[#22d3ee] px-5 text-sm font-bold text-[#041316]">{sending ? "Publishing…" : "Publish Listing"}</button>
+            <button type="submit" disabled={sending || uploading} className="h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-5 text-sm font-bold text-[#ffffff]">{sending ? "Publishing…" : "Publish Listing"}</button>
           </div>
         </div>
         <div className="hidden lg:block">{summary}</div>

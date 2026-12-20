@@ -14,7 +14,7 @@ export function DiscordInvite({ className = "" }: { className?: string }) {
       href={discordInviteUrl}
       target="_blank"
       rel="noreferrer"
-      className={`inline-flex h-11 items-center gap-2 rounded-xl border border-[#22d3ee]/70 px-4 text-sm font-semibold text-[#22d3ee] hover:bg-[#22d3ee]/10 ${className}`}
+      className={`inline-flex h-11 items-center gap-2 rounded-xl border border-[#c4b5fd]/70 px-4 text-sm font-semibold text-[#c4b5fd] hover:bg-[rgba(139,92,246,0.14)] ${className}`}
     >
       <DiscordMark />
       Join our Discord

@@ -19,7 +19,7 @@ export default function TermsPage() {
 
   return (
     <article className="mx-auto w-full max-w-3xl px-5 py-16 text-sm leading-7 text-[#c5ced6]">
-      <p className="font-mono text-[0.68rem] tracking-[0.18em] text-[#22d3ee] uppercase">Legal</p>
+      <p className="font-mono text-[0.68rem] tracking-[0.18em] text-[#c4b5fd] uppercase">Legal</p>
       <h1 className="mt-3 font-heading text-4xl font-medium tracking-tight text-white">Terms of Service</h1>
       <p className="mt-4">These terms govern use of Boostersforyou, operated by the Boostersforyou team. By creating an account, listing an offer, or paying for an order, you agree to them.</p>
 

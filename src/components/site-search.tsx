@@ -92,11 +92,11 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
           }}
           placeholder="Search games, offers, sellers…"
           aria-label="Search games, offers, sellers"
-          className="h-10 w-full rounded-xl border border-white/10 bg-[#171a21] pr-3 pl-9 text-sm text-[#f4f7f8] placeholder:text-[#8b98a5] focus:border-[#22d3ee] focus:ring-2 focus:ring-[#22d3ee] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] pr-3 pl-9 text-sm text-[#f8fafc] placeholder:text-[#8b98a5] focus:border-[#c4b5fd] focus:ring-2 focus:ring-[#c4b5fd] focus:outline-none"
         />
       </label>
       {open && query.trim() ? (
-        <div className="absolute top-12 right-0 left-0 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#171a21] p-2 shadow-2xl">
+        <div className="absolute top-12 right-0 left-0 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-2 shadow-2xl">
           {empty ? <p className="px-3 py-4 text-sm text-[#c5ced6]">No matches for “{query.trim()}”.</p> : null}
           {games.length ? (
             <Group title="Games">
@@ -105,7 +105,7 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
                   <span className="relative block size-10 overflow-hidden rounded-lg">
                     <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
                   </span>
-                  <span className="font-semibold text-[#f4f7f8]">{game.name}</span>
+                  <span className="font-semibold text-[#f8fafc]">{game.name}</span>
                 </button>
               ))}
             </Group>
@@ -114,7 +114,7 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
             <Group title="Offers">
               {offers.map((offer) => (
                 <button key={`${offer.kind}-${offer.id}`} type="button" onClick={() => go(offer.href)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="block font-semibold text-[#f4f7f8]">{offer.title}</span>
+                  <span className="block font-semibold text-[#f8fafc]">{offer.title}</span>
                   <span className="block text-xs text-[#c5ced6]">
                     {offer.gameName}
                     {offer.seller ? ` · ${offer.seller.name}` : ""}
@@ -129,14 +129,14 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
             <Group title="Sellers">
               {sellers.map((seller) => (
                 <button key={seller.id} type="button" onClick={() => go(`/sellers/${seller.id}`)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="block font-semibold text-[#22d3ee]">{seller.name}</span>
+                  <span className="block font-semibold text-[#c4b5fd]">{seller.name}</span>
                   <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
                   <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
                 </button>
               ))}
             </Group>
           ) : null}
-          <Link href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => { setOpen(false); onNavigate?.(); }} className="mt-1 block rounded-xl px-3 py-2 text-sm font-bold text-[#22d3ee] hover:bg-white/5">
+          <Link href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => { setOpen(false); onNavigate?.(); }} className="mt-1 block rounded-xl px-3 py-2 text-sm font-bold text-[#c4b5fd] hover:bg-white/5">
             See all results
           </Link>
         </div>

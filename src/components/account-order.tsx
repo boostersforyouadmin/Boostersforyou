@@ -46,9 +46,9 @@ export function AccountOrderView({ id }: { id: string }) {
       <p className="mt-2 text-sm text-[#c5ced6]">{order.gameName} · {order.orderId} · {order.status}</p>
       <p className="mt-4 text-lg font-bold text-white"><Price usd={order.totalUsd} /></p>
       {order.privateNote ? (
-        <section className="mt-4 rounded-2xl border border-[#22d3ee]/40 bg-[#171a21] p-4">
-          <p className="text-xs font-bold tracking-wide text-[#22d3ee] uppercase">Delivery details</p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#f4f7f8]">{order.privateNote}</p>
+        <section className="mt-4 rounded-2xl border border-[#c4b5fd]/40 bg-[rgba(255,255,255,0.045)] p-4">
+          <p className="text-xs font-bold tracking-wide text-[#c4b5fd] uppercase">Delivery details</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#f8fafc]">{order.privateNote}</p>
         </section>
       ) : order.deliveryMode === "instant" ? (
         <p className="mt-4 text-sm text-[#c5ced6]">Instant delivery is ready. The seller did not leave extra details.</p>

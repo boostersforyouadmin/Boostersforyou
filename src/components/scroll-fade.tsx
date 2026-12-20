@@ -35,8 +35,8 @@ export function ScrollFade({ children, className = "" }: { children: ReactNode; 
       <div ref={scroller} className={`overflow-x-auto ${className}`}>
         {children}
       </div>
-      {edges.left ? <span className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0f1115] to-transparent" aria-hidden="true" /> : null}
-      {edges.right ? <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0f1115] to-transparent" aria-hidden="true" /> : null}
+      {edges.left ? <span className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0b0d14] to-transparent" aria-hidden="true" /> : null}
+      {edges.right ? <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0b0d14] to-transparent" aria-hidden="true" /> : null}
     </div>
   );
 }

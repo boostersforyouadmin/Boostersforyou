@@ -26,7 +26,7 @@ export function AccountPurchase({ listing }: { listing: AccountListing }) {
   }
 
   return (
-    <button type="button" onClick={add} className="mt-6 h-12 rounded-xl bg-[#22d3ee] px-5 text-sm font-bold text-[#041316]">
+    <button type="button" onClick={add} className="mt-6 h-12 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-5 text-sm font-bold text-[#ffffff]">
       Add to cart
     </button>
   );

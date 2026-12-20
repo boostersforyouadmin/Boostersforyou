@@ -67,8 +67,8 @@ export function ServiceCarousel() {
                     sizes="(max-width: 640px) 42vw, 18vw"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,#0f1115_0%,rgba(15,17,21,0.82)_55%,transparent_100%)] px-2 pt-16 pb-7 text-center">
-                    <span className="font-heading text-sm tracking-[0.08em] text-[#f4f7f8] uppercase [text-shadow:0_2px_10px_rgba(0,0,0,0.95)] sm:text-base">
+                  <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,#0b0d14_0%,rgba(15,17,21,0.82)_55%,transparent_100%)] px-2 pt-16 pb-7 text-center">
+                    <span className="font-heading text-sm tracking-[0.08em] text-[#f8fafc] uppercase [text-shadow:0_2px_10px_rgba(0,0,0,0.95)] sm:text-base">
                       {game.name}
                     </span>
                   </span>

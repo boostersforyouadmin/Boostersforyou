@@ -21,6 +21,8 @@ export async function POST(request: Request) {
     priceUsd?: number;
     tipUsd?: number;
   };
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
   if (body.action === "checkout") {
     const result = await openCheckoutBoostJob({
       orderId: typeof body.orderId === "string" ? body.orderId : "",
@@ -32,8 +34,6 @@ export async function POST(request: Request) {
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ job: { id: result.job.id, status: result.job.status } });
   }
-  const actor = await requireActor();
-  if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
   const email = actor.user.email;
   const id = typeof body.id === "string" ? body.id : "";
   const result = body.action === "complete" ? await completeBoostJob(email, id) : await claimBoostJob(email, id);

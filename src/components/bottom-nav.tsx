@@ -32,7 +32,7 @@ export function BottomNav() {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0f1115] pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Mobile">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0b0d14] pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Mobile">
       <ul className="grid grid-cols-5">
         {items.map((item) => {
           const Icon = item.icon;
@@ -46,7 +46,7 @@ export function BottomNav() {
                   : item.id === "profile"
                     ? pathname.startsWith("/account") || pathname.startsWith("/sign-in")
                     : false;
-          const className = `flex w-full flex-col items-center gap-1 px-0.5 py-2 text-[10px] leading-none font-medium ${active ? "text-[#22d3ee]" : "text-[#8b98a5]"}`;
+          const className = `flex w-full flex-col items-center gap-1 px-0.5 py-2 text-[10px] leading-none font-medium ${active ? "text-[#c4b5fd]" : "text-[#8b98a5]"}`;
           const body = (
             <>
               <span className="relative">

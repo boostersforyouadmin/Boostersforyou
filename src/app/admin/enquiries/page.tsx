@@ -38,17 +38,17 @@ export default function EnquiriesPage() {
 
   return (
     <article className="mx-auto w-full max-w-4xl px-4 py-8 pb-24">
-      <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Admin</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Admin</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Quote requests</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">
-        <Link href="/admin/sellers" className="font-bold text-[#22d3ee]">Seller applications</Link>
+        <Link href="/admin/sellers" className="font-bold text-[#c4b5fd]">Seller applications</Link>
       </p>
       {!ready || (user && rows === null) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]">Sign in with an admin email.</p> : null}
       {error ? <p className="mt-6 text-sm text-amber-300">{error}</p> : null}
       <div className="mt-6 space-y-3">
         {(rows ?? []).map((row) => (
-          <article key={row.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <article key={row.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold text-white">{row.name}</h2>

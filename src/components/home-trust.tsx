@@ -37,7 +37,7 @@ export function HomeTrust() {
         </p>
         <Link
           href="#games"
-          className="mt-6 inline-flex h-11 items-center rounded-lg bg-[#22d3ee] px-5 text-sm font-semibold text-[#041316]"
+          className="mt-6 inline-flex h-11 items-center rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-5 text-sm font-semibold text-[#ffffff]"
         >
           Get started
         </Link>
@@ -45,8 +45,8 @@ export function HomeTrust() {
 
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {features.map((feature) => (
-          <li key={feature.title} className="rounded-2xl border border-white/10 bg-[#171a21] p-5 text-left">
-            <span className="grid size-10 place-items-center rounded-lg border border-[#22d3ee]/70 text-[#22d3ee]">
+          <li key={feature.title} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-5 text-left">
+            <span className="grid size-10 place-items-center rounded-lg border border-[#c4b5fd]/70 text-[#c4b5fd]">
               <feature.icon className="size-5" aria-hidden="true" />
             </span>
             <h3 className="mt-4 font-bold text-white">{feature.title}</h3>
@@ -56,7 +56,7 @@ export function HomeTrust() {
       </ul>
 
       <section className="mt-12" aria-labelledby="ebay-reviews-heading">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Verified eBay feedback</p>
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Verified eBay feedback</p>
         <h2 id="ebay-reviews-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           What our clients say
         </h2>
@@ -65,7 +65,7 @@ export function HomeTrust() {
         </div>
       </section>
 
-      <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/10 border-l-4 border-l-[#22d3ee] bg-[#171a21] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/10 border-l-4 border-l-[#c4b5fd] bg-[rgba(255,255,255,0.045)] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-extrabold text-white">Sell on Boostersforyou</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[#c5ced6]">
@@ -74,7 +74,7 @@ export function HomeTrust() {
         </div>
         <Link
           href="/become-a-seller"
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-[#22d3ee] px-4 text-sm font-semibold text-[#22d3ee] sm:shrink-0"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-[#c4b5fd] px-4 text-sm font-semibold text-[#c4b5fd] sm:shrink-0"
         >
           Become a Seller
         </Link>

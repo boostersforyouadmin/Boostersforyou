@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { CheckoutFees } from "@/components/checkout-fees";
 import { DiscordInvite } from "@/components/discord-invite";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { convertToUsd, unitsPerAud } from "@/lib/currency";
+import { convertToUsd, formatMoney, unitsPerAud } from "@/lib/currency";
 import { useCurrency } from "@/lib/currency-context";
-import type { CheckoutQuote } from "@/lib/marketplace-config";
+import type { BuyerPaymentMethod, CheckoutQuote } from "@/lib/marketplace-config";
 import { createOrderId, recordCheckoutOrders } from "@/lib/orders";
 
 type ServerQuote = {
@@ -19,26 +18,32 @@ type ServerQuote = {
   lines: { label: string; usd: number }[];
 };
 
+const methods: { id: BuyerPaymentMethod; label: string }[] = [
+  { id: "card", label: "Card" },
+  { id: "amex", label: "Amex" },
+  { id: "apple_pay", label: "Apple Pay" },
+  { id: "google_pay", label: "Google Pay" },
+];
+
+const tipChoices = ["0", "2", "5", "10"] as const;
+
 export default function CheckoutPage() {
+  const router = useRouter();
   const { items, subtotal, clear, paymentMethod, setPaymentMethod, ready } = useCart();
-  const { user } = useAuth();
+  const { user, ready: authReady, signOut } = useAuth();
   const { currency } = useCurrency();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [discord, setDiscord] = useState("");
+  const [note, setNote] = useState("");
   const [done, setDone] = useState(false);
   const [savedTotal, setSavedTotal] = useState(0);
   const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
-  const [tip, setTip] = useState("");
+  const [tipMode, setTipMode] = useState<(typeof tipChoices)[number] | "custom">("0");
+  const [customTip, setCustomTip] = useState("");
   const [live, setLive] = useState(false);
   const [serverQuote, setServerQuote] = useState<ServerQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
 
-  useEffect(() => {
-    if (user?.name) setName((current) => current || user.name);
-    if (user?.email) setEmail((current) => current || user.email);
-  }, [user]);
+  const tip = tipMode === "custom" ? customTip : tipMode;
 
   useEffect(() => {
     void fetch("/api/stripe/config")
@@ -48,7 +53,7 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !user) return;
     const priceRefs = items.map((item) => item.priceRef).filter((item) => item);
     if (items.length === 0 || priceRefs.length !== items.length) {
       setServerQuote(null);
@@ -92,16 +97,16 @@ export default function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, items, paymentMethod, tip, currency]);
+  }, [ready, user, items, paymentMethod, tip, currency]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (items.length === 0) {
-      setError("Add a service before checkout.");
+    if (!user) {
+      setError("Sign in or create an account to check out.");
       return;
     }
-    if (name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Enter your name and a valid email.");
+    if (items.length === 0) {
+      setError("Add a service before checkout.");
       return;
     }
     const nextOrderId = createOrderId();
@@ -140,7 +145,7 @@ export default function CheckoutPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           kind: "cart",
-          buyerName: name.trim(),
+          buyerName: user.name,
           items: priceRefs,
           tipUsd: serverQuote.quote.tipUsd,
           method: paymentMethod,
@@ -178,28 +183,34 @@ export default function CheckoutPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         orderId: nextOrderId,
-        customerName: name.trim(),
-        customerEmail: email.trim(),
+        customerName: user.name,
+        customerEmail: user.email,
         items: placed,
         totalAud: subtotal + tipAud,
         totalUsd: serverQuote.quote.totalUsd,
         currency,
+        note,
       }),
     }).catch(() => {
       // Checkout already finished. The server logs a missing webhook or a failed post.
     });
   }
 
+  async function switchAccount() {
+    await signOut();
+    router.push("/sign-in?next=/checkout");
+  }
+
   if (done) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Confirmation</p>
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Confirmation</p>
         <h1 className="mt-2 text-3xl font-extrabold">Order {orderId}</h1>
-        <p className="mt-3 text-muted-foreground">
-          {name ? `${name}, your` : "Your"} total was <Price usd={savedTotal} />. Payment is taken on Stripe when checkout is enabled.
+        <p className="mt-3 text-[#c5ced6]">
+          {user?.name ? `${user.name}, your` : "Your"} total was <Price usd={savedTotal} />. Payment is taken on Stripe when checkout is enabled.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={`/account/orders?order=${orderId}`} className="inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-semibold text-[#041316]">
+          <Link href={`/account/orders?order=${orderId}`} className="btn-primary h-11 px-4 text-sm">
             View order
           </Link>
           <DiscordInvite />
@@ -208,89 +219,176 @@ export default function CheckoutPage() {
     );
   }
 
-  return (
-    <div className="site-shell grid gap-6 py-8 lg:grid-cols-[1.1fr_0.9fr]">
-      <form onSubmit={submit} className="rounded-3xl border border-white/10 bg-[#171a21] p-5 shadow-sm" noValidate>
-        {live ? null : <p className="rounded-2xl border border-amber-400/30 bg-[#1c212c] px-3 py-2 text-sm text-[#f4f7f8]">Payments coming soon. This form does not take a card.</p>}
-        <h1 className="mt-4 text-2xl font-extrabold text-[#f4f7f8]">Checkout</h1>
-        {error ? <p className="mt-3 text-sm text-[#fb7185]">{error}</p> : null}
-        <label className="mt-4 block text-sm font-medium text-[#f4f7f8]" htmlFor="name">Name</label>
-        <input id="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-[#f4f7f8]" />
-        <label className="mt-4 block text-sm font-medium text-[#f4f7f8]" htmlFor="email">Email</label>
-        <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-[#f4f7f8]" />
-        <label className="mt-4 block text-sm font-medium text-[#f4f7f8]" htmlFor="tip">Optional tip ({currency})</label>
-        <input id="tip" value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-[#f4f7f8]" />
-        <label className="mt-4 block text-sm font-medium text-[#f4f7f8]" htmlFor="discord">Discord</label>
-        <input id="discord" value={discord} onChange={(event) => setDiscord(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-[#f4f7f8]" placeholder="Optional" />
-        <p className="mt-4 text-sm leading-6 text-[#c5ced6]">Buyer Protection: Boostersforyou holds payment until you confirm delivery.</p>
-        <button type="submit" disabled={!live || quoting || !serverQuote} className="mt-6 h-12 w-full rounded-2xl bg-[#22d3ee] text-sm font-semibold text-[#041316] disabled:opacity-60">
-          {live ? "Pay now" : "Payments coming soon"}
-        </button>
-      </form>
-      <aside className="rounded-3xl border border-white/10 bg-[#171a21] p-5 shadow-sm">
-        <h2 className="font-bold text-[#f4f7f8]">Order summary</h2>
-        {items.length === 0 ? (
-          <p className="mt-3 text-sm text-[#c5ced6]">No items yet.</p>
-        ) : (
-          <ul className="mt-3 space-y-3 text-sm text-[#f4f7f8]">
-            {(serverQuote?.lines.length ? serverQuote.lines : items.map((item) => ({ label: `${item.gameName} ${item.serviceName}`, usd: 0 }))).map((line, index) => (
-              <li key={`${line.label}-${index}`} className="flex justify-between gap-3">
-                <span>
-                  {line.label}
-                  {items[index]?.summary ? <span className="block text-xs text-[#c5ced6]">{items[index].summary}</span> : null}
-                  {items[index]?.amount ? <span className="block text-xs text-[#94a3b8]">Qty {items[index].amount}</span> : null}
-                </span>
-                <span>{line.usd > 0 ? <Price usd={line.usd} /> : quoting ? "…" : <Price aud={items[index]?.exampleAud ?? 0} />}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {serverQuote ? (
-          <div className="mt-4 space-y-3 text-sm text-[#c5ced6]">
-            <div>
-              <p className="font-semibold text-[#f4f7f8]">Payment method</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {(["card", "amex", "apple_pay", "google_pay"] as const).map((id) => (
-                  <label key={id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${paymentMethod === id ? "border-[#22d3ee] bg-[#1c212c] text-[#f4f7f8]" : "border-white/10 text-[#c5ced6]"}`}>
-                    <input type="radio" name="payment-method" checked={paymentMethod === id} onChange={() => setPaymentMethod(id)} />
-                    {id === "card" ? "Card (Visa/Mastercard)" : id === "amex" ? "Amex" : id === "apple_pay" ? "Apple Pay" : "Google Pay"}
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <Price usd={serverQuote.quote.subtotalUsd} />
-            </div>
-            <div className="flex justify-between">
-              <span>Handling fee</span>
-              <Price usd={serverQuote.quote.handlingFeeUsd} />
-            </div>
-            <div className="flex justify-between">
-              <span>Payment fee</span>
-              <Price usd={serverQuote.quote.paymentFeeUsd} />
-            </div>
-            {serverQuote.quote.tipUsd > 0 ? (
-              <div className="flex justify-between">
-                <span>Tip</span>
-                <Price usd={serverQuote.quote.tipUsd} />
-              </div>
-            ) : null}
-            <div className="flex justify-between border-t border-white/10 pt-3 text-lg font-extrabold text-[#f4f7f8]">
-              <span>Total</span>
-              <span className="text-[#22d3ee]"><Price usd={serverQuote.quote.totalUsd} /></span>
-            </div>
+  if (!authReady) return <p className="mx-auto max-w-5xl px-4 py-16 text-sm text-[#c5ced6]">Checking sign-in…</p>;
+
+  if (!user) {
+    return (
+      <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-10 lg:grid-cols-[58fr_42fr]">
+        <section className="glass-card p-6">
+          <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Checkout</p>
+          <h1 className="mt-2 text-3xl font-extrabold text-[#f8fafc]">Sign in to buy</h1>
+          <p className="mt-3 text-sm leading-6 text-[#c5ced6]">
+            You can browse and fill your cart without an account. Completing checkout needs a Boostersforyou account so the order, messages, and Buyer Protection stay on your account.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/sign-up?next=/checkout" className="btn-primary h-12 px-5 text-sm">
+              Create account
+            </Link>
+            <Link href="/sign-in?next=/checkout" className="btn-secondary h-12 px-5 text-sm">
+              Sign in
+            </Link>
           </div>
-        ) : (
-          <CheckoutFees
-            subtotalAud={subtotal}
-            tipAud={Number(tip) > 0 ? Number(tip) / unitsPerAud[currency] : 0}
-            method={paymentMethod}
-            onMethod={setPaymentMethod}
+        </section>
+        <OrderSummary items={items} quote={null} quoting={false} />
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-10 lg:grid-cols-[58fr_42fr] lg:items-start" noValidate>
+      <section className="glass-card p-5 sm:p-6">
+        <h1 className="text-3xl font-extrabold text-[#f8fafc]">Checkout</h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5">
+          <p className="text-sm text-[#f8fafc]">
+            Ordering as <span className="font-bold">{user.name}</span>
+            <span className="text-[#c5ced6]"> · {user.email}</span>
+          </p>
+          <button type="button" onClick={() => void switchAccount()} className="text-sm font-bold text-[#c4b5fd]">
+            Switch account
+          </button>
+        </div>
+        {error ? <p className="mt-3 text-sm text-[#fb7185]">{error}</p> : null}
+
+        <div className="mt-6">
+          <p className="text-sm font-semibold text-[#f8fafc]">Payment method</p>
+          {!live ? <p className="mt-1 text-xs text-[#c5ced6]">Payments coming soon. This checkout does not take a card yet.</p> : null}
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {methods.map((method) => {
+              const active = paymentMethod === method.id;
+              return (
+                <button
+                  key={method.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(method.id)}
+                  className={`rounded-[20px] border px-4 py-3 text-left text-sm font-bold ${active ? "border-[#8b5cf6] bg-[rgba(139,92,246,0.14)] text-white ring-2 ring-[#8b5cf6]/70" : "border-white/10 bg-white/[0.04] text-[#c5ced6]"}`}
+                >
+                  {method.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <p className="text-sm font-semibold text-[#f8fafc]">Tip the seller</p>
+          <p className="mt-1 text-xs text-[#c5ced6]">100% of the tip goes to the seller. Tips have no fee.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {tipChoices.map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                onClick={() => setTipMode(amount)}
+                className={`h-10 rounded-full px-4 text-sm font-bold ${tipMode === amount ? "border border-[rgba(139,92,246,0.45)] bg-[rgba(139,92,246,0.28)] text-white" : "border border-white/10 bg-white/[0.04] text-[#c5ced6]"}`}
+              >
+                {amount === "0" ? "No tip" : formatMoney(Number(amount), currency)}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setTipMode("custom")}
+              className={`h-10 rounded-full px-4 text-sm font-bold ${tipMode === "custom" ? "border border-[rgba(139,92,246,0.45)] bg-[rgba(139,92,246,0.28)] text-white" : "border border-white/10 bg-white/[0.04] text-[#c5ced6]"}`}
+            >
+              Custom
+            </button>
+          </div>
+          {tipMode === "custom" ? (
+            <input
+              value={customTip}
+              onChange={(event) => setCustomTip(event.target.value)}
+              inputMode="decimal"
+              placeholder={`Tip in ${currency}`}
+              className="glass-input mt-3 h-11 w-full max-w-xs px-4 text-sm outline-none"
+            />
+          ) : null}
+        </div>
+
+        <label className="mt-6 block text-sm font-semibold text-[#f8fafc]" htmlFor="order-note">
+          Discord or in-game tag (optional)
+          <input
+            id="order-note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="Discord name or in-game character"
+            className="glass-input mt-2 h-11 w-full px-4 text-sm font-normal outline-none placeholder:text-[#94a3b8]"
           />
-        )}
-        <p className="mt-2 text-xs text-[#94a3b8]">Totals are checked on the server from the listing IDs. Seller earnings use the subtotal only. A tip has no fee.</p>
+        </label>
+      </section>
+
+      <aside className="lg:sticky lg:top-24">
+        <OrderSummary items={items} quote={serverQuote} quoting={quoting} />
+        <p className="mt-3 text-sm leading-6 text-[#c5ced6]">Boostersforyou holds payment until you confirm delivery.</p>
+        <button type="submit" disabled={!live || quoting || !serverQuote || items.length === 0} className="btn-primary mt-4 h-12 w-full text-sm disabled:opacity-60">
+          Pay now
+        </button>
       </aside>
+    </form>
+  );
+}
+
+function OrderSummary({
+  items,
+  quote,
+  quoting,
+}: {
+  items: { id: string; gameName: string; serviceName: string; summary: string; amount?: number; exampleAud: number }[];
+  quote: ServerQuote | null;
+  quoting: boolean;
+}) {
+  return (
+    <div className="glass-card p-5">
+      <h2 className="font-bold text-[#f8fafc]">Order summary</h2>
+      {items.length === 0 ? (
+        <p className="mt-3 text-sm text-[#c5ced6]">No items yet.</p>
+      ) : (
+        <ul className="mt-3 space-y-3 text-sm text-[#f8fafc]">
+          {items.map((item, index) => (
+            <li key={item.id} className="flex justify-between gap-3">
+              <span>
+                {quote?.lines[index]?.label ?? `${item.gameName} ${item.serviceName}`}
+                <span className="block text-xs text-[#c5ced6]">{item.summary}</span>
+                {item.amount ? <span className="block text-xs text-[#94a3b8]">Qty {item.amount}</span> : null}
+              </span>
+              <span>{quote?.lines[index] ? <Price usd={quote.lines[index].usd} /> : quoting ? "…" : <Price aud={item.exampleAud} />}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {quote ? (
+        <div className="mt-4 space-y-2 text-sm text-[#c5ced6]">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <Price usd={quote.quote.subtotalUsd} />
+          </div>
+          <div className="flex justify-between">
+            <span>Handling fee</span>
+            <Price usd={quote.quote.handlingFeeUsd} />
+          </div>
+          <div className="flex justify-between">
+            <span>Payment fee</span>
+            <Price usd={quote.quote.paymentFeeUsd} />
+          </div>
+          <div className="flex justify-between">
+            <span>Tip</span>
+            <Price usd={quote.quote.tipUsd} />
+          </div>
+          <div className="flex justify-between border-t border-white/10 pt-3 text-lg font-extrabold text-[#f8fafc]">
+            <span>Total</span>
+            <span className="text-[#c4b5fd]">
+              <Price usd={quote.quote.totalUsd} />
+            </span>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

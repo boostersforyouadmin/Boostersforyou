@@ -53,7 +53,7 @@ export function useUnreadCount() {
 export function UnreadBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="grid min-w-5 place-items-center rounded-full bg-[#22d3ee] px-1.5 text-[0.65rem] font-bold text-[#041316]">
+    <span className="grid min-w-5 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-1.5 text-[0.65rem] font-bold text-[#ffffff]">
       {count > 99 ? "99+" : count}
     </span>
   );

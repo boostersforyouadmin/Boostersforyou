@@ -30,7 +30,7 @@ export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
   }, [businessUnitId, templateId]);
 
   return (
-    <div className={plain ? "w-full max-w-sm" : "w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#171a21] px-3"}>
+    <div className={plain ? "w-full max-w-sm" : "w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"}>
       <Script
         src={SCRIPT_SRC}
         strategy="afterInteractive"

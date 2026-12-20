@@ -24,7 +24,7 @@ export function CatalogueBrowser({ gameSlug, categories }: { gameSlug: string; c
             type="button"
             aria-pressed={category.slug === current.slug}
             onClick={() => setActive(category.slug)}
-            className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-sm font-semibold ${category.slug === current.slug ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-white"}`}
+            className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-sm font-semibold ${category.slug === current.slug ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border border-white/15 text-white"}`}
           >
             {category.name}
           </button>
@@ -38,7 +38,7 @@ export function CatalogueBrowser({ gameSlug, categories }: { gameSlug: string; c
                 type="button"
                 aria-pressed={category.slug === current.slug}
                 onClick={() => setActive(category.slug)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold ${category.slug === current.slug ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6] hover:bg-white/5 hover:text-white"}`}
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold ${category.slug === current.slug ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "text-[#c5ced6] hover:bg-white/5 hover:text-white"}`}
               >
                 <span className="min-w-0 truncate">{category.name}</span>
                 <span className="text-xs opacity-70">{category.services.length}</span>

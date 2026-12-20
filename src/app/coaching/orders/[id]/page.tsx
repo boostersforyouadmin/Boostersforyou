@@ -17,7 +17,7 @@ async function OrderLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
     <article className="mx-auto w-full max-w-xl px-4 py-10">
-      <p className="text-sm text-[#c5ced6]"><Link href="/coaching" className="text-[#22d3ee]">Coaching</Link></p>
+      <p className="text-sm text-[#c5ced6]"><Link href="/coaching" className="text-[#c4b5fd]">Coaching</Link></p>
       <CoachingOrderView id={id} />
     </article>
   );

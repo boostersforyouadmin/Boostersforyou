@@ -137,11 +137,11 @@ export function SectionBrowse({
     <>
       <section className="site-shell pt-8 pb-2">
         <SectionTabs active={section} />
-        <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">{details.eyebrow}</p>
+        <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">{details.eyebrow}</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           {details.accent ? (
             <>
-              {details.title} <span className="text-[#22d3ee]">{details.accent}</span>
+              {details.title} <span className="text-[#c4b5fd]">{details.accent}</span>
             </>
           ) : (
             details.title
@@ -164,7 +164,7 @@ export function SectionBrowse({
                 key={item}
                 type="button"
                 onClick={() => setGenre(item)}
-                className={`shrink-0 rounded-full px-3 py-2 text-sm font-semibold ${item === genre ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-foreground"}`}
+                className={`shrink-0 rounded-full px-3 py-2 text-sm font-semibold ${item === genre ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border border-white/15 text-foreground"}`}
               >
                 {item}
               </button>
@@ -186,7 +186,7 @@ export function SectionBrowse({
           </ul>
         )}
         {hidden > 0 && showAllHref ? (
-          <Link href={showAllHref} className="relative z-40 mt-4 flex h-12 w-full items-center justify-center rounded-2xl border border-white/10 bg-[#171a21] font-semibold">
+          <Link href={showAllHref} className="relative z-40 mt-4 flex h-12 w-full items-center justify-center rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] font-semibold">
             Show all {list.length} games
           </Link>
         ) : null}

@@ -109,7 +109,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
   return (
     <article className="mx-auto w-full max-w-xl px-4 py-6 pb-36 md:pb-10">
       <p className="text-sm text-[#c5ced6]">
-        <Link href={`/games/${game.slug}`} className="text-[#22d3ee] hover:underline">{game.name}</Link>
+        <Link href={`/games/${game.slug}`} className="text-[#c4b5fd] hover:underline">{game.name}</Link>
         <span aria-hidden="true"> / </span>
         {service.name}
       </p>
@@ -117,13 +117,13 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
       {highlights.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {highlights.map((pill) => (
-            <li key={pill} className="rounded-full border border-[#22d3ee]/40 px-2.5 py-1 text-xs font-semibold text-[#22d3ee]">{pill}</li>
+            <li key={pill} className="rounded-full border border-[#c4b5fd]/40 px-2.5 py-1 text-xs font-semibold text-[#c4b5fd]">{pill}</li>
           ))}
         </ul>
       ) : null}
       <div className="relative mt-4 h-48 overflow-hidden rounded-2xl sm:h-60">
         <Image src={service.image} alt="" fill priority sizes="(max-width: 640px) 100vw, 36rem" className="object-cover" />
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1115] via-[#0f1115]/20 to-[#0f1115]/30" />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/20 to-[#0b0d14]/30" />
       </div>
 
       {hasOwnRegion ? null : (
@@ -160,7 +160,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
         return (
           <section key={group.id} className="mt-5">
             <h2 className="text-sm font-semibold text-[#c5ced6]">{groupHeading(group)}</h2>
-            <div className={isLoot(group) ? "mt-2 rounded-xl border border-[#22d3ee]/70 bg-[#102228] p-2" : "mt-2"}>{body}</div>
+            <div className={isLoot(group) ? "mt-2 rounded-xl border border-[#c4b5fd]/70 bg-[#102228] p-2" : "mt-2"}>{body}</div>
           </section>
         );
       })}
@@ -177,17 +177,17 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <label className="text-xs font-semibold text-[#c5ced6]">
                       From
-                      <input type="number" min={range.min} max={range.max} value={value.from} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: clamp(Number(event.target.value), range.min, value.to), to: value.to } }))} className="mt-1 h-11 w-full rounded-lg border border-white/15 bg-[#0f1115] px-3 text-sm font-semibold text-white" />
+                      <input type="number" min={range.min} max={range.max} value={value.from} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: clamp(Number(event.target.value), range.min, value.to), to: value.to } }))} className="mt-1 h-11 w-full rounded-lg border border-white/15 bg-[#0b0d14] px-3 text-sm font-semibold text-white" />
                     </label>
                     <label className="text-xs font-semibold text-[#c5ced6]">
                       To
-                      <input type="number" min={range.min} max={range.max} value={value.to} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: value.from, to: clamp(Number(event.target.value), value.from, range.max) } }))} className="mt-1 h-11 w-full rounded-lg border border-white/15 bg-[#0f1115] px-3 text-sm font-semibold text-white" />
+                      <input type="number" min={range.min} max={range.max} value={value.to} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: value.from, to: clamp(Number(event.target.value), value.from, range.max) } }))} className="mt-1 h-11 w-full rounded-lg border border-white/15 bg-[#0b0d14] px-3 text-sm font-semibold text-white" />
                     </label>
                   </div>
                 ) : (
                   <label className="mt-2 block text-xs font-semibold text-[#c5ced6]">
                     {span}: {value.to}
-                    <input type="range" min={range.min} max={range.max} value={value.to} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: range.min, to: Number(event.target.value) } }))} className="mt-2 w-full accent-[#22d3ee]" />
+                    <input type="range" min={range.min} max={range.max} value={value.to} onChange={(event) => setRangeValues((current) => ({ ...current, [range.key]: { from: range.min, to: Number(event.target.value) } }))} className="mt-2 w-full accent-[#c4b5fd]" />
                   </label>
                 )}
               </section>
@@ -199,13 +199,13 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
       {extras.length ? (
         <section className="mt-6">
           <h2 className="text-sm font-semibold text-white">Additional options</h2>
-          <ul className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#171a21]">
+          <ul className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
             {extras.map((extra) => {
               const on = Boolean(extrasOn[extra.key]);
               return (
                 <li key={extra.key}>
                   <button type="button" aria-pressed={on} onClick={() => toggleExtra(extra.key)} className="flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left">
-                    <span className={`grid size-5 shrink-0 place-items-center rounded border ${on ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/30 text-transparent"}`} aria-hidden="true">✓</span>
+                    <span className={`grid size-5 shrink-0 place-items-center rounded border ${on ? "border-[#c4b5fd] bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border-white/30 text-transparent"}`} aria-hidden="true">✓</span>
                     <span className="min-w-0 flex-1 text-sm font-semibold text-white">{extra.label}</span>
                     <span className="shrink-0 text-sm font-semibold text-[#c5ced6]"><ChoicePrice choice={extra.choice} plus /></span>
                   </button>
@@ -231,7 +231,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
                 setDateKey(event.target.value);
                 setSlotId("");
               }}
-              className="mt-3 h-11 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0f1115] px-3 text-sm font-semibold text-white"
+              className="mt-3 h-11 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0b0d14] px-3 text-sm font-semibold text-white"
               aria-label="Choose date"
             >
               <option value="">Choose a date</option>
@@ -249,7 +249,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
                     type="button"
                     aria-pressed={item.id === slotId}
                     onClick={() => setSlotId(item.id)}
-                    className={`cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-semibold ${item.id === slotId ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-white"}`}
+                    className={`cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-semibold ${item.id === slotId ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border border-white/15 text-white"}`}
                   >
                     {formatTime(item.start, zone)}
                     <span className="mt-0.5 block text-[0.65rem] font-medium opacity-80">{item.windowLabel}</span>
@@ -262,12 +262,12 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
           ) : null}
           <p className="mt-3 text-sm text-[#c5ced6]">
             Can&apos;t find a time?{" "}
-            <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#22d3ee] hover:underline">Chat with us</a>
+            <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#c4b5fd] hover:underline">Chat with us</a>
           </p>
         </section>
       ) : null}
 
-      <section className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
         <p className="text-sm text-[#c5ced6]">Total</p>
         <p className="mt-1 text-4xl font-extrabold tracking-tight text-white">
           <Price usd={totalUsd} />
@@ -275,10 +275,10 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
         </p>
         <p className="mt-1 text-sm text-[#c5ced6]">Delivery · {service.estimate}</p>
         {needsTime ? <p className="mt-3 text-sm font-semibold text-amber-300">{slotHint}</p> : null}
-        <button type="button" onClick={() => add("cart")} disabled={needsTime} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => add("cart")} disabled={needsTime} className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff] disabled:cursor-not-allowed disabled:opacity-50">
           Add to cart
         </button>
-        <button type="button" onClick={() => add("checkout")} disabled={needsTime} className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-[#22d3ee]/60 text-sm font-bold text-[#22d3ee] disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => add("checkout")} disabled={needsTime} className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-[#c4b5fd]/60 text-sm font-bold text-[#c4b5fd] disabled:cursor-not-allowed disabled:opacity-50">
           Buy now
         </button>
         <p className="mt-3 text-sm leading-6 text-[#c5ced6]">This price is set by the site. A booster is assigned after you order.</p>
@@ -301,7 +301,7 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
           <>
             <h2 className="mt-6 text-lg font-extrabold text-white">FAQ</h2>
             {service.faq.map((item) => (
-              <details key={item.q} className="mt-2 rounded-xl border border-white/10 bg-[#171a21] px-3 py-2">
+              <details key={item.q} className="mt-2 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 py-2">
                 <summary className="cursor-pointer font-semibold text-white">{item.q}</summary>
                 <p className="mt-2 text-sm text-[#c5ced6]">{item.a}</p>
               </details>
@@ -310,9 +310,9 @@ export function ServiceOffer({ game, service }: { game: GameCatalogue; service: 
         ) : null}
       </section>
 
-      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-white/10 bg-[#0f1115]/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-white/10 bg-[#0b0d14]/95 p-3 backdrop-blur md:hidden">
         {needsTime ? <p className="mb-2 text-center text-xs font-semibold text-amber-300">{slotHint}</p> : null}
-        <button type="button" onClick={() => add("cart")} disabled={needsTime} className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => add("cart")} disabled={needsTime} className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff] disabled:cursor-not-allowed disabled:opacity-50">
           Add to cart – <Price usd={totalUsd} />
         </button>
       </div>
@@ -335,18 +335,18 @@ function OptionMenu({
 }) {
   return (
     <div className="relative" data-option-menu="">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/15 bg-[#0f1115] px-3 py-3 text-left">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/15 bg-[#0b0d14] px-3 py-3 text-left">
         <span className="font-semibold text-white">{displayLabel(current.label)}</span>
         <span className="flex items-center gap-2 text-sm font-semibold text-[#c5ced6]">
           <ChoicePrice choice={current} />
-          <span aria-hidden="true" className="text-[#22d3ee]">{open ? "▴" : "▾"}</span>
+          <span aria-hidden="true" className="text-[#c4b5fd]">{open ? "▴" : "▾"}</span>
         </span>
       </button>
       {open ? (
-        <ul className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[#22d3ee]/50 bg-[#171a21] shadow-2xl">
+        <ul className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[#c4b5fd]/50 bg-[rgba(255,255,255,0.045)] shadow-2xl">
           {choices.map((choice) => (
             <li key={choice.id}>
-              <button type="button" onClick={() => onPick(choice.id)} className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left text-sm font-semibold ${choice.id === current.id ? "bg-[#22d3ee] text-[#041316]" : "text-white hover:bg-white/5"}`}>
+              <button type="button" onClick={() => onPick(choice.id)} className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left text-sm font-semibold ${choice.id === current.id ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "text-white hover:bg-white/5"}`}>
                 <span>{displayLabel(choice.label)}</span>
                 <ChoicePrice choice={choice} />
               </button>
@@ -360,7 +360,7 @@ function OptionMenu({
 
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={`cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold ${active ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 bg-[#171a21] text-white"}`}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={`cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold ${active ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border border-white/15 bg-[rgba(255,255,255,0.045)] text-white"}`}>
       {children}
     </button>
   );

@@ -21,7 +21,7 @@ export function ArtSlot({
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className="relative block h-full w-full overflow-hidden bg-[#0f1115]">
+    <span className="relative block h-full w-full overflow-hidden bg-[#0b0d14]">
       {failed ? (
         <ThemedArt seed={seed} variant={variant} className="h-full w-full" />
       ) : (
@@ -35,7 +35,7 @@ export function ArtSlot({
           onError={() => setFailed(true)}
         />
       )}
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1115]/65 via-[#0f1115]/15 to-[#0f1115]/30" />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d14]/65 via-[#0b0d14]/15 to-[#0b0d14]/30" />
     </span>
   );
 }

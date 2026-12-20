@@ -141,7 +141,7 @@ export function SellerHub() {
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <h1 className="text-3xl font-extrabold text-white">Seller Desk</h1>
         <p className="mt-3 text-sm text-[#c5ced6]">Create a seller account to post listings.</p>
-        <Link href="/become-a-seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Create a seller account</Link>
+        <Link href="/become-a-seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">Create a seller account</Link>
       </div>
     );
   }
@@ -156,22 +156,22 @@ export function SellerHub() {
           <p className="mt-1 text-sm text-[#c5ced6]">Manage your listings, orders, and payouts in one place.</p>
         </div>
         <p className="flex items-center gap-2 text-sm text-white">
-          <span className="grid size-9 place-items-center rounded-full bg-[#134e4a] text-xs font-bold text-[#22d3ee]">{initials(user.name)}</span>
+          <span className="grid size-9 place-items-center rounded-full bg-[rgba(139,92,246,0.28)] text-xs font-bold text-[#c4b5fd]">{initials(user.name)}</span>
           <span>{user.name}<span className="block text-xs text-[#8b98a5]">Seller account</span></span>
         </p>
       </div>
-      <Link href="/seller/new" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316] sm:hidden">+ New Listing</Link>
-      {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Activate your seller account</Link>.</p> : null}
+      <Link href="/seller/new" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff] sm:hidden">+ New Listing</Link>
+      {!approved ? <p className="mt-4 text-sm text-[#c5ced6]">This account is not a seller yet. <Link href="/become-a-seller" className="font-bold text-[#c4b5fd]">Activate your seller account</Link>.</p> : null}
       <div className="mt-5 flex items-center justify-between gap-3 border-b border-white/10">
         <div className="flex min-w-0 gap-1 overflow-x-auto">
           {tabs.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setView(id)} className={`inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${view === id ? "border-[#22d3ee] text-white" : "border-transparent text-[#8b98a5]"}`}>
+            <button key={id} type="button" onClick={() => setView(id)} className={`inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${view === id ? "border-[#c4b5fd] text-white" : "border-transparent text-[#8b98a5]"}`}>
               {label}{id === "listings" ? ` ${active}` : ""}
               {id === "messages" ? <UnreadBadge count={unread} /> : null}
             </button>
           ))}
         </div>
-        <Link href="/seller/new" className="mb-2 hidden h-11 shrink-0 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316] sm:inline-flex">+ New Listing</Link>
+        <Link href="/seller/new" className="mb-2 hidden h-11 shrink-0 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff] sm:inline-flex">+ New Listing</Link>
       </div>
       {view === "listings" ? (
         <>
@@ -211,7 +211,7 @@ export function SellerHub() {
 
 function Stat({ label, value, note }: { label: string; value: React.ReactNode; note: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+    <div className="min-w-0 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
       <p className="text-sm text-[#8b98a5]">{label}</p>
       <p className="mt-1 truncate text-2xl font-extrabold text-white">{value}</p>
       <p className="mt-1 text-xs text-[#8b98a5]">{note}</p>
@@ -255,23 +255,23 @@ function Listings({ accounts, currencies, sessions, boosts, onChange }: { accoun
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {["All", "Boosting", "Accounts", "Currency", "Coaching"].map((item) => (
-            <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-white text-[#041316]" : "bg-[#171a21] text-white"}`}>{item}</button>
+            <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-white text-[#ffffff]" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>{item}</button>
           ))}
         </div>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your listings" className="h-10 w-full rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm text-white sm:max-w-xs" />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your listings" className="h-10 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm text-white sm:max-w-xs" />
       </div>
       {visible.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-10 text-center">
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-4 py-10 text-center">
           <p className="text-sm text-[#c5ced6]">{rows.length === 0 ? "You have no listings yet." : "No listings match that filter."}</p>
-          {rows.length === 0 ? <Link href="/seller/new" className="mt-4 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">+ Create your first listing</Link> : null}
+          {rows.length === 0 ? <Link href="/seller/new" className="mt-4 inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">+ Create your first listing</Link> : null}
         </div>
       ) : (
         <>
           <ul className="mt-4 space-y-3 md:hidden">
             {visible.map((row) => (
-              <li key={`${row.kind}-${row.id}`} className="rounded-2xl border border-white/10 bg-[#171a21] p-3">
+              <li key={`${row.kind}-${row.id}`} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-3">
                 <div className="flex gap-3">
-                  {row.image ? <img src={row.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" /> : <span className="size-16 shrink-0 rounded-lg bg-[#0f1115]" />}
+                  {row.image ? <img src={row.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" /> : <span className="size-16 shrink-0 rounded-lg bg-[#0b0d14]" />}
                   <div className="min-w-0">
                     <p className="font-semibold text-white">{row.name}</p>
                     <p className="text-xs text-[#8b98a5]">{row.detail}</p>
@@ -294,11 +294,11 @@ function Listings({ accounts, currencies, sessions, boosts, onChange }: { accoun
                   <tr key={`${row.kind}-${row.id}`} className="border-t border-white/10 text-white">
                     <td className="px-3 py-3">
                       <span className="flex items-center gap-3">
-                        {row.image ? <img src={row.image} alt="" className="size-12 rounded-lg object-cover" /> : <span className="size-12 rounded-lg bg-[#0f1115]" />}
+                        {row.image ? <img src={row.image} alt="" className="size-12 rounded-lg object-cover" /> : <span className="size-12 rounded-lg bg-[#0b0d14]" />}
                         <span>{row.name}<span className="block text-xs text-[#8b98a5]">{row.detail}</span></span>
                       </span>
                     </td>
-                    <td><span className="rounded-full bg-[#134e4a] px-2 py-1 text-xs font-bold text-[#22d3ee]">{row.kind}</span></td>
+                    <td><span className="rounded-full bg-[rgba(139,92,246,0.28)] px-2 py-1 text-xs font-bold text-[#c4b5fd]">{row.kind}</span></td>
                     <td><Price usd={row.price} /></td>
                     <td className={row.paused ? "text-[#8b98a5]" : "text-emerald-300"}>{row.paused ? "Paused" : "Active"}</td>
                     <td className="space-x-2 whitespace-nowrap">
@@ -349,7 +349,7 @@ function Orders(
       <h1 className="text-4xl font-extrabold text-white">Sold orders</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">Deliver only after the order is paid. Mark it sent when the buyer has it. Account sales stay pending for 7 days after the buyer confirms. Boosting, currency, and coaching release on confirmation or 24 hours after delivery.</p>
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-        {["All", "To deliver", "Delivering", "Completed", "Disputed"].map((item) => <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-[#22d3ee] text-[#041316]" : "bg-[#171a21] text-white"}`}>{item}</button>)}
+        {["All", "To deliver", "Delivering", "Completed", "Disputed"].map((item) => <button key={item} type="button" onClick={() => setFilter(item)} className={`h-9 shrink-0 rounded-full px-3 text-sm font-semibold ${filter === item ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>{item}</button>)}
       </div>
       <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
         <table className="w-full min-w-[680px] text-left text-sm text-white">
@@ -358,12 +358,12 @@ function Orders(
             {rows.length === 0 ? <tr><td className="px-3 py-4 text-[#c5ced6]" colSpan={6}>No sold orders yet.</td></tr> : null}
             {rows.map((order) => (
               <tr key={order.id} className="border-t border-white/10">
-                <td className="px-3 py-3 text-[#22d3ee]">{order.orderId}</td>
+                <td className="px-3 py-3 text-[#c4b5fd]">{order.orderId}</td>
                 <td>{order.item}<span className="block text-xs text-[#8b98a5]">{order.detail}</span></td>
                 <td><Price usd={order.totalUsd} /></td>
                 <td>{order.netUsd != null ? <Price usd={order.netUsd} /> : "—"}</td>
                 <td>{label(order.status)}</td>
-                <td>{order.status === "held" || order.status === "paid" ? <button type="button" onClick={() => sent(order.kind, order.id)} className="h-9 rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Mark sent</button> : null}</td>
+                <td>{order.status === "held" || order.status === "paid" ? <button type="button" onClick={() => sent(order.kind, order.id)} className="h-9 rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Mark sent</button> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -417,16 +417,16 @@ function PayoutSetup({ orders }: { orders: CurrencyOrder[] }) {
 
   return (
     <div className="mt-4 space-y-4">
-      <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
         <p className="font-bold text-white">{ready ? "Stripe payouts are enabled." : "Connect Stripe to receive orders."}</p>
         <p className="mt-1 text-sm text-[#c5ced6]">{ready ? "Open your Stripe Express dashboard to see bank payouts." : "Buyers can pay you only after charges and payouts are both enabled. If Stripe is not connected on this site yet, setup stays closed."}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => void start("onboard")} className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Set up payouts</button>
+          <button type="button" onClick={() => void start("onboard")} className="h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">Set up payouts</button>
           {ready ? <button type="button" onClick={() => void start("dashboard")} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Stripe dashboard</button> : null}
         </div>
         {message ? <p className="mt-2 text-sm text-amber-300">{message}</p> : null}
       </div>
-      <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
         <h2 className="font-bold text-white">Payout history</h2>
         {payouts.length === 0 ? <p className="mt-2 text-sm text-[#c5ced6]">No Stripe transfers yet. Transfers appear here after the hold ends and Stripe sends the seller share.</p> : (
           <ul className="mt-3 space-y-2 text-sm text-white">

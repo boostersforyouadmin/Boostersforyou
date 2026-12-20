@@ -22,7 +22,10 @@ export async function GET(request: Request, context: RouteContext) {
   if (!code || !state || state !== expected) return NextResponse.redirect(`${origin}/sign-in`);
   const result = await finishOAuth(provider, code);
   if (!result.ok) return NextResponse.redirect(`${origin}/sign-in`);
-  const response = NextResponse.redirect(`${origin}/account/orders`);
+  const next = jar.get("bfy_oauth_next")?.value ?? "";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/account/orders";
+  const response = NextResponse.redirect(`${origin}${safeNext}`);
   response.cookies.set(sessionCookieName(), result.token, sessionCookieOptions(sessionDays * 24 * 60 * 60));
+  response.cookies.set("bfy_oauth_next", "", { ...sessionCookieOptions(0), maxAge: 0 });
   return response;
 }

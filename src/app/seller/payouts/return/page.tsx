@@ -29,10 +29,10 @@ export default function PayoutReturnPage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-16">
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Payouts</p>
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Payouts</p>
       <h1 className="mt-2 text-3xl font-extrabold text-white">Stripe account</h1>
       <p className="mt-3 text-sm text-[#c5ced6]">{message}</p>
-      <Link href="/seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+      <Link href="/seller" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
         Back to the seller desk
       </Link>
     </div>

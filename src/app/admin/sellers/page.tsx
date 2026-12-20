@@ -94,16 +94,16 @@ export default function AdminSellersPage() {
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-8 pb-24">
-      <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Admin</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Admin</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Applications</h1>
-      <p className="mt-2 text-sm"><Link href="/admin/enquiries" className="font-bold text-[#22d3ee]">Quote requests</Link></p>
+      <p className="mt-2 text-sm"><Link href="/admin/enquiries" className="font-bold text-[#c4b5fd]">Quote requests</Link></p>
       <h2 className="mt-8 text-xl font-extrabold text-white">Staff applications</h2>
       {!ready || (user && applications === null) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]">Sign in with an admin email to review applications.</p> : null}
       {error ? <p className="mt-6 text-sm text-amber-300">{error}</p> : null}
       <div className="mt-3 space-y-3">
         {(staff ?? []).map((application) => (
-          <article key={application.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <article key={application.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-extrabold">{application.signedName}</h3>
@@ -117,7 +117,7 @@ export default function AdminSellersPage() {
             <p className="mt-2 text-sm text-[#8b98a5]">Signed {application.signedAt} · {application.agreementVersion} · {application.signedIp}</p>
             {application.status === "pending" ? (
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => reviewStaff(application.id, "approved")} className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Approve</button>
+                <button type="button" onClick={() => reviewStaff(application.id, "approved")} className="h-10 cursor-pointer rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Approve</button>
                 <button type="button" onClick={() => reviewStaff(application.id, "rejected")} className="h-10 cursor-pointer rounded-lg border border-rose-300/50 px-3 text-sm font-bold text-rose-200">Reject</button>
               </div>
             ) : null}
@@ -133,14 +133,14 @@ export default function AdminSellersPage() {
           void refund();
         }}
       >
-        <input value={refundId} onChange={(event) => setRefundId(event.target.value)} placeholder="Order id" className="h-10 min-w-48 flex-1 rounded-lg border border-white/10 bg-[#171a21] px-3 text-sm text-white" />
-        <button type="submit" className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Refund</button>
+        <input value={refundId} onChange={(event) => setRefundId(event.target.value)} placeholder="Order id" className="h-10 min-w-48 flex-1 rounded-lg border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm text-white" />
+        <button type="submit" className="h-10 cursor-pointer rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Refund</button>
       </form>
       {refundNote ? <p className="mt-2 text-sm text-[#c5ced6]">{refundNote}</p> : null}
       <h2 className="mt-8 text-xl font-extrabold text-white">Marketplace applications</h2>
       <div className="mt-3 space-y-3">
         {(applications ?? []).map((application) => (
-          <article key={application.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <article key={application.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold">{application.name}</h2>
@@ -153,7 +153,7 @@ export default function AdminSellersPage() {
             <p className="mt-2 text-sm text-[#c5ced6]"><strong className="text-white">Experience.</strong> {application.experience}</p>
             {application.status === "pending" ? (
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => review(application.id, "approved")} className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Approve</button>
+                <button type="button" onClick={() => review(application.id, "approved")} className="h-10 cursor-pointer rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Approve</button>
                 <button type="button" onClick={() => review(application.id, "rejected")} className="h-10 cursor-pointer rounded-lg border border-rose-300/50 px-3 text-sm font-bold text-rose-200">Reject</button>
               </div>
             ) : null}

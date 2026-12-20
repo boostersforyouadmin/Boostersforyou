@@ -15,7 +15,7 @@ export function SectionCtas({
     <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       <Link
         href={applyHref}
-        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#22d3ee] px-3 text-sm font-bold text-[#041316] sm:px-4"
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff] sm:px-4"
       >
         {applyLabel}
       </Link>

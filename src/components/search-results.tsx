@@ -49,13 +49,13 @@ export function SearchResults() {
       <h1 className="text-3xl font-extrabold text-white">Search</h1>
       <p className="mt-2 text-sm text-[#c5ced6]">{query.trim() ? `Results for “${query.trim()}”` : "Type a game, offer, or seller."}</p>
       <ScrollFade className="mt-4">
-        <div className="flex gap-1 rounded-xl bg-[#171a21] p-1">
+        <div className="flex gap-1 rounded-xl bg-[rgba(255,255,255,0.045)] p-1">
           {tabs.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setTab(item)}
-              className={`shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === item ? "bg-[#22d3ee] text-[#041316]" : "text-[#c5ced6]"}`}
+              className={`shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === item ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "text-[#c5ced6]"}`}
             >
               {item}
             </button>
@@ -63,13 +63,13 @@ export function SearchResults() {
         </div>
       </ScrollFade>
       {!data ? <p className="mt-6 text-sm text-[#c5ced6]">Searching…</p> : null}
-      {empty ? <p className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-5 text-sm text-[#c5ced6]">No matches for “{query.trim() || "that search"}”.</p> : null}
+      {empty ? <p className="mt-6 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-5 text-sm text-[#c5ced6]">No matches for “{query.trim() || "that search"}”.</p> : null}
       {showGames && data && data.games.length > 0 ? (
         <section className="mt-6">
           <h2 className="text-sm font-bold tracking-wide text-[#8b98a5] uppercase">Games</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {data.games.map((game) => (
-              <Link key={game.slug} href={`/games/${game.slug}`} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#171a21] p-3">
+              <Link key={game.slug} href={`/games/${game.slug}`} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-3">
                 <span className="relative block size-14 overflow-hidden rounded-xl">
                   <Image src={game.thumb} alt="" fill sizes="56px" className="object-cover" />
                 </span>
@@ -95,8 +95,8 @@ export function SearchResults() {
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {data.sellers.map((seller) => (
               <li key={seller.id}>
-                <Link href={`/sellers/${seller.id}`} className="block rounded-2xl border border-white/10 bg-[#171a21] p-4">
-                  <span className="font-bold text-[#22d3ee]">{seller.name}</span>
+                <Link href={`/sellers/${seller.id}`} className="block rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+                  <span className="font-bold text-[#c4b5fd]">{seller.name}</span>
                   <span className="mt-1 block"><SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} /></span>
                   <span className="mt-1 block text-sm text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
                 </Link>

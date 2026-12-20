@@ -56,27 +56,27 @@ export default function CoachDeskPage() {
 
   return (
     <article className="mx-auto w-full max-w-xl px-4 pt-8 pb-24">
-      <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Coaching</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Coaching</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Coach dashboard</h1>
       <p className="mt-3 text-sm text-[#c5ced6]">Payout details stay on this desk. Buyers do not see them.</p>
       {!ready || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
-      {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to manage listings.</p> : null}
+      {ready && !user ? <p className="mt-6 text-sm text-[#c5ced6]"><Link href="/sign-in" className="font-bold text-[#c4b5fd]">Sign in</Link> to manage listings.</p> : null}
       {data?.application ? <PayoutPanel kind="coaching" balance={data.balance} top={data.stats.topRanked} /> : null}
       {data && data.application?.status !== "approved" ? (
-        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>.</p>
+        <p className="mt-6 text-sm text-[#c5ced6]">You are not an approved coach yet. <Link href="/become-a-seller" className="font-bold text-[#c4b5fd]">Become a Seller</Link>.</p>
       ) : null}
       {data?.application?.status === "approved" ? (
         <>
-          <form onSubmit={save} className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <form onSubmit={save} className="mt-4 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <label className="block text-sm font-semibold text-[#c5ced6]">Game
-              <select value={gameSlug} onChange={(event) => setGameSlug(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white">
+              <select value={gameSlug} onChange={(event) => setGameSlug(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white">
                 {coachingGames.map((game) => <option key={game.slug} value={game.slug}>{game.name}</option>)}
               </select>
             </label>
-            <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Session title<input value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
-            <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Price per hour (USD)<input value={priceUsd} onChange={(event) => setPriceUsd(event.target.value)} inputMode="decimal" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
+            <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Session title<input value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
+            <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Price per hour (USD)<input value={priceUsd} onChange={(event) => setPriceUsd(event.target.value)} inputMode="decimal" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
             {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
-            <button type="submit" className="mt-4 h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Save listing</button>
+            <button type="submit" className="mt-4 h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">Save listing</button>
           </form>
           <ul className="mt-4 space-y-2">
             {data.listings.map((listing) => (

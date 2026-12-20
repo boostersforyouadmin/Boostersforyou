@@ -42,7 +42,7 @@ export function OrderActions({
 
   return (
     <div className="mt-4 flex flex-wrap gap-2">
-      <button type="button" disabled={busy} onClick={() => void act("confirm")} className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316] disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={() => void act("confirm")} className="h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff] disabled:opacity-60">
         Confirm delivery
       </button>
       <button type="button" disabled={busy} onClick={() => void act("dispute")} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-white disabled:opacity-60">

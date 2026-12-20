@@ -57,33 +57,33 @@ function OfferView({ offer }: { offer: MarketOffer }) {
   }, [raidRunId, runs]);
 
   return (
-    <article className="bg-[#0f1115] text-[#f4f7f8]">
+    <article className="bg-[#0b0d14] text-[#f8fafc]">
       <section className="relative isolate min-h-[280px] overflow-hidden">
         <Image src={offer.art} alt="" fill sizes="100vw" priority className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0f1115] via-[#0f1115]/80 to-[#0f1115]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1115] via-transparent to-[#0f1115]/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0d14] via-[#0b0d14]/80 to-[#0b0d14]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-transparent to-[#0b0d14]/40" />
         <div className="site-shell relative flex flex-col gap-5 py-8 lg:flex-row lg:items-start lg:justify-between lg:py-10">
           <div className="min-w-0 max-w-3xl">
             <p className="text-sm text-[#c5ced6]">
-              <Link href="/games" className="text-[#22d3ee]">
+              <Link href="/games" className="text-[#c4b5fd]">
                 Games
               </Link>
               <span aria-hidden="true"> / </span>
-              <Link href={`/games/${offer.gameSlug}`} className="text-[#22d3ee]">
+              <Link href={`/games/${offer.gameSlug}`} className="text-[#c4b5fd]">
                 {offer.gameName}
               </Link>
               <span aria-hidden="true"> / </span>
-              <span className="text-[#f4f7f8]">{offer.title}</span>
+              <span className="text-[#f8fafc]">{offer.title}</span>
             </p>
-            <p className="mt-4 inline-flex rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/10 px-2.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#22d3ee]">
+            <p className="mt-4 inline-flex rounded-full border border-[#c4b5fd]/40 bg-[rgba(139,92,246,0.14)] px-2.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#c4b5fd]">
               {kindBadge[offer.kind]}
             </p>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#f4f7f8] sm:text-4xl">{offer.title}</h1>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#f8fafc] sm:text-4xl">{offer.title}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#c5ced6]">{summaryLine(offer)}</p>
             {chips.length > 0 ? (
               <ul className="mt-4 flex flex-wrap gap-2">
                 {chips.map((chip) => (
-                  <li key={chip} className="rounded-full border border-white/10 bg-[#171a21]/80 px-2.5 py-1 text-xs font-semibold text-[#f4f7f8]">
+                  <li key={chip} className="rounded-full border border-white/10 bg-[rgba(255,255,255,0.045)]/80 px-2.5 py-1 text-xs font-semibold text-[#f8fafc]">
                     {chip}
                   </li>
                 ))}
@@ -100,8 +100,8 @@ function OfferView({ offer }: { offer: MarketOffer }) {
           {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
           <DescriptionCard offer={offer} fields={fields} />
           {offer.screenshots && offer.screenshots.length > 0 ? (
-            <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-              <h2 className="text-sm font-bold text-[#f4f7f8]">Screenshots</h2>
+            <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+              <h2 className="text-sm font-bold text-[#f8fafc]">Screenshots</h2>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {offer.screenshots.map((src) => (
                   <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-white/10">
@@ -135,25 +135,25 @@ function SellerCard({ seller, kind, listingId }: { seller: NonNullable<MarketOff
   const online = seller.presence === "online";
 
   return (
-    <aside className="w-full shrink-0 rounded-xl border border-white/10 bg-[#171a21]/85 p-4 backdrop-blur-md lg:w-[300px]">
+    <aside className="w-full shrink-0 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)]/85 p-4 backdrop-blur-md lg:w-[300px]">
       <div className="flex items-center gap-3">
-        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-[#22d3ee] text-sm font-bold text-[#041316]">
+        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff]">
           {initials || "S"}
-          <span className={`absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-[#171a21] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
+          <span className={`absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-[rgba(255,255,255,0.045)] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-bold text-[#f4f7f8]">{seller.name}</p>
-            {seller.completed >= 100 ? <span className="rounded-full bg-[#22d3ee]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#22d3ee] uppercase">Top seller</span> : null}
+            <p className="truncate font-bold text-[#f8fafc]">{seller.name}</p>
+            {seller.completed >= 100 ? <span className="rounded-full bg-[rgba(139,92,246,0.14)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Top seller</span> : null}
           </div>
           <p className="mt-0.5 text-xs text-[#c5ced6]">{stats}</p>
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link href={sellerMessageHref(seller.id, { kind, id: listingId })} className="flex h-9 items-center justify-center rounded-lg bg-[#22d3ee] text-xs font-bold text-[#041316]">
+        <Link href={sellerMessageHref(seller.id, { kind, id: listingId })} className="flex h-9 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-xs font-bold text-[#ffffff]">
           Message
         </Link>
-        <Link href={`/sellers/${seller.id}`} className="flex h-9 items-center justify-center rounded-lg border border-white/15 text-xs font-bold text-[#f4f7f8]">
+        <Link href={`/sellers/${seller.id}`} className="flex h-9 items-center justify-center rounded-lg border border-white/15 text-xs font-bold text-[#f8fafc]">
           Profile
         </Link>
       </div>
@@ -182,9 +182,9 @@ function RaidSchedule({ runs, selectedId, onSelect }: { runs: RaidRun[]; selecte
   }, [activeDay, difficulty, loot, onSelect, runs, selectedId, zone]);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#f4f7f8]">Raid schedule</h2>
+        <h2 className="text-lg font-extrabold text-[#f8fafc]">Raid schedule</h2>
         <p className="text-xs text-[#94a3b8]">Times shown in {zone}</p>
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -195,7 +195,7 @@ function RaidSchedule({ runs, selectedId, onSelect }: { runs: RaidRun[]; selecte
               key={item.key}
               type="button"
               onClick={() => setDay(item.key)}
-              className={`shrink-0 rounded-xl border px-3 py-2 text-left text-xs font-bold ${active ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/10 bg-[#10141b] text-[#c5ced6]"}`}
+              className={`shrink-0 rounded-xl border px-3 py-2 text-left text-xs font-bold ${active ? "border-[#c4b5fd] bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border-white/10 bg-[rgba(255,255,255,0.04)] text-[#c5ced6]"}`}
             >
               {item.label} · {item.count} {item.count === 1 ? "run" : "runs"}
             </button>
@@ -232,9 +232,9 @@ function SlotGroup({ title, runs, zone, selectedId, onSelect }: { title: string;
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(run.id)}
-              className={`rounded-xl border px-3 py-3 text-left ${selected ? "border-[#22d3ee] bg-[#22d3ee]/10 ring-2 ring-[#22d3ee]" : "border-white/10 bg-[#10141b]"}`}
+              className={`rounded-xl border px-3 py-3 text-left ${selected ? "border-[#c4b5fd] bg-[rgba(139,92,246,0.14)] ring-2 ring-[#c4b5fd]" : "border-white/10 bg-[rgba(255,255,255,0.04)]"}`}
             >
-              <span className="block text-base font-extrabold text-[#f4f7f8]">{when.timeLabel}</span>
+              <span className="block text-base font-extrabold text-[#f8fafc]">{when.timeLabel}</span>
               <span className="mt-1 inline-flex rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-semibold text-[#c5ced6]">
                 {run.difficulty} · {run.lootType}
               </span>
@@ -242,7 +242,7 @@ function SlotGroup({ title, runs, zone, selectedId, onSelect }: { title: string;
                 <span>
                   {run.openSlots} open {run.openSlots === 1 ? "slot" : "slots"}
                 </span>
-                <span className="font-bold text-[#f4f7f8]">
+                <span className="font-bold text-[#f8fafc]">
                   <Price usd={run.pricePerSlotUsd} />
                 </span>
               </span>
@@ -256,7 +256,7 @@ function SlotGroup({ title, runs, zone, selectedId, onSelect }: { title: string;
 
 function FilterPill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${active ? "border-[#22d3ee] bg-[#22d3ee] text-[#041316]" : "border-white/10 text-[#c5ced6]"}`}>
+    <button type="button" onClick={onClick} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${active ? "border-[#c4b5fd] bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border-white/10 text-[#c5ced6]"}`}>
       {label}
     </button>
   );
@@ -264,13 +264,13 @@ function FilterPill({ label, active, onClick }: { label: string; active: boolean
 
 function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-lg font-extrabold text-[#f4f7f8]">Specifications</h2>
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-lg font-extrabold text-[#f8fafc]">Specifications</h2>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2">
         {fields.map((field) => (
-          <div key={`${field.label}-${field.value}`} className="rounded-xl bg-[#10141b] px-3 py-2">
+          <div key={`${field.label}-${field.value}`} className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2">
             <dt className="text-[11px] font-bold tracking-wide text-[#94a3b8] uppercase">{field.label}</dt>
-            <dd className="mt-1 text-sm font-semibold text-[#f4f7f8]">{field.value}</dd>
+            <dd className="mt-1 text-sm font-semibold text-[#f8fafc]">{field.value}</dd>
           </div>
         ))}
       </dl>
@@ -281,14 +281,14 @@ function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
 function DescriptionCard({ offer, fields }: { offer: MarketOffer; fields: { label: string; value: string }[] }) {
   const included = includedItems(offer, fields);
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-lg font-extrabold text-[#f4f7f8]">Offer description</h2>
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-lg font-extrabold text-[#f8fafc]">Offer description</h2>
       <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#c5ced6]">{offer.detail}</p>
-      <h3 className="mt-4 text-sm font-bold text-[#f4f7f8]">What&apos;s included</h3>
+      <h3 className="mt-4 text-sm font-bold text-[#f8fafc]">What&apos;s included</h3>
       <ul className="mt-2 space-y-2">
         {included.map((item) => (
           <li key={item} className="flex gap-2 text-sm text-[#c5ced6]">
-            <span className="mt-0.5 text-[#22d3ee]" aria-hidden="true">
+            <span className="mt-0.5 text-[#c4b5fd]" aria-hidden="true">
               ✓
             </span>
             <span>{item}</span>
@@ -302,13 +302,13 @@ function DescriptionCard({ offer, fields }: { offer: MarketOffer; fields: { labe
 function HowItWorks({ kind }: { kind: MarketOffer["kind"] }) {
   const steps = howSteps(kind);
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-lg font-extrabold text-[#f4f7f8]">How it works</h2>
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-lg font-extrabold text-[#f8fafc]">How it works</h2>
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">
         {steps.map((step, index) => (
-          <li key={step} className="rounded-xl bg-[#10141b] px-3 py-3">
-            <p className="text-xs font-bold text-[#22d3ee]">{index + 1}</p>
-            <p className="mt-1 text-sm font-semibold text-[#f4f7f8]">{step}</p>
+          <li key={step} className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-3">
+            <p className="text-xs font-bold text-[#c4b5fd]">{index + 1}</p>
+            <p className="mt-1 text-sm font-semibold text-[#f8fafc]">{step}</p>
           </li>
         ))}
       </ol>
@@ -319,12 +319,12 @@ function HowItWorks({ kind }: { kind: MarketOffer["kind"] }) {
 function ProtectionStrip({ kind }: { kind: MarketOffer["kind"] }) {
   const hold = kind === "accounts" ? "7-day payout hold after you confirm delivery" : "24-hour confirmation after delivery";
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-sm font-bold text-[#f4f7f8]">Buyer protection</h2>
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-sm font-bold text-[#f8fafc]">Buyer protection</h2>
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">Boostersforyou holds payment until the order is confirmed</li>
-        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">{hold}</li>
-        <li className="rounded-xl bg-[#10141b] px-3 py-2 text-sm text-[#c5ced6]">24/7 support if something goes wrong</li>
+        <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">Boostersforyou holds payment until the order is confirmed</li>
+        <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">{hold}</li>
+        <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">24/7 support if something goes wrong</li>
       </ul>
     </section>
   );
@@ -340,8 +340,8 @@ function TrustCard({ kind }: { kind: MarketOffer["kind"] }) {
           ? ["Book a live session with this coach.", "Schedule the session in chat after checkout.", "Confirm the session, or it releases after 24 hours."]
           : ["Pick the option that matches your character.", "Coordinate the start time with your booster in chat.", "Confirm completion, or the order releases after 24 hours."];
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-sm font-bold text-[#f4f7f8]">Before you order</h2>
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-sm font-bold text-[#f8fafc]">Before you order</h2>
       <ul className="mt-2 space-y-2">
         {lines.map((line) => (
           <li key={line} className="text-sm leading-5 text-[#c5ced6]">
@@ -420,14 +420,14 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
   const slotSummary = selectedRun ? localParts(selectedRun.startUtc, zone) : null;
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
       <p className="text-sm text-[#94a3b8]">{needsRun ? "Book your run" : "Listing price"}</p>
-      <p className="mt-1 text-4xl font-extrabold text-[#f4f7f8]">
+      <p className="mt-1 text-4xl font-extrabold text-[#f8fafc]">
         <Price usd={subtotal} />
       </p>
       {offer.priceNote ? <p className="mt-2 text-xs text-[#94a3b8]">{offer.priceNote}</p> : null}
       {selectedRun && slotSummary ? (
-        <button type="button" onClick={() => onSelectRun(selectedRun.id)} className="mt-3 w-full rounded-xl border border-[#22d3ee]/50 bg-[#22d3ee]/10 px-3 py-2 text-left text-xs text-[#f4f7f8]">
+        <button type="button" onClick={() => onSelectRun(selectedRun.id)} className="mt-3 w-full rounded-xl border border-[#c4b5fd]/50 bg-[rgba(139,92,246,0.14)] px-3 py-2 text-left text-xs text-[#f8fafc]">
           <span className="block font-bold">
             {slotSummary.dayLabel} · {slotSummary.timeLabel}
           </span>
@@ -436,7 +436,7 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           </span>
         </button>
       ) : null}
-      <div className="mt-3 flex items-center justify-between rounded-xl bg-[#10141b] px-2 py-1">
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-[rgba(255,255,255,0.04)] px-2 py-1">
         <button type="button" onClick={() => setQty((value) => Math.max(minQty, value - step))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
           −
         </button>
@@ -445,10 +445,10 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           +
         </button>
       </div>
-      <button type="button" onClick={buyNow} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
+      <button type="button" onClick={buyNow} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff]">
         Buy now
       </button>
-      <button type="button" onClick={() => addToCart()} className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#10141b] text-sm font-bold text-[#f4f7f8]">
+      <button type="button" onClick={() => addToCart()} className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-[rgba(255,255,255,0.04)] text-sm font-bold text-[#f8fafc]">
         <ShoppingCart className="size-4" aria-hidden="true" />
         Add to cart
       </button>
@@ -456,7 +456,7 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
       {added ? (
         <p className="mt-2 text-sm text-[#c5ced6]">
           Added to cart ✓{" "}
-          <Link href="/cart" className="font-bold text-[#22d3ee]">
+          <Link href="/cart" className="font-bold text-[#c4b5fd]">
             View cart
           </Link>
         </p>

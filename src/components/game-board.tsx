@@ -20,7 +20,7 @@ export function GameBoard({ game }: { game: CatalogueGame }) {
             key={item}
             type="button"
             onClick={() => setCategory(item)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${item === category ? "bg-[#22d3ee] text-[#041316]" : "border border-white/15 text-white/85"}`}
+            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${item === category ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "border border-white/15 text-white/85"}`}
           >
             {item}
           </button>
@@ -31,7 +31,7 @@ export function GameBoard({ game }: { game: CatalogueGame }) {
           <li key={service.slug}>
             <Link
               href={`/games/${game.slug}/${service.slug}`}
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#171a21] p-3"
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-3"
             >
               <span className="relative block size-16 shrink-0 overflow-hidden rounded-lg">
                 <ArtSlot
@@ -46,7 +46,7 @@ export function GameBoard({ game }: { game: CatalogueGame }) {
                 <span className="block truncate font-semibold text-white">{service.name}</span>
                 <span className="mt-0.5 block text-sm text-[#c5ced6]"><Price aud={service.exampleFromAud} /></span>
               </span>
-              <span className="shrink-0 rounded-lg bg-[#22d3ee] px-4 py-2 text-sm font-bold text-[#041316]">Buy</span>
+              <span className="shrink-0 rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 py-2 text-sm font-bold text-[#ffffff]">Buy</span>
             </Link>
           </li>
         ))}

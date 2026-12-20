@@ -67,14 +67,14 @@ export function BoosterDesk() {
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 pt-8 pb-24">
-      <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Boosting</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Boosting</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">Booster dashboard</h1>
       {!ready || !user || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {data?.application ? <PayoutPanel kind="boosting" balance={data.balance} top={data.keepRate === PAYOUT.seller.topKeep} /> : null}
       {data && !approved ? (
         <p className="mt-6 text-sm text-[#c5ced6]">
           {data.application?.status === "pending" ? "Your application is pending." : data.application?.status === "rejected" ? "Your application was rejected." : "You are not an approved booster yet."}{" "}
-          {data.application?.status === "pending" ? null : <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>}
+          {data.application?.status === "pending" ? null : <Link href="/become-a-seller" className="font-bold text-[#c4b5fd]">Become a Seller</Link>}
         </p>
       ) : null}
       {approved && data ? (
@@ -84,13 +84,13 @@ export function BoosterDesk() {
           {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
           <ul className="mt-3 space-y-2">
             {data.jobs.filter((job) => job.status === "open" || job.status === "claimed").map((job) => (
-              <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#171a21] px-3 py-3 text-sm">
+              <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 py-3 text-sm">
                 <span className="text-white">
                   {job.gameName} · {job.summary}
                   <span className="mt-1 block text-[#c5ced6]">Customer price <Price usd={job.priceUsd} /> · your payout <Price usd={job.offerUsd ?? job.payoutUsd ?? 0} />{(job.tipUsd ?? 0) > 0 ? <> · tip <Price usd={job.tipUsd ?? 0} />, kept in full</> : null}</span>
                 </span>
                 {job.status === "open" ? (
-                  <button type="button" onClick={() => act("claim", job.id)} className="h-10 cursor-pointer rounded-lg bg-[#22d3ee] px-3 text-sm font-bold text-[#041316]">Claim</button>
+                  <button type="button" onClick={() => act("claim", job.id)} className="h-10 cursor-pointer rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Claim</button>
                 ) : (
                   <button type="button" onClick={() => act("complete", job.id)} className="h-10 cursor-pointer rounded-lg border border-white/15 px-3 text-sm font-bold text-white">Mark complete</button>
                 )}

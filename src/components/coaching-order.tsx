@@ -63,9 +63,9 @@ export function CoachingOrderView({ id }: { id: string }) {
           });
         }}>
           <label className="block text-sm font-semibold text-[#c5ced6]">Optional tip, USD
-            <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
+            <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" />
           </label>
-          <button type="submit" className="mt-2 h-11 rounded-xl border border-[#22d3ee]/60 px-4 text-sm font-bold text-[#22d3ee]">Add tip</button>
+          <button type="submit" className="mt-2 h-11 rounded-xl border border-[#c4b5fd]/60 px-4 text-sm font-bold text-[#c4b5fd]">Add tip</button>
         </form>
       ) : null}
       <OrderActions kind="coaching" order={order} onDone={load} />

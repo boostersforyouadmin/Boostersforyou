@@ -53,7 +53,7 @@ export function SiteHeader() {
   }, [open, accountOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0f1115]/75 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0d14]/75 backdrop-blur-md">
       <div className="site-shell flex h-16 items-center gap-3">
         <Link href="/" aria-label="Boostersforyou" className="flex min-w-0 shrink items-center">
           <BrandLogo variant="short" className="h-8 w-auto sm:hidden" />
@@ -73,7 +73,7 @@ export function SiteHeader() {
         </button>
         <Link
           href={user?.seller ? "/seller" : "/become-a-seller"}
-          className="hidden h-10 shrink-0 items-center rounded-xl bg-[#22d3ee] px-3 text-sm font-bold text-[#041316] md:inline-flex"
+          className="hidden h-10 shrink-0 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff] md:inline-flex"
         >
           {user?.seller ? "Seller Desk" : "Become a Seller"}
         </Link>
@@ -94,7 +94,7 @@ export function SiteHeader() {
           >
             <ShoppingBag className="size-5" />
             {count > 0 ? (
-              <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-[#22d3ee] px-1 text-[0.65rem] font-bold text-[#041316]">
+              <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-1 text-[0.65rem] font-bold text-[#ffffff]">
                 {count}
               </span>
             ) : null}
@@ -109,7 +109,7 @@ export function SiteHeader() {
                 setOpen(false);
                 setAccountOpen(true);
               }}
-              className="grid size-11 place-items-center rounded-xl bg-[#134e4a] text-[#22d3ee]"
+              className="grid size-11 place-items-center rounded-xl bg-[rgba(139,92,246,0.28)] text-[#c4b5fd]"
             >
               <UserRound className="pointer-events-none size-5" />
             </button>
@@ -127,7 +127,7 @@ export function SiteHeader() {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Account"
-                    className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,20rem)] flex-col border-l border-white/10 bg-[#0f1115] p-4 shadow-2xl"
+                    className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,20rem)] flex-col border-l border-white/10 bg-[#0b0d14] p-4 shadow-2xl"
                   >
                     <AccountMenu onNavigate={() => setAccountOpen(false)} />
                   </div>
@@ -162,7 +162,7 @@ export function SiteHeader() {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu"
-                className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,24rem)] flex-col border-l border-white/10 bg-[#171a21] shadow-2xl"
+                className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,24rem)] flex-col border-l border-white/10 bg-[rgba(255,255,255,0.045)] shadow-2xl"
               >
                 <div className="flex items-center justify-between border-b border-border p-4">
                   <div>
@@ -182,7 +182,7 @@ export function SiteHeader() {
                   <Link
                     href={user?.seller ? "/seller" : "/become-a-seller"}
                     onClick={() => setOpen(false)}
-                    className="rounded-xl px-3 py-3 text-base font-bold text-[#22d3ee] hover:bg-white/5"
+                    className="rounded-xl px-3 py-3 text-base font-bold text-[#c4b5fd] hover:bg-white/5"
                   >
                     {user?.seller ? "Seller Desk" : "Become a Seller"}
                   </Link>

@@ -1,5 +1,6 @@
 import { isCurrency } from "@/lib/currency";
 import { isOrderId, notifyDiscordOrder, type DiscordOrderItem } from "@/lib/discord-order";
+import { requireActor } from "@/lib/session-actor";
 
 type NotifyBody = {
   orderId?: unknown;
@@ -48,6 +49,8 @@ function orderOrigin(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const actor = await requireActor();
+  if (!actor.ok) return Response.json({ error: actor.error }, { status: 401 });
   let body: NotifyBody = {};
   try {
     body = (await request.json()) as NotifyBody;
@@ -67,8 +70,8 @@ export async function POST(request: Request) {
 
   await notifyDiscordOrder({
     orderId,
-    customerName: text(body.customerName),
-    customerEmail: text(body.customerEmail),
+    customerName: actor.user.name,
+    customerEmail: actor.user.email,
     items,
     totalAud,
     currency: isCurrency(requested) ? requested : "USD",

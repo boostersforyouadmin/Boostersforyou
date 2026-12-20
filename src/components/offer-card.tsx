@@ -6,15 +6,15 @@ import type { MarketCard } from "@/lib/buyer-market";
 
 export function OfferCard({ offer }: { offer: MarketCard }) {
   return (
-    <article className="flex min-h-52 flex-col rounded-2xl border border-white/10 bg-[#171a21] p-4">
+    <article className="flex min-h-52 flex-col rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
       {offer.seller ? (
         <div className="flex items-start justify-between gap-2">
           <Link href={`/sellers/${offer.seller.id}`} className="flex min-w-0 items-center gap-2">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#22d3ee] text-xs font-bold text-[#041316]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-xs font-bold text-[#ffffff]">
               {initials(offer.seller.name)}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-bold text-[#22d3ee]">{offer.seller.name}</span>
+              <span className="block truncate text-sm font-bold text-[#c4b5fd]">{offer.seller.name}</span>
               <SellerStatus presence={offer.seller.presence} lastSeenLabel={offer.seller.lastSeenLabel} />
             </span>
           </Link>
@@ -25,7 +25,7 @@ export function OfferCard({ offer }: { offer: MarketCard }) {
       ) : (
         <p className="text-xs text-[#8b98a5]">Site price</p>
       )}
-      <h3 className="mt-3 text-sm font-bold leading-5 text-[#f4f7f8]">{offer.title}</h3>
+      <h3 className="mt-3 text-sm font-bold leading-5 text-[#f8fafc]">{offer.title}</h3>
       <div className="mt-2 flex flex-wrap gap-1">
         {offer.chips.map((chip) => (
           <span key={chip} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#c5ced6]">
@@ -42,7 +42,7 @@ export function OfferCard({ offer }: { offer: MarketCard }) {
           </span>
           {offer.priceNote ? <span className="block text-[11px] text-[#8b98a5]">{offer.priceNote}</span> : null}
         </p>
-        <Link href={offer.href} className="shrink-0 rounded-lg bg-[#22d3ee] px-4 py-2 text-sm font-bold text-[#041316]">
+        <Link href={offer.href} className="shrink-0 rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 py-2 text-sm font-bold text-[#ffffff]">
           View
         </Link>
       </div>

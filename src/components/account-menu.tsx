@@ -25,18 +25,18 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="rounded-2xl border border-white/10 bg-[#171a21] p-3">
+      <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-full border border-[#22d3ee] text-sm font-bold text-[#22d3ee]">
+          <span className="grid size-11 place-items-center rounded-full border border-[#c4b5fd] text-sm font-bold text-[#c4b5fd]">
             {initials(user.name)}
           </span>
           <span>
             <span className="block font-semibold text-white">{user.name}</span>
-            <span className="block text-sm text-[#22d3ee]">{user.seller ? "Seller account" : "Buyer account"}</span>
+            <span className="block text-sm text-[#c4b5fd]">{user.seller ? "Seller account" : "Buyer account"}</span>
           </span>
         </div>
       </div>
-      <div className="mt-3 rounded-2xl border border-white/10 bg-[#171a21] px-4 py-3">
+      <div className="mt-3 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-4 py-3">
         <p className="text-sm text-[#c5ced6]">Site credit</p>
         <p className="mt-1 text-xl font-extrabold text-white">
           {format(0)}
@@ -52,7 +52,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
               key={item.href}
               href={item.href}
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${active ? "bg-[#134e4a] text-[#22d3ee]" : "text-white hover:bg-white/5"}`}
+              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${active ? "bg-[rgba(139,92,246,0.28)] text-[#c4b5fd]" : "text-white hover:bg-white/5"}`}
             >
               <Icon className="size-5" aria-hidden="true" />
               {item.label}
@@ -78,7 +78,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             ))}
           </>
         ) : (
-          <Link href="/become-a-seller" onClick={onNavigate} className="mt-2 flex items-center gap-3 rounded-xl bg-[#134e4a] px-3 py-3 text-sm font-bold text-[#22d3ee]">
+          <Link href="/become-a-seller" onClick={onNavigate} className="mt-2 flex items-center gap-3 rounded-xl bg-[rgba(139,92,246,0.28)] px-3 py-3 text-sm font-bold text-[#c4b5fd]">
             <Store className="size-5" aria-hidden="true" />
             Become a Seller
           </Link>
@@ -88,7 +88,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             <Banknote className="size-5" aria-hidden="true" />
             Currency
           </span>
-          <span className="rounded-lg bg-[#0f1115] px-2 py-1 text-xs">{currency}</span>
+          <span className="rounded-lg bg-[#0b0d14] px-2 py-1 text-xs">{currency}</span>
         </div>
       </nav>
       <button

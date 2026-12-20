@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
       <p className="mt-3 text-sm leading-6 text-[#c5ced6]">
         Password reset by email is not available yet. Sign in with the password on your account.
       </p>
-      <Link href="/sign-in" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#22d3ee] px-5 text-sm font-semibold text-[#041316]">
+      <Link href="/sign-in" className="mt-6 inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-5 text-sm font-semibold text-[#ffffff]">
         Back to sign in
       </Link>
     </article>

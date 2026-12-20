@@ -48,17 +48,17 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 pt-8 pb-24">
-      <p className="text-sm text-[#c5ced6]"><Link href="/coaching" className="text-[#22d3ee]">Coaching</Link> / {name}</p>
+      <p className="text-sm text-[#c5ced6]"><Link href="/coaching" className="text-[#c4b5fd]">Coaching</Link> / {name}</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">{name} coaching</h1>
       <p className="mt-3 text-sm text-[#c5ced6]">Sessions are listed by approved coaches. Payment is held until you confirm the session.</p>
       {error ? <p className="mt-4 text-sm text-amber-300">{error}</p> : null}
       {listings === null ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
       {listings?.length === 0 ? (
-        <p className="mt-6 text-sm text-[#c5ced6]">No coaches yet. <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>.</p>
+        <p className="mt-6 text-sm text-[#c5ced6]">No coaches yet. <Link href="/become-a-seller" className="font-bold text-[#c4b5fd]">Become a Seller</Link>.</p>
       ) : null}
       <ul className="mt-6 space-y-3">
         {listings?.map((listing) => (
-          <li key={listing.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <li key={listing.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-bold text-white">{listing.title}</h2>
@@ -72,9 +72,9 @@ export function CoachingListings({ slug, name }: { slug: string; name: string })
               <p className="text-sm font-bold text-white"><Price usd={listing.priceUsd} /> / hour</p>
             </div>
             <label className="mt-3 block text-sm font-semibold text-[#c5ced6]">Optional tip, USD
-              <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" />
+              <input value={tip} onChange={(event) => setTip(event.target.value)} inputMode="decimal" placeholder="0" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" />
             </label>
-            <button type="button" onClick={() => book(listing)} className="mt-4 h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">Book</button>
+            <button type="button" onClick={() => book(listing)} className="mt-4 h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">Book</button>
           </li>
         ))}
       </ul>

@@ -41,7 +41,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const inputClass = "h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-white";
+const inputClass = "h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white";
 
 export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; gameSlug: string; value: ListingSpec; onChange: (next: ListingSpec) => void }) {
   const schema = getGameSchema(gameSlug);
@@ -100,10 +100,10 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
       {model === "realm" ? (
         <Field label="Realm">
           <input className={inputClass} value={realmQuery || (isAnyServer(value.realm) ? "Any" : value.realm) || ""} placeholder="Search realms" onChange={(event) => { setRealmQuery(event.target.value); patch({ realm: event.target.value, realmType: isAnyServer(event.target.value) ? "" : value.realmType }); }} />
-          <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0f1115]">
+          <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0d14]">
             {!realmQuery || "any".includes(realmQuery.trim().toLowerCase()) || "any server".includes(realmQuery.trim().toLowerCase()) ? (
               <li>
-                <button type="button" className="block w-full px-3 py-2 text-left text-sm font-semibold text-[#22d3ee] hover:bg-white/5" onClick={() => { patch({ realm: "Any", realmType: "" }); setRealmQuery(""); }}>
+                <button type="button" className="block w-full px-3 py-2 text-left text-sm font-semibold text-[#c4b5fd] hover:bg-white/5" onClick={() => { patch({ realm: "Any", realmType: "" }); setRealmQuery(""); }}>
                   Any
                 </button>
               </li>
@@ -151,7 +151,7 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
         <Field label="Server">
           <input className={inputClass} value={serverQuery || value.server || ""} placeholder="Search servers" onChange={(event) => { setServerQuery(event.target.value); patch({ server: event.target.value }); }} />
           {serverQuery ? (
-            <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0f1115]">
+            <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0d14]">
               {serverHits.map((item) => (
                 <li key={item}><button type="button" className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-white/5" onClick={() => { patch({ server: item }); setServerQuery(""); }}>{item}</button></li>
               ))}
@@ -281,7 +281,7 @@ function RaidRunBuilder({ schemaRaids, difficulties, loot, value, onChange }: { 
   }
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0f1115] p-3">
+    <div className="rounded-xl border border-white/10 bg-[#0b0d14] p-3">
       <p className="text-sm font-bold text-white">Raid calendar</p>
       <p className="mt-1 text-xs text-[#8b98a5]">Times are saved in UTC and shown in {zone}.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -296,7 +296,7 @@ function RaidRunBuilder({ schemaRaids, difficulties, loot, value, onChange }: { 
         <input className={inputClass} inputMode="numeric" value={slots} onChange={(event) => setSlots(event.target.value)} placeholder="Open slots" />
         <input className={inputClass} inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Price per slot (USD)" />
       </div>
-      <button type="button" onClick={add} className="mt-3 h-10 rounded-xl border border-[#22d3ee] px-3 text-sm font-bold text-[#22d3ee]">Add run</button>
+      <button type="button" onClick={add} className="mt-3 h-10 rounded-xl border border-[#c4b5fd] px-3 text-sm font-bold text-[#c4b5fd]">Add run</button>
       <ul className="mt-3 space-y-2">
         {value.map((run) => (
           <li key={run.id} className="flex items-center justify-between gap-2 text-sm text-white">

@@ -15,11 +15,11 @@ export function AccountPlaceholder({
   const { user } = useAuth();
   return (
     <AccountShell>
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Account</p>
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Account</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">{title}</h1>
       <p className="mt-3 max-w-xl text-sm leading-6 text-[#c5ced6]">{body}</p>
       {showProfile && user ? (
-        <dl className="mt-6 max-w-md space-y-2 rounded-2xl border border-white/10 bg-[#171a21] p-4 text-sm">
+        <dl className="mt-6 max-w-md space-y-2 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-[#c5ced6]">Name</dt>
             <dd className="font-semibold text-white">{user.name}</dd>

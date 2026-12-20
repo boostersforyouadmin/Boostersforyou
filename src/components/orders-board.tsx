@@ -91,7 +91,7 @@ function OrdersBoardInner() {
 
   return (
     <AccountShell>
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">
         Your orders
       </p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">My orders</h1>
@@ -101,7 +101,7 @@ function OrdersBoardInner() {
           aria-label="Filter by game"
           value={game}
           onChange={(event) => setGame(event.target.value)}
-          className="h-12 rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm"
+          className="h-12 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm"
         >
           <option value="all">Any game</option>
           {games.map((name) => (
@@ -112,7 +112,7 @@ function OrdersBoardInner() {
           aria-label="Filter by status"
           value={status}
           onChange={(event) => setStatus(event.target.value as "all" | OrderStatus)}
-          className="h-12 rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm"
+          className="h-12 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm"
         >
           {statuses.map((item) => (
             <option key={item.value} value={item.value}>
@@ -129,7 +129,7 @@ function OrdersBoardInner() {
           aria-label="Sort orders"
           value={sort}
           onChange={(event) => setSort(event.target.value)}
-          className="h-10 rounded-xl border border-white/10 bg-[#171a21] px-3 text-sm"
+          className="h-10 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-sm"
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -166,16 +166,16 @@ function LiveOrders() {
       {orders.length === 0 ? <p className="mt-2 text-sm text-[#c5ced6]">No paid orders yet.</p> : null}
       <ul className="mt-3 space-y-3">
         {orders.map((order) => (
-          <li key={order.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <li key={order.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold tracking-wide text-[#22d3ee] uppercase">{order.kind}</p>
+                <p className="text-xs font-bold tracking-wide text-[#c4b5fd] uppercase">{order.kind}</p>
                 <Link href={order.href} className="mt-1 block font-bold text-white">{order.title}</Link>
                 <p className="text-sm text-[#c5ced6]">{order.gameName} · {order.orderId} · {order.status}</p>
               </div>
               <Price usd={order.totalUsd} />
             </div>
-            {order.privateNote ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#0f1115] px-3 py-2 text-sm text-[#f4f7f8]">{order.privateNote}</p> : null}
+            {order.privateNote ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#0b0d14] px-3 py-2 text-sm text-[#f8fafc]">{order.privateNote}</p> : null}
             <OrderActions kind={order.kind} order={order} onDone={load} />
           </li>
         ))}
@@ -188,11 +188,11 @@ function OrderGroup({ orderId, orders }: { orderId: string; orders: AccountOrder
   const total = orders.reduce((sum, order) => sum + order.exampleAud, 0);
   return (
     <>
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">Saved in this browser</p>
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">Saved in this browser</p>
       <h1 className="mt-1 text-3xl font-extrabold text-white">Order {orderId}</h1>
       <ul className="mt-4 space-y-3">
         {orders.map((order) => (
-          <li key={order.id} className="rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <li key={order.id} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <p className="font-bold text-white">{order.serviceName}</p>
             <p className="text-sm text-[#c5ced6]">{order.gameName}</p>
             <p className="mt-2 text-sm text-white">{order.summary}</p>
@@ -201,7 +201,7 @@ function OrderGroup({ orderId, orders }: { orderId: string; orders: AccountOrder
         ))}
       </ul>
       <p className="mt-4 font-bold text-white">Total <Price aud={total} /></p>
-      <Link href="/account/orders" className="mt-6 inline-flex text-sm font-semibold text-[#22d3ee]">
+      <Link href="/account/orders" className="mt-6 inline-flex text-sm font-semibold text-[#c4b5fd]">
         Back to orders
       </Link>
     </>
@@ -211,7 +211,7 @@ function OrderGroup({ orderId, orders }: { orderId: string; orders: AccountOrder
 function OrderDetail({ order }: { order: AccountOrder }) {
   return (
     <>
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#22d3ee] uppercase">
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#c4b5fd] uppercase">
         {order.source === "example" ? "Example order" : "Saved in this browser"}
       </p>
       <h1 className="mt-1 text-3xl font-extrabold text-white">{order.orderId ?? order.serviceName}</h1>
@@ -224,7 +224,7 @@ function OrderDetail({ order }: { order: AccountOrder }) {
       <p className="mt-2 text-sm text-[#c5ced6]">
         {order.region} · {order.queue}
       </p>
-      <Link href="/account/orders" className="mt-6 inline-flex text-sm font-semibold text-[#22d3ee]">
+      <Link href="/account/orders" className="mt-6 inline-flex text-sm font-semibold text-[#c4b5fd]">
         Back to orders
       </Link>
     </>
@@ -255,9 +255,9 @@ function OrderCard({ order }: { order: AccountOrder }) {
   }
 
   return (
-    <li className="rounded-2xl border border-white/10 bg-[#171a21] p-3 sm:p-4">
+    <li className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-3 sm:p-4">
       <div className="flex gap-3">
-        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#0f1115]">
+        <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#0b0d14]">
           <Image src={order.image} alt="" fill sizes="64px" className="object-cover" />
         </span>
         <div className="min-w-0 flex-1">
@@ -272,20 +272,20 @@ function OrderCard({ order }: { order: AccountOrder }) {
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className={`inline-flex items-center gap-2 text-sm font-semibold ${completed ? "text-emerald-400" : "text-[#22d3ee]"}`}>
-            <span className={`size-2 rounded-full ${completed ? "bg-emerald-400" : "bg-[#22d3ee]"}`} />
+          <p className={`inline-flex items-center gap-2 text-sm font-semibold ${completed ? "text-emerald-400" : "text-[#c4b5fd]"}`}>
+            <span className={`size-2 rounded-full ${completed ? "bg-emerald-400" : "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)]"}`} />
             {completed ? "Completed" : "In progress"}
           </p>
           <p className="mt-1 text-xs text-[#8b98a5] sm:ml-4 sm:mt-0 sm:inline">{formatOrderWhen(order.placedAt)}</p>
         </div>
         {completed ? (
-          <button type="button" onClick={reorder} className="h-10 shrink-0 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+          <button type="button" onClick={reorder} className="h-10 shrink-0 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
             Reorder
           </button>
         ) : (
           <Link
             href={`/account/orders?order=${order.id}`}
-            className="inline-flex h-10 shrink-0 items-center rounded-xl border border-[#22d3ee] px-4 text-sm font-bold text-[#22d3ee]"
+            className="inline-flex h-10 shrink-0 items-center rounded-xl border border-[#c4b5fd] px-4 text-sm font-bold text-[#c4b5fd]"
           >
             View order
           </Link>

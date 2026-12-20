@@ -31,7 +31,7 @@ export default function PayoutRefreshPage() {
     <div className="mx-auto max-w-xl px-4 py-16">
       <h1 className="text-3xl font-extrabold text-white">Set up payouts</h1>
       <p className="mt-3 text-sm text-[#c5ced6]">{ready && !user ? "Sign in to continue Stripe setup." : message}</p>
-      <Link href="/seller" className="mt-6 inline-flex h-11 items-center text-sm font-bold text-[#22d3ee]">
+      <Link href="/seller" className="mt-6 inline-flex h-11 items-center text-sm font-bold text-[#c4b5fd]">
         Back to the seller desk
       </Link>
     </div>

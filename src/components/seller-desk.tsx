@@ -136,63 +136,63 @@ export function SellerDesk({ games }: { games: CurrencyGame[] }) {
 
   return (
     <article className="mx-auto w-full max-w-5xl px-4 pt-5 pb-24">
-      <p className="text-xs font-semibold tracking-[0.18em] text-[#22d3ee] uppercase">Seller</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Seller</p>
       <h1 className="mt-2 text-4xl font-extrabold text-white">My listings</h1>
       {!ready || (user && !data) ? <p className="mt-6 text-sm text-[#c5ced6]">Loading…</p> : null}
-      {ready && !user ? <p className="mt-6"><Link href="/sign-in" className="font-bold text-[#22d3ee]">Sign in</Link> to open your seller desk.</p> : null}
+      {ready && !user ? <p className="mt-6"><Link href="/sign-in" className="font-bold text-[#c4b5fd]">Sign in</Link> to open your seller desk.</p> : null}
       {data?.application ? <PayoutPanel kind="currency" balance={data.balance} top={data.stats.topRanked} /> : null}
       {data && data.application?.status !== "approved" ? (
         <p className="mt-6 text-sm text-[#c5ced6]">
           {data.application?.status === "pending" ? "Your application is pending." : data.application?.status === "rejected" ? "Your application was rejected." : "You are not an approved seller yet."}{" "}
-          {data.application?.status === "pending" ? null : <Link href="/become-a-seller" className="font-bold text-[#22d3ee]">Become a Seller</Link>}
+          {data.application?.status === "pending" ? null : <Link href="/become-a-seller" className="font-bold text-[#c4b5fd]">Become a Seller</Link>}
         </p>
       ) : null}
       {data?.application?.status === "approved" && data.application.desk !== "accounts" ? (
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4"><p className="text-xs text-[#8b98a5]">Sales</p><p className="text-2xl font-extrabold"><Price usd={gross} /></p></div>
-            <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4"><p className="text-xs text-[#8b98a5]">Site fee</p><p className="text-2xl font-extrabold"><Price usd={fees} /></p></div>
-            <div className="rounded-2xl border border-white/10 bg-[#171a21] p-4"><p className="text-xs text-[#8b98a5]">You receive</p><p className="text-2xl font-extrabold"><Price usd={net} /></p></div>
+            <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4"><p className="text-xs text-[#8b98a5]">Sales</p><p className="text-2xl font-extrabold"><Price usd={gross} /></p></div>
+            <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4"><p className="text-xs text-[#8b98a5]">Site fee</p><p className="text-2xl font-extrabold"><Price usd={fees} /></p></div>
+            <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4"><p className="text-xs text-[#8b98a5]">You receive</p><p className="text-2xl font-extrabold"><Price usd={net} /></p></div>
           </div>
           <ul className="mt-6 space-y-2">
             {data.listings.length === 0 ? <li className="text-sm text-[#c5ced6]">No listings yet.</li> : null}
             {data.listings.map((listing) => (
-              <li key={listing.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#171a21] px-3 py-3 text-sm">
+              <li key={listing.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 py-3 text-sm">
                 <span>{games.find((item) => item.slug === listing.gameSlug)?.name} · {listing.server} {listing.faction} · <Price usd={listing.rateUsd} /> · stock {listing.stock}{listing.paused ? " · paused" : ""}</span>
                 <span className="flex gap-2">
-                  <button type="button" onClick={() => setForm({ id: listing.id, gameSlug: listing.gameSlug, server: listing.server, faction: listing.faction, rateUsd: String(listing.rateUsd), stock: String(listing.stock), minOrder: String(listing.minOrder), deliveryMethod: listing.deliveryMethod, deliveryTime: listing.deliveryTime })} className="cursor-pointer text-[#22d3ee]">Edit</button>
-                  <button type="button" onClick={() => pause(listing)} className="cursor-pointer text-[#22d3ee]">{listing.paused ? "Resume" : "Pause"}</button>
+                  <button type="button" onClick={() => setForm({ id: listing.id, gameSlug: listing.gameSlug, server: listing.server, faction: listing.faction, rateUsd: String(listing.rateUsd), stock: String(listing.stock), minOrder: String(listing.minOrder), deliveryMethod: listing.deliveryMethod, deliveryTime: listing.deliveryTime })} className="cursor-pointer text-[#c4b5fd]">Edit</button>
+                  <button type="button" onClick={() => pause(listing)} className="cursor-pointer text-[#c4b5fd]">{listing.paused ? "Resume" : "Pause"}</button>
                 </span>
               </li>
             ))}
           </ul>
           <ul className="mt-4 space-y-2 text-sm text-[#c5ced6]">
             {data.orders.map((order) => (
-              <li key={order.id}><Link href={`/currency/orders/${order.id}`} className="text-[#22d3ee]">{order.orderId}</Link> · {order.gameName} · {order.status} · fee <Price usd={order.feeUsd} /> · you receive <Price usd={order.netUsd} /></li>
+              <li key={order.id}><Link href={`/currency/orders/${order.id}`} className="text-[#c4b5fd]">{order.orderId}</Link> · {order.gameName} · {order.status} · fee <Price usd={order.feeUsd} /> · you receive <Price usd={order.netUsd} /></li>
             ))}
           </ul>
-          <form onSubmit={save} className="mt-6 rounded-2xl border border-white/10 bg-[#171a21] p-4">
+          <form onSubmit={save} className="mt-6 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-lg font-extrabold">{form.id ? "Edit listing" : "Add a listing"}</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-semibold text-[#c5ced6]">Game
-                <select value={form.gameSlug} onChange={(event) => chooseGame(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white">
+                <select value={form.gameSlug} onChange={(event) => chooseGame(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white">
                   {games.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
                 </select>
               </label>
               <ChoiceField label="Server / region" value={form.server} options={game.servers.map((item) => item.label)} onChange={(server) => setForm({ ...form, server })} />
               {game.factions?.length ? <ChoiceField label="Faction" value={form.faction} options={game.factions.map((item) => item.label)} onChange={(faction) => setForm({ ...form, faction })} /> : null}
-              <label className="text-sm font-semibold text-[#c5ced6]">Price per {game.perLabel}, USD<input value={form.rateUsd} onChange={(event) => setForm({ ...form, rateUsd: event.target.value })} inputMode="decimal" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
-              <label className="text-sm font-semibold text-[#c5ced6]">Stock<input value={form.stock} onChange={(event) => setForm({ ...form, stock: event.target.value })} inputMode="numeric" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
-              <label className="text-sm font-semibold text-[#c5ced6]">Minimum order<input value={form.minOrder} onChange={(event) => setForm({ ...form, minOrder: event.target.value })} inputMode="numeric" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
+              <label className="text-sm font-semibold text-[#c5ced6]">Price per {game.perLabel}, USD<input value={form.rateUsd} onChange={(event) => setForm({ ...form, rateUsd: event.target.value })} inputMode="decimal" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
+              <label className="text-sm font-semibold text-[#c5ced6]">Stock<input value={form.stock} onChange={(event) => setForm({ ...form, stock: event.target.value })} inputMode="numeric" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
+              <label className="text-sm font-semibold text-[#c5ced6]">Minimum order<input value={form.minOrder} onChange={(event) => setForm({ ...form, minOrder: event.target.value })} inputMode="numeric" className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
               <label className="text-sm font-semibold text-[#c5ced6]">Delivery method
-                <select value={form.deliveryMethod} onChange={(event) => setForm({ ...form, deliveryMethod: event.target.value })} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white">
+                <select value={form.deliveryMethod} onChange={(event) => setForm({ ...form, deliveryMethod: event.target.value })} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white">
                   {withCurrent(game.delivery, form.deliveryMethod).map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-[#c5ced6]">Delivery time<input value={form.deliveryTime} onChange={(event) => setForm({ ...form, deliveryTime: event.target.value })} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required /></label>
+              <label className="text-sm font-semibold text-[#c5ced6]">Delivery time<input value={form.deliveryTime} onChange={(event) => setForm({ ...form, deliveryTime: event.target.value })} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required /></label>
             </div>
             {error ? <p className="mt-3 text-sm text-amber-300">{error}</p> : null}
-            <button type="submit" className="mt-4 h-11 cursor-pointer rounded-xl bg-[#22d3ee] px-4 font-bold text-[#041316]">{form.id ? "Save listing" : "Post listing"}</button>
+            <button type="submit" className="mt-4 h-11 cursor-pointer rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 font-bold text-[#ffffff]">{form.id ? "Save listing" : "Post listing"}</button>
           </form>
         </>
       ) : null}
@@ -209,13 +209,13 @@ function ChoiceField({ label, value, options, onChange }: { label: string; value
   if (options.length === 0) {
     return (
       <label className="text-sm font-semibold text-[#c5ced6]">{label}
-        <input value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white" required />
+        <input value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white" required />
       </label>
     );
   }
   return (
     <label className="text-sm font-semibold text-[#c5ced6]">{label}
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0f1115] px-3 text-white">
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3 text-white">
         {withCurrent(options, value).map((item) => <option key={item}>{item}</option>)}
       </select>
     </label>

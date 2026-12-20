@@ -35,15 +35,21 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [next, setNext] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("role") === "seller") setRole("seller");
+    const requested = params.get("next") ?? params.get("returnUrl");
+    setNext(requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : null);
   }, []);
 
   function nextPath() {
-    const next = new URLSearchParams(window.location.search).get("next");
-    return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+    return next;
+  }
+
+  function withNext(path: string) {
+    return next ? `${path}?next=${encodeURIComponent(next)}` : path;
   }
 
   async function submit(event: React.FormEvent) {
@@ -90,11 +96,11 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
       </p>
       {mode === "sign-up" ? (
         <div className="mt-6 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setRole("buyer")} className={`rounded-xl px-3 py-3 text-left text-sm ${role === "buyer" ? "bg-[#22d3ee] text-[#041316]" : "bg-[#171a21] text-white"}`}>
+          <button type="button" onClick={() => setRole("buyer")} className={`rounded-xl px-3 py-3 text-left text-sm ${role === "buyer" ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>
             <span className="block font-bold">Buyer account</span>
             <span className="mt-1 block text-xs leading-4">Buy boosts, accounts, currency, and coaching.</span>
           </button>
-          <button type="button" onClick={() => setRole("seller")} className={`rounded-xl px-3 py-3 text-left text-sm ${role === "seller" ? "bg-[#22d3ee] text-[#041316]" : "bg-[#171a21] text-white"}`}>
+          <button type="button" onClick={() => setRole("seller")} className={`rounded-xl px-3 py-3 text-left text-sm ${role === "seller" ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "bg-[rgba(255,255,255,0.045)] text-white"}`}>
             <span className="block font-bold">Seller account</span>
             <span className="mt-1 block text-xs leading-4">Sell on Boostersforyou and buy too.</span>
           </button>
@@ -111,7 +117,7 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Your name"
-              className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[#171a21] px-3"
+              className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"
             />
           </>
         ) : null}
@@ -125,14 +131,14 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@email.com"
-          className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[#171a21] px-3"
+          className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"
         />
         <div className="mt-4 flex items-center justify-between">
           <label className="text-sm font-medium" htmlFor="password">
             Password
           </label>
           {mode === "sign-in" ? (
-            <Link href="/forgot-password" className="text-sm font-semibold text-[#22d3ee]">
+            <Link href="/forgot-password" className="text-sm font-semibold text-[#c4b5fd]">
               Forgot password?
             </Link>
           ) : null}
@@ -144,16 +150,16 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="••••••••"
-          className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[#171a21] px-3"
+          className="mt-1 h-12 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"
         />
         {mode === "sign-up" && role === "seller" ? (
           <label className="mt-4 flex items-start gap-2 text-sm text-[#c5ced6]">
             <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-1" />
-            <span>I agree to the <Link href="/agreement" className="font-bold text-[#22d3ee]">Seller Agreement</Link>.</span>
+            <span>I agree to the <Link href="/agreement" className="font-bold text-[#c4b5fd]">Seller Agreement</Link>.</span>
           </label>
         ) : null}
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
-        <button type="submit" disabled={sending} className="mt-5 h-12 w-full rounded-xl bg-[#22d3ee] text-sm font-bold text-[#041316]">
+        <button type="submit" disabled={sending} className="mt-5 h-12 w-full rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff]">
           {mode === "sign-in" ? "Sign in" : role === "seller" ? "Create Seller Account" : "Create account"}
         </button>
       </form>
@@ -166,12 +172,12 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
           </div>
           <div className="space-y-3">
             {auth.providers?.google ? (
-              <a href="/api/auth/google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold">
+              <a href={withNext("/api/auth/google")} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[rgba(255,255,255,0.045)] text-sm font-semibold">
                 <GoogleMark /> Continue with Google
               </a>
             ) : null}
             {auth.providers?.discord ? (
-              <a href="/api/auth/discord" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#171a21] text-sm font-semibold">
+              <a href={withNext("/api/auth/discord")} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[rgba(255,255,255,0.045)] text-sm font-semibold">
                 <DiscordMark /> Continue with Discord
               </a>
             ) : null}
@@ -182,14 +188,14 @@ export function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
         {mode === "sign-in" ? (
           <>
             New here?{" "}
-            <Link href="/sign-up" className="font-semibold text-[#22d3ee]">
+            <Link href={withNext("/sign-up")} className="font-semibold text-[#c4b5fd]">
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <Link href="/sign-in" className="font-semibold text-[#22d3ee]">
+            <Link href={withNext("/sign-in")} className="font-semibold text-[#c4b5fd]">
               Sign in
             </Link>
           </>

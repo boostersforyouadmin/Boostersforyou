@@ -35,7 +35,7 @@ export function CheckoutFees({
         <p className="font-semibold text-white">Payment method</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {methods.map((item) => (
-            <label key={item.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${method === item.id ? "border-[#22d3ee] bg-[#1c212c] text-[#f4f7f8]" : "border-white/10 bg-[#171a21] text-[#c5ced6]"}`}>
+            <label key={item.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${method === item.id ? "border-[#c4b5fd] bg-[rgba(255,255,255,0.06)] text-[#f8fafc]" : "border-white/10 bg-[rgba(255,255,255,0.045)] text-[#c5ced6]"}`}>
               <input type="radio" name="payment-method" checked={method === item.id} onChange={() => onMethod(item.id)} />
               {item.label}
             </label>
@@ -62,7 +62,7 @@ export function CheckoutFees({
       ) : null}
       <div className="flex justify-between border-t border-white/10 pt-3 text-lg font-extrabold text-white">
         <span>Total</span>
-        <span className="text-[#22d3ee]"><Price usd={total} /></span>
+        <span className="text-[#c4b5fd]"><Price usd={total} /></span>
       </div>
     </div>
   );

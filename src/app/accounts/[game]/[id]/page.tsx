@@ -30,11 +30,11 @@ export default async function ListingPage({ params }: ListingPageProps) {
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-6">
       <p className="text-sm text-[#c5ced6]">
-        <Link href="/accounts" className="text-[#22d3ee] hover:underline">
+        <Link href="/accounts" className="text-[#c4b5fd] hover:underline">
           Accounts
         </Link>
         <span aria-hidden="true"> / </span>
-        <Link href={`/accounts/${listing.gameSlug}`} className="text-[#22d3ee] hover:underline">
+        <Link href={`/accounts/${listing.gameSlug}`} className="text-[#c4b5fd] hover:underline">
           {listing.gameName}
         </Link>
       </p>

@@ -12,7 +12,7 @@ const rating = keepPercent(PAYOUT.seller.topMinPositive);
 
 export function PayoutModels() {
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#171a21] p-4 text-sm leading-6 text-[#c5ced6]">
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 text-sm leading-6 text-[#c5ced6]">
       <h2 className="text-lg font-extrabold text-white">Payouts</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li>You set your own price for boosting, coaching, accounts, and currency.</li>
@@ -39,7 +39,7 @@ export function PayoutPanel({
     : `You set your own price. The site fee is ${fee}% per completed order, so you keep ${keep}%. After ${sales} completed sales in a category and a ${rating}%+ rating, the fee drops to ${topFee}%, so you keep ${topKeep}%.`;
 
   return (
-    <section data-kind={kind} className="mt-4 rounded-2xl border border-white/10 bg-[#171a21] p-4 text-sm leading-6 text-[#c5ced6]">
+    <section data-kind={kind} className="mt-4 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 text-sm leading-6 text-[#c5ced6]">
       <h2 className="text-lg font-extrabold text-white">Your payout</h2>
       <p className="mt-2">{share} Boosting, coaching, accounts, and currency use this same fee. Tips are yours in full. Buyers do not see these shares.</p>
       <p className="mt-2">

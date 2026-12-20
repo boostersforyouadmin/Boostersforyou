@@ -29,13 +29,13 @@ export function GameCard({
   return (
     <Link
       href={href}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22d3ee]"
+      className="glass-card group flex h-full min-w-0 flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4b5fd]"
     >
       <span className="relative block aspect-[23/10] overflow-hidden">
         <span className="game-card-art absolute inset-0">
           <Image src={hero} alt="" fill sizes="(max-width: 768px) 46vw, 22vw" className="object-cover" />
         </span>
-        <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(15,17,21,0.28)_0%,rgba(15,17,21,0.72)_100%)]" />
+        <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(11,13,20,0.28)_0%,rgba(11,13,20,0.72)_100%)]" />
         {logo ? (
           <span className="pointer-events-none absolute inset-0 grid place-items-center px-[8%]">
             <span className="relative h-[70%] w-[84%]">
@@ -50,13 +50,13 @@ export function GameCard({
           </span>
         ) : null}
         {offerCount > 0 ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-[#22d3ee] px-2 py-0.5 text-[10px] font-bold text-[#041316]">
+          <span className="absolute bottom-2 left-2 rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-2 py-0.5 text-[10px] font-bold text-[#ffffff]">
             {offerCount} live {offerCount === 1 ? "offer" : "offers"}
           </span>
         ) : null}
       </span>
       <span className={`relative block min-w-0 ${compact ? "px-2.5 py-2.5" : "px-3 py-3"}`}>
-        <span className={`line-clamp-2 font-extrabold text-[#f4f7f8] ${compact ? "text-xs leading-snug sm:text-sm" : "text-sm leading-snug"}`}>{name}</span>
+        <span className={`line-clamp-2 font-extrabold text-[#f8fafc] ${compact ? "text-xs leading-snug sm:text-sm" : "text-sm leading-snug"}`}>{name}</span>
         {compact ? (
           <span className="mt-1 block text-[11px] leading-4 text-[#94a3b8]">{primary}</span>
         ) : (

@@ -94,8 +94,8 @@ export function SellerStorefrontForm({ listings }: { listings: ListingOption[] }
   }
 
   return (
-    <form onSubmit={(event) => void save(event)} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[#171a21] p-4">
-      <h2 className="text-xl font-extrabold text-[#f4f7f8]">Storefront / Profile</h2>
+    <form onSubmit={(event) => void save(event)} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-xl font-extrabold text-[#f8fafc]">Storefront / Profile</h2>
       <p className="text-sm text-[#c5ced6]">Upload a banner, avatar, and showcase image, then save your bio, languages, and featured listings.</p>
       <div className="grid gap-3 md:grid-cols-3">
         <PhotoField label="Banner image" url={storefront?.bannerUrl} onFile={(file) => void upload("banner", file)} />
@@ -104,11 +104,11 @@ export function SellerStorefrontForm({ listings }: { listings: ListingOption[] }
       </div>
       <label className="block text-sm text-[#c5ced6]">
         About bio
-        <textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={800} rows={4} className="mt-1 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 py-2 text-sm text-[#f4f7f8]" />
+        <textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={800} rows={4} className="mt-1 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-[#f8fafc]" />
       </label>
       <label className="block text-sm text-[#c5ced6]">
         Languages
-        <input value={languages} onChange={(event) => setLanguages(event.target.value)} placeholder="English, Spanish" className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0f1115] px-3 text-sm text-[#f4f7f8]" />
+        <input value={languages} onChange={(event) => setLanguages(event.target.value)} placeholder="English, Spanish" className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-[#f8fafc]" />
       </label>
       <fieldset>
         <legend className="text-sm text-[#c5ced6]">Featured listings</legend>
@@ -117,7 +117,7 @@ export function SellerStorefrontForm({ listings }: { listings: ListingOption[] }
           {listings.map((listing) => {
             const on = featured.includes(listing.id);
             return (
-              <label key={listing.id} className="flex items-center gap-2 text-sm text-[#f4f7f8]">
+              <label key={listing.id} className="flex items-center gap-2 text-sm text-[#f8fafc]">
                 <input
                   type="checkbox"
                   checked={on}
@@ -130,7 +130,7 @@ export function SellerStorefrontForm({ listings }: { listings: ListingOption[] }
         </div>
       </fieldset>
       {error ? <p className="text-sm text-[#fb7185]">{error}</p> : null}
-      <button type="submit" className="h-11 rounded-xl bg-[#22d3ee] px-4 text-sm font-bold text-[#041316]">
+      <button type="submit" className="h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
         {saved ? "Saved ✓" : "Save storefront"}
       </button>
     </form>
@@ -139,9 +139,9 @@ export function SellerStorefrontForm({ listings }: { listings: ListingOption[] }
 
 function PhotoField({ label, url, onFile }: { label: string; url?: string | null; onFile: (file: File | undefined) => void }) {
   return (
-    <label className="block rounded-xl bg-[#1c212c] p-3 text-sm text-[#c5ced6]">
+    <label className="block rounded-xl bg-[rgba(255,255,255,0.06)] p-3 text-sm text-[#c5ced6]">
       {label}
-      {url ? <img src={url} alt="" className="mt-2 h-24 w-full rounded-lg object-cover" /> : <span className="mt-2 block h-24 rounded-lg bg-[#0f1115]" />}
+      {url ? <img src={url} alt="" className="mt-2 h-24 w-full rounded-lg object-cover" /> : <span className="mt-2 block h-24 rounded-lg bg-[#0b0d14]" />}
       <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-xs" onChange={(event) => onFile(event.target.files?.[0])} />
     </label>
   );

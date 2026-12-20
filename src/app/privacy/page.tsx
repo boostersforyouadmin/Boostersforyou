@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="mx-auto w-full max-w-3xl px-5 py-16 text-sm leading-7 text-[#c5ced6]">
-      <p className="font-mono text-[0.68rem] tracking-[0.18em] text-[#22d3ee] uppercase">Legal</p>
+      <p className="font-mono text-[0.68rem] tracking-[0.18em] text-[#c4b5fd] uppercase">Legal</p>
       <h1 className="mt-3 font-heading text-4xl font-medium tracking-tight text-white">Privacy Policy</h1>
       <p className="mt-4">This policy explains what the Boostersforyou team collects when you use the marketplace, why we keep it, and the choices you have. The team is responsible for this site.</p>
 

@@ -56,7 +56,7 @@
   --foreground: #f8fafc;
   --card: rgba(255, 255, 255, 0.045);
   --card-foreground: #f8fafc;
-  --popover: #141625;
+  --popover: #111420;
   --popover-foreground: #f8fafc;
   --primary: #8b5cf6;
   --primary-foreground: #ffffff;
@@ -91,7 +91,7 @@
   --foreground: #f8fafc;
   --card: rgba(255, 255, 255, 0.045);
   --card-foreground: #f8fafc;
-  --popover: #141625;
+  --popover: #111420;
   --popover-foreground: #f8fafc;
   --primary: #8b5cf6;
   --primary-foreground: #ffffff;
@@ -136,7 +136,7 @@
   select,
   select option,
   select optgroup {
-    background-color: #141625;
+    background-color: #111420;
     color: #f8fafc;
   }
   .site-shell {

@@ -127,7 +127,7 @@ export function SiteHeader() {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Account"
-                    className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,20rem)] flex-col border-l border-white/10 bg-[#0b0d14] p-4 shadow-2xl"
+                    className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,20rem)] flex-col border-l border-[rgba(255,255,255,0.14)] bg-[#111420] p-4 shadow-2xl"
                   >
                     <AccountMenu onNavigate={() => setAccountOpen(false)} />
                   </div>
@@ -162,7 +162,7 @@ export function SiteHeader() {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu"
-                className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,24rem)] flex-col border-l border-white/10 bg-[rgba(255,255,255,0.045)] shadow-2xl"
+                className="absolute inset-y-0 right-0 flex w-[min(100%-3rem,24rem)] flex-col border-l border-[rgba(255,255,255,0.14)] bg-[#111420] shadow-2xl"
               >
                 <div className="flex items-center justify-between border-b border-border p-4">
                   <div>

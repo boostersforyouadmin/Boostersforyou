@@ -84,6 +84,10 @@ function OfferBoardInner({
   }, [servers, services, deliveries, priceBand, onlineOnly, sort, tab]);
 
   useEffect(() => {
+    setTab(requested);
+  }, [requested, gameSlug]);
+
+  useEffect(() => {
     let cancelled = false;
     void fetch(`/api/market?game=${encodeURIComponent(gameSlug)}`)
       .then((response) => response.json())
@@ -368,7 +372,7 @@ function FilterMenu({
         {summary} ▾
       </button>
       {open && menuBox ? createPortal(
-        <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-2xl border border-white/10 bg-[#141625]/95 p-2 shadow-xl backdrop-blur-md" style={{ top: menuBox.top, left: menuBox.left }}>
+        <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.14)] bg-[#111420] p-2 shadow-2xl" style={{ top: menuBox.top, left: menuBox.left }}>
           {options.length === 0 ? <p className="px-2 py-1 text-sm text-[#8b98a5]">Nothing to filter</p> : null}
           {options.map((option) => {
             const on = selected.includes(option);
@@ -434,7 +438,7 @@ function ChoiceMenu({
       </button>
       {open && menuBox
         ? createPortal(
-            <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-2xl border border-white/10 bg-[#141625]/95 p-2 shadow-xl backdrop-blur-md" style={{ top: menuBox.top, left: menuBox.left }}>
+            <div ref={menuRef} className="fixed z-50 max-h-64 w-56 overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.14)] bg-[#111420] p-2 shadow-2xl" style={{ top: menuBox.top, left: menuBox.left }}>
               {options.map((option) => {
                 const on = option.id === value;
                 return (

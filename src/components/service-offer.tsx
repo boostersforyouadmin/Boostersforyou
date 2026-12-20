@@ -343,7 +343,7 @@ function OptionMenu({
         </span>
       </button>
       {open ? (
-        <ul className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[#c4b5fd]/50 bg-[rgba(255,255,255,0.045)] shadow-2xl">
+        <ul className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[rgba(255,255,255,0.14)] bg-[#111420] shadow-2xl">
           {choices.map((choice) => (
             <li key={choice.id}>
               <button type="button" onClick={() => onPick(choice.id)} className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-3 text-left text-sm font-semibold ${choice.id === current.id ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[#ffffff]" : "text-white hover:bg-white/5"}`}>

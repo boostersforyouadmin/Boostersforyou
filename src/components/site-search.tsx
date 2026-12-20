@@ -11,7 +11,15 @@ import { SellerStatus } from "@/components/seller-status";
 import type { GameHit, MarketCard, SellerHit } from "@/lib/buyer-market";
 import { games as catalogue } from "@/lib/catalog";
 import { gameMatchesQuery } from "@/lib/game-aliases";
+import { supportedCategories, type CategoryId } from "@/lib/game-schemas";
 import { realArt } from "@/lib/real-art";
+
+const categoryPills: { id: CategoryId; label: string }[] = [
+  { id: "boosting", label: "Boosting" },
+  { id: "accounts", label: "Accounts" },
+  { id: "currency", label: "Currency" },
+  { id: "coaching", label: "Coaching" },
+];
 
 type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
 
@@ -96,18 +104,37 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
         />
       </label>
       {open && query.trim() ? (
-        <div className="absolute top-12 right-0 left-0 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-2 shadow-2xl">
+        <div className="absolute top-12 right-0 left-0 z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.14)] bg-[#111420] p-2 shadow-2xl">
           {empty ? <p className="px-3 py-4 text-sm text-[#c5ced6]">No matches for “{query.trim()}”.</p> : null}
           {games.length ? (
             <Group title="Games">
-              {games.map((game) => (
-                <button key={game.slug} type="button" onClick={() => go(`/games/${game.slug}`)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="relative block size-10 overflow-hidden rounded-lg">
-                    <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
-                  </span>
-                  <span className="font-semibold text-[#f8fafc]">{game.name}</span>
-                </button>
-              ))}
+              {games.map((game) => {
+                const categories = categoryPills.filter((item) => supportedCategories(game.slug).includes(item.id));
+                return (
+                  <div key={game.slug} className="flex w-full flex-wrap items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5">
+                    <button type="button" onClick={() => go(`/games/${game.slug}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
+                        <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
+                      </span>
+                      <span className="truncate font-semibold text-[#f8fafc]">{game.name}</span>
+                    </button>
+                    {categories.length ? (
+                      <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                        {categories.map((category) => (
+                          <button
+                            key={category.id}
+                            type="button"
+                            onClick={() => go(`/games/${game.slug}?tab=${category.id}`)}
+                            className="rounded-full border border-white/15 bg-[#131624] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] hover:border-[rgba(139,92,246,0.55)] hover:bg-[rgba(139,92,246,0.18)] hover:text-[#ddd6fe]"
+                          >
+                            {category.label}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </Group>
           ) : null}
           {offers.length ? (

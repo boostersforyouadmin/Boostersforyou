@@ -1,3 +1,4 @@
+import { RANK_BADGE_FILES } from "./rank-badge-map";
 import { tierLabel } from "./rank-ladders";
 
 const APEX_BADGES: Record<string, string> = {
@@ -12,9 +13,12 @@ const APEX_BADGES: Record<string, string> = {
   "apex predator": "/ranks/apex/apex-predator.png",
 };
 
-/** Approved Apex Legends rank art. Other games stay empty until their pictures are supplied. */
+/** Approved rank badge art. Apex stays on its own tier pictures. */
 export function rankBadgeSrc(gameSlug: string | undefined, rank: string) {
-  if (gameSlug !== "apex-legends") return null;
-  const tier = tierLabel(rank).toLowerCase();
-  return APEX_BADGES[tier] ?? null;
+  if (gameSlug === "apex-legends") {
+    const tier = tierLabel(rank).toLowerCase();
+    return APEX_BADGES[tier] ?? null;
+  }
+  if (!gameSlug) return null;
+  return RANK_BADGE_FILES[gameSlug]?.[rank] ?? null;
 }

@@ -46,6 +46,27 @@ export function priceRankSelection(input: RankPriceInput): { ok: true; usd: numb
   return { ok: true, usd: money(total + extras) };
 }
 
+export function fallbackRankPrices(gameSlug: string, serviceType: string | undefined, priceUsd: number) {
+  const track = rankTrackFor(gameSlug, serviceType);
+  if (!track || !(priceUsd > 0)) return undefined;
+  const steps = rankSteps(track.ranks);
+  if (steps.length === 0) return undefined;
+  const each = money(priceUsd / steps.length);
+  return Object.fromEntries(steps.map((step) => [step.key, each]));
+}
+
+export function listingRankPrices(input: { gameSlug: string; service?: string; priceUsd: number; rankStepPrices?: Record<string, number>; spec?: { rankStepPrices?: Record<string, number> } }) {
+  const saved = input.rankStepPrices ?? input.spec?.rankStepPrices;
+  if (saved && Object.values(saved).some((value) => Number(value) > 0)) return saved;
+  return fallbackRankPrices(input.gameSlug, input.service, input.priceUsd);
+}
+
+export function listingRpPrice(input: { rpPricePerBlock?: number; spec?: { rpPricePerBlock?: number }; priceUsd: number }) {
+  const saved = Number(input.rpPricePerBlock ?? input.spec?.rpPricePerBlock);
+  if (saved > 0) return saved;
+  return input.priceUsd > 0 ? input.priceUsd : undefined;
+}
+
 export function startingRankPrice(gameSlug: string, serviceType: string | undefined, rankStepPrices: Record<string, number> | undefined, rpPricePerBlock?: number) {
   const track = rankTrackFor(gameSlug, serviceType);
   if (!track) return null;

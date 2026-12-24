@@ -4,7 +4,7 @@ import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { getGameSchema, isAnyServer, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
-import { priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
+import { listingRankPrices, listingRpPrice, priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
 import { cleanStreamBoosters } from "@/lib/stream-service";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
 import { ACCOUNT_PAYOUT_HOLD_DAYS, AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
@@ -1457,12 +1457,12 @@ export async function placeBoostOrder(input: { buyerEmail: string; buyerName: st
     const keep = boostingKeep(sales.completedSales, sales.positiveRate);
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
     let totalUsd = run ? Math.round(run.pricePerSlotUsd * slots * 100) / 100 : listing.priceUsd;
-    if (!run && listingUsesRankSlider(listing.gameSlug, listing.service) && (listing.rankStepPrices || listing.spec?.rankStepPrices)) {
+    if (!run && listingUsesRankSlider(listing.gameSlug, listing.service)) {
       const priced = priceRankSelection({
         gameSlug: listing.gameSlug,
         serviceType: listing.service,
-        rankStepPrices: listing.rankStepPrices ?? listing.spec?.rankStepPrices,
-        rpPricePerBlock: listing.rpPricePerBlock ?? listing.spec?.rpPricePerBlock,
+        rankStepPrices: listingRankPrices(listing),
+        rpPricePerBlock: listingRpPrice(listing),
         currentRank: input.currentRank,
         desiredRank: input.desiredRank,
         currentRp: input.currentRp,

@@ -8,6 +8,7 @@ import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type 
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import { getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { rankTrackFor } from "@/lib/rank-ladders";
+import { listingRankPrices, listingRpPrice } from "@/lib/rank-price";
 import { dedupeOfferChips } from "@/lib/offer-chips";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
@@ -64,6 +65,8 @@ export type MarketOffer = MarketCard & {
     rankStepPrices: Record<string, number>;
     rpPricePerBlock?: number;
     serviceType: string;
+    currentRank?: string;
+    targetRank?: string;
   };
 };
 
@@ -152,6 +155,10 @@ function profileStats(store: Store, email: string) {
     rated += record.positiveRate > 0 ? record.completedSales / record.positiveRate : record.completedSales;
   }
   return { completed, positiveRate: rated === 0 ? 0 : completed / rated };
+}
+
+function publicGameText(value: string) {
+  return value.replaceAll("Overwatch 2", "Overwatch");
 }
 
 function gameName(slug: string) {
@@ -403,14 +410,14 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       kind: "boosting",
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
-      title: listing.title,
+      title: publicGameText(listing.title),
       chips: dedupeOfferChips([serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType), listing.service, rank, listing.eta, ...specSummary(listing.spec)]),
       deliveries: deliveryParts(listing.eta),
       server: serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType) || listing.server,
       service: listing.service,
       priceUsd: listing.priceUsd,
       priceAud: null,
-      priceFrom: Boolean(slider && (listing.rankStepPrices || listing.spec?.rankStepPrices)),
+      priceFrom: Boolean(slider),
       priceNote: null,
       priceCaption: nextRun ? "from / run" : slider ? "from" : "total",
       streamLive: Boolean(listing.streamEnabled || listing.spec?.streamEnabled),
@@ -571,7 +578,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     return {
       ...card,
       art: gameArt(listing.gameSlug),
-      detail: listing.description?.trim() || "The seller plays this boost at the price they set. Payment stays held until you confirm it is done, or for 24 hours after it is marked delivered.",
+      detail: publicGameText(listing.description?.trim() || "The seller plays this boost at the price they set. Payment stays held until you confirm it is done, or for 24 hours after it is marked delivered."),
       fields: populatedFields([
         offerField("Server", serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType)),
         offerField("Service", listing.service),
@@ -586,14 +593,16 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       streamLive: Boolean(listing.streamEnabled || listing.spec?.streamEnabled),
       rankSlider: (() => {
         const track = rankTrackFor(listing.gameSlug, listing.service);
-        const prices = listing.rankStepPrices ?? listing.spec?.rankStepPrices;
+        const prices = listingRankPrices(listing);
         if (!track || !prices) return undefined;
         return {
           ranks: track.ranks,
           apexRp: track.apexRp,
           rankStepPrices: prices,
-          rpPricePerBlock: listing.rpPricePerBlock ?? listing.spec?.rpPricePerBlock,
+          rpPricePerBlock: listingRpPrice(listing),
           serviceType: listing.service,
+          currentRank: listing.currentRank,
+          targetRank: listing.targetRank,
         };
       })(),
     };

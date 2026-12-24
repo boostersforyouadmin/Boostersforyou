@@ -373,8 +373,10 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
   const [added, setAdded] = useState(false);
   const slider = offer.rankSlider;
   const [rankMode, setRankMode] = useState<"rank" | "rp">("rank");
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [desiredIndex, setDesiredIndex] = useState(1);
+  const startCurrent = Math.max(0, slider?.ranks.indexOf(slider.currentRank ?? "") ?? 0);
+  const startDesired = Math.max(startCurrent + 1, slider?.ranks.indexOf(slider.targetRank ?? "") ?? 1);
+  const [currentIndex, setCurrentIndex] = useState(startCurrent);
+  const [desiredIndex, setDesiredIndex] = useState(Math.min(slider ? slider.ranks.length - 1 : 1, startDesired));
   const [currentRp, setCurrentRp] = useState(APEX_RP_MIN);
   const [desiredRp, setDesiredRp] = useState(APEX_RP_MIN + APEX_RP_BLOCK);
   const rankPrice = slider

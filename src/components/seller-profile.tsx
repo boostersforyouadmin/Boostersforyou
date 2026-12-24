@@ -2,15 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { GameOfferCard } from "@/components/game-offer-card";
-import { WatchLiveButton } from "@/components/watch-live";
+import { WatchBoosterLive, WatchLiveButton } from "@/components/watch-live";
 import { useAuth } from "@/lib/auth";
 import type { MarketCard, SellerProfile as SellerData } from "@/lib/buyer-market";
 import { sellerMessageHref } from "@/lib/message-link";
 
-type TabId = "overview" | "reviews" | "featured" | "store";
+type TabId = "overview" | "reviews" | "featured" | "store" | "watch";
+
+const tabs: Array<[TabId, string]> = [
+  ["overview", "Overview"],
+  ["reviews", "Reviews"],
+  ["featured", "Featured Listings"],
+  ["store", "Store"],
+  ["watch", "Watch Booster Live"],
+];
 
 export function SellerProfile({ id }: { id: string }) {
   const [seller, setSeller] = useState<SellerData | null | undefined>(undefined);
@@ -36,31 +45,51 @@ export function SellerProfile({ id }: { id: string }) {
   return <SellerStorefront seller={seller} />;
 }
 
+function subscribeHash(onStoreChange: () => void) {
+  window.addEventListener("hashchange", onStoreChange);
+  return () => window.removeEventListener("hashchange", onStoreChange);
+}
+
+function watchHashOpen() {
+  return window.location.hash === "#watch";
+}
+
 function SellerStorefront({ seller }: { seller: SellerData }) {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, ready } = useAuth();
   const offers = useMemo(() => seller.groups.flatMap((group) => group.offers), [seller.groups]);
   const featured = seller.featuredListingIds.length
     ? offers.filter((offer) => seller.featuredListingIds.includes(offer.id))
     : offers.slice(0, 6);
   const [tab, setTab] = useState<TabId>("overview");
-  const [copied, setCopied] = useState(false);
+  const watchHash = useSyncExternalStore(subscribeHash, watchHashOpen, () => false);
+  const activeTab = tab === "overview" && watchHash ? "watch" : tab;
+  const [shareStatus, setShareStatus] = useState("");
   const [owner, setOwner] = useState(false);
+  const isOwner = Boolean(user) && owner;
   const [following, setFollowing] = useState(false);
   const [followers, setFollowers] = useState(seller.followerCount);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followNote, setFollowNote] = useState("");
   const online = seller.presence === "online";
   const positive = seller.positiveRate != null ? `${Math.round(seller.positiveRate * 100)}%` : "New";
   const delivery = seller.deliveryRate != null ? `${Math.round(seller.deliveryRate * 100)}%` : "—";
   const games = seller.groups.map((group) => group.gameName);
 
   useEffect(() => {
-    if (!user) {
-      setOwner(false);
-      return;
-    }
+    if (!user) return;
+    let cancelled = false;
     void fetch("/api/seller-profile?me=1")
       .then((response) => response.json())
-      .then((body) => setOwner(body.publicId === seller.id))
-      .catch(() => setOwner(false));
+      .then((body) => {
+        if (!cancelled) setOwner(body.publicId === seller.id);
+      })
+      .catch(() => {
+        if (!cancelled) setOwner(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user, seller.id]);
 
   useEffect(() => {
@@ -71,32 +100,88 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
         if (typeof body.followerCount === "number") setFollowers(body.followerCount);
       })
       .catch(() => undefined);
-  }, [seller.id]);
+  }, [seller.id, user, ready]);
+
+  function selectTab(next: TabId) {
+    setTab(next);
+    const path = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", next === "watch" ? `${path}#watch` : path);
+    window.dispatchEvent(new Event("hashchange"));
+  }
+
+  async function copyProfileUrl(url: string) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      return;
+    }
+    const field = document.createElement("textarea");
+    field.value = url;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.left = "-9999px";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    document.body.removeChild(field);
+    if (!copied) throw new Error("copy failed");
+  }
 
   async function shareProfile() {
+    const url = window.location.href.split("#")[0] ?? window.location.href;
+    setShareStatus("");
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: `${seller.name} · Boostersforyou`, text: `View ${seller.name} on Boostersforyou`, url });
+        setShareStatus("Shared");
+        window.setTimeout(() => setShareStatus(""), 2500);
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          setShareStatus("Share cancelled");
+          window.setTimeout(() => setShareStatus(""), 2500);
+          return;
+        }
+      }
+    }
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await copyProfileUrl(url);
+      setShareStatus("Copied ✓");
+      window.setTimeout(() => setShareStatus(""), 2500);
     } catch {
-      setCopied(false);
+      setShareStatus(`Copy this link: ${url}`);
     }
   }
 
   async function toggleFollow() {
-    if (!user) {
-      window.location.href = `/sign-in?next=${encodeURIComponent(`/sellers/${seller.id}`)}`;
+    if (!ready) {
+      setFollowNote("Checking sign-in…");
       return;
     }
-    const response = await fetch("/api/seller-profile", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "follow", sellerId: seller.id, follow: !following }),
-    });
-    const body = await response.json();
-    if (!response.ok) return;
-    setFollowing(Boolean(body.following));
-    if (typeof body.followerCount === "number") setFollowers(body.followerCount);
+    if (!user) {
+      router.push(`/sign-in?next=${encodeURIComponent(`/sellers/${seller.id}`)}`);
+      return;
+    }
+    setFollowBusy(true);
+    setFollowNote("");
+    try {
+      const response = await fetch("/api/seller-profile", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "follow", sellerId: seller.id, follow: !following }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setFollowNote(typeof body.error === "string" ? body.error : "Could not update follow.");
+        return;
+      }
+      setFollowing(Boolean(body.following));
+      if (typeof body.followerCount === "number") setFollowers(body.followerCount);
+      setFollowNote(body.following ? "You are following this seller." : "You unfollowed this seller.");
+    } catch {
+      setFollowNote("Could not update follow.");
+    } finally {
+      setFollowBusy(false);
+    }
   }
 
   return (
@@ -125,7 +210,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
                   {seller.completed >= 100 ? <span className="rounded-full border border-[#c4b5fd]/40 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Top seller</span> : <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] uppercase">Seller</span>}
                 </div>
                 <p className="mt-2 text-sm text-[#c5ced6]">{online ? "Online now" : seller.presence === "away" ? "Away" : seller.lastSeenLabel ? `Last seen ${seller.lastSeenLabel}` : "Offline"}</p>
-                {owner ? (
+                {isOwner ? (
                   <Link href="/seller?view=storefront" className="mt-2 inline-block text-sm font-bold text-[#c4b5fd]">
                     Customize Profile
                   </Link>
@@ -133,22 +218,29 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {owner ? null : (
+              <WatchLiveButton onClick={() => selectTab("watch")} />
+              {isOwner ? null : (
                 <Link href={sellerMessageHref(seller.id)} className="inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
                   Message
                 </Link>
               )}
-              {seller.streamLive ? <WatchLiveButton sellerId={seller.id} /> : null}
-              {owner ? null : (
-                <button type="button" onClick={() => void toggleFollow()} className={`h-11 rounded-xl px-4 text-sm font-bold ${following ? "border border-[#c4b5fd] text-[#c4b5fd]" : "border border-white/15 text-[#f8fafc]"}`}>
+              {isOwner ? null : (
+                <button type="button" disabled={followBusy} onClick={() => void toggleFollow()} className={`h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-60 ${following ? "border border-[#c4b5fd] text-[#c4b5fd]" : "border border-white/15 text-[#f8fafc]"}`}>
                   {following ? "Following" : "Follow"}
                 </button>
               )}
               <button type="button" onClick={() => void shareProfile()} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-[#f8fafc]">
-                {copied ? "Copied ✓" : "Share"}
+                {shareStatus === "Copied ✓" ? "Copied ✓" : shareStatus === "Shared" ? "Shared" : "Share"}
               </button>
             </div>
           </div>
+          {followNote || (shareStatus && shareStatus !== "Copied ✓" && shareStatus !== "Shared") ? (
+            <p className={`mt-3 text-sm ${followNote.startsWith("Could not") || followNote.startsWith("You cannot") || followNote.startsWith("That seller") || followNote === "Sign in required." ? "text-[#fda4af]" : "text-[#c5ced6]"}`} role="status">
+              {followNote || shareStatus}
+            </p>
+          ) : shareStatus === "Copied ✓" || shareStatus === "Shared" ? (
+            <p className="mt-3 text-sm text-[#c5ced6]" role="status">{shareStatus === "Copied ✓" ? "Profile link copied." : "Profile shared."}</p>
+          ) : null}
           <dl className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[rgba(255,255,255,0.06)] p-3 sm:grid-cols-4">
             <Stat label="Positive rating" value={positive} />
             <Stat label="Completed orders" value={String(seller.completed)} />
@@ -158,19 +250,14 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
         </section>
 
         <div className="mt-4 flex gap-1 overflow-x-auto border-b border-white/10">
-          {([
-            ["overview", "Overview"],
-            ["reviews", "Reviews"],
-            ["featured", "Featured Listings"],
-            ["store", "Store"],
-          ] as const).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${tab === id ? "border-[#c4b5fd] text-[#f8fafc]" : "border-transparent text-[#94a3b8]"}`}>
+          {tabs.map(([id, label]) => (
+            <button key={id} type="button" onClick={() => selectTab(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === id ? "border-[#c4b5fd] text-[#f8fafc]" : "border-transparent text-[#94a3b8]"}`}>
               {label}
             </button>
           ))}
         </div>
 
-        {tab === "overview" ? (
+        {activeTab === "overview" ? (
           <div className="mt-5 grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
             <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
               {seller.showcaseUrl ? (
@@ -201,7 +288,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
           </div>
         ) : null}
 
-        {tab === "reviews" ? (
+        {activeTab === "reviews" ? (
           <section className="mt-5 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-xl font-extrabold text-[#f8fafc]">Buyer reviews <span className="text-sm font-semibold text-[#94a3b8]">{seller.reviewCount}</span></h2>
             {seller.reviews.length === 0 ? (
@@ -219,10 +306,13 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
           </section>
         ) : null}
 
-        {tab === "featured" ? <OfferGrid offers={featured} empty="No featured listings yet." /> : null}
-        {tab === "store" ? <OfferGrid offers={offers} empty="No active offers yet." /> : null}
+        {activeTab === "featured" ? <OfferGrid offers={featured} empty="No featured listings yet." /> : null}
+        {activeTab === "store" ? <OfferGrid offers={offers} empty="No active offers yet." /> : null}
+        {activeTab === "watch" ? (
+          <WatchBoosterLive sellerId={seller.id} sellerName={seller.name} sellerInitials={seller.initials} presence={seller.presence} owner={isOwner} />
+        ) : null}
 
-        {tab === "overview" ? (
+        {activeTab === "overview" ? (
           <section className="mt-6">
             <h2 className="text-xl font-extrabold text-[#f8fafc]">Featured listings</h2>
             <OfferGrid offers={featured} empty="No featured listings yet." />

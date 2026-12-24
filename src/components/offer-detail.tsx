@@ -7,12 +7,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Price } from "@/components/price";
+import { RankSlider } from "@/components/rank-slider";
+import { WatchLivePill } from "@/components/watch-live";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { usdToAud } from "@/lib/currency";
 import { sellerMessageHref } from "@/lib/message-link";
 import type { MarketOffer } from "@/lib/buyer-market";
 import type { RaidRun } from "@/lib/game-schemas";
+import { APEX_RP_BLOCK, APEX_RP_MIN } from "@/lib/rank-ladders";
+import { priceRankSelection } from "@/lib/rank-price";
 
 const kindBadge: Record<MarketOffer["kind"], string> = {
   boosting: "BOOSTING",
@@ -75,9 +79,12 @@ function OfferView({ offer }: { offer: MarketOffer }) {
               <span aria-hidden="true"> / </span>
               <span className="text-[#f8fafc]">{offer.title}</span>
             </p>
-            <p className="mt-4 inline-flex rounded-full border border-[#c4b5fd]/40 bg-[rgba(139,92,246,0.14)] px-2.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#c4b5fd]">
-              {kindBadge[offer.kind]}
-            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <p className="inline-flex rounded-full border border-[#c4b5fd]/40 bg-[rgba(139,92,246,0.14)] px-2.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#c4b5fd]">
+                {kindBadge[offer.kind]}
+              </p>
+              {offer.streamLive ? <WatchLivePill /> : null}
+            </div>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#f8fafc] sm:text-4xl">{offer.title}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#c5ced6]">{summaryLine(offer)}</p>
             {chips.length > 0 ? (
@@ -364,8 +371,27 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
   const [qty, setQty] = useState(minQty);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
+  const slider = offer.rankSlider;
+  const [rankMode, setRankMode] = useState<"rank" | "rp">("rank");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [desiredIndex, setDesiredIndex] = useState(1);
+  const [currentRp, setCurrentRp] = useState(APEX_RP_MIN);
+  const [desiredRp, setDesiredRp] = useState(APEX_RP_MIN + APEX_RP_BLOCK);
+  const rankPrice = slider
+    ? priceRankSelection({
+        gameSlug: offer.gameSlug,
+        serviceType: slider.serviceType,
+        rankStepPrices: slider.rankStepPrices,
+        rpPricePerBlock: slider.rpPricePerBlock,
+        currentRank: slider.ranks[currentIndex],
+        desiredRank: slider.ranks[desiredIndex],
+        currentRp,
+        desiredRp,
+        mode: rankMode,
+      })
+    : null;
   const unitPrice = selectedRun?.pricePerSlotUsd ?? offer.priceUsd ?? 0;
-  const subtotal = offer.currency ? (qty / offer.currency.per) * unitPrice : selectedRun ? unitPrice * qty : unitPrice;
+  const subtotal = offer.currency ? (qty / offer.currency.per) * unitPrice : selectedRun ? unitPrice * qty : rankPrice?.ok ? rankPrice.usd : unitPrice;
   const needsRun = (offer.raidRuns?.length ?? 0) > 0;
 
   useEffect(() => {
@@ -380,7 +406,7 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
       gameName: offer.gameName,
       serviceSlug: offer.kind,
       serviceName: offer.title,
-      summary: selectedRun ? `${selectedRun.raidName} · ${selectedRun.difficulty} · ${slot?.dayLabel} ${slot?.timeLabel} · ${qty} ${qty === 1 ? "slot" : "slots"}` : offer.currency ? `${qty} ${offer.currency.perLabel}` : offer.title,
+      summary: selectedRun ? `${selectedRun.raidName} · ${selectedRun.difficulty} · ${slot?.dayLabel} ${slot?.timeLabel} · ${qty} ${qty === 1 ? "slot" : "slots"}` : offer.currency ? `${qty} ${offer.currency.perLabel}` : slider ? (rankMode === "rp" ? `${currentRp} to ${desiredRp} RP` : `${slider.ranks[currentIndex]} to ${slider.ranks[desiredIndex]}`) : offer.title,
       amount: qty,
       region: offer.server ?? "",
       queue: "",
@@ -392,6 +418,11 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
         listingId: offer.id,
         amount: offer.currency || selectedRun ? qty : undefined,
         raidRunId: selectedRun?.id,
+        currentRank: slider ? slider.ranks[currentIndex] : undefined,
+        desiredRank: slider ? slider.ranks[desiredIndex] : undefined,
+        currentRp: slider ? currentRp : undefined,
+        desiredRp: slider ? desiredRp : undefined,
+        rankMode: slider ? rankMode : undefined,
       },
     };
   }
@@ -400,6 +431,10 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
     setError("");
     if (needsRun && !selectedRun) {
       setError("Choose a raid run.");
+      return false;
+    }
+    if (slider && rankPrice && !rankPrice.ok) {
+      setError(rankPrice.error);
       return false;
     }
     if (!cart.ready) return false;
@@ -426,6 +461,28 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
         <Price usd={subtotal} />
       </p>
       {offer.priceNote ? <p className="mt-2 text-xs text-[#94a3b8]">{offer.priceNote}</p> : null}
+      {slider ? (
+        <div className="mt-3">
+          <RankSlider
+            gameSlug={offer.gameSlug}
+            serviceType={slider.serviceType}
+            ranks={slider.ranks}
+            apexRp={slider.apexRp}
+            rankStepPrices={slider.rankStepPrices}
+            rpPricePerBlock={slider.rpPricePerBlock}
+            currentIndex={currentIndex}
+            desiredIndex={desiredIndex}
+            currentRp={currentRp}
+            desiredRp={desiredRp}
+            mode={rankMode}
+            onMode={setRankMode}
+            onCurrentIndex={setCurrentIndex}
+            onDesiredIndex={setDesiredIndex}
+            onCurrentRp={setCurrentRp}
+            onDesiredRp={setDesiredRp}
+          />
+        </div>
+      ) : null}
       {selectedRun && slotSummary ? (
         <button type="button" onClick={() => onSelectRun(selectedRun.id)} className="mt-3 w-full rounded-xl border border-[#c4b5fd]/50 bg-[rgba(139,92,246,0.14)] px-3 py-2 text-left text-xs text-[#f8fafc]">
           <span className="block font-bold">
@@ -436,6 +493,7 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           </span>
         </button>
       ) : null}
+      {offer.currency || selectedRun ? (
       <div className="mt-3 flex items-center justify-between rounded-xl bg-[rgba(255,255,255,0.04)] px-2 py-1">
         <button type="button" onClick={() => setQty((value) => Math.max(minQty, value - step))} className="grid size-9 cursor-pointer place-items-center rounded-lg text-lg text-white" aria-label="Decrease quantity">
           −
@@ -445,6 +503,7 @@ function BuyPanel({ offer, selectedRun, onSelectRun }: { offer: MarketOffer; sel
           +
         </button>
       </div>
+      ) : null}
       <button type="button" onClick={buyNow} className="mt-3 h-12 w-full cursor-pointer rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff]">
         Buy now
       </button>

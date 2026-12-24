@@ -7,6 +7,7 @@ import { describePresence, type PresenceStatus } from "@/lib/marketplace-config"
 import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import { getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { rankTrackFor } from "@/lib/rank-ladders";
 import { dedupeOfferChips } from "@/lib/offer-chips";
 import { realArt } from "@/lib/real-art";
 import { readSellerPresence } from "@/lib/seller-presence";
@@ -43,6 +44,7 @@ export type MarketCard = {
   specs?: { label: string; value: string }[];
   priceCaption?: string | null;
   nextRun?: string | null;
+  streamLive?: boolean;
 };
 
 export type MarketOffer = MarketCard & {
@@ -56,6 +58,13 @@ export type MarketOffer = MarketCard & {
   instantDelivery?: boolean;
   screenshots?: string[];
   raidRuns?: RaidRun[];
+  rankSlider?: {
+    ranks: string[];
+    apexRp: boolean;
+    rankStepPrices: Record<string, number>;
+    rpPricePerBlock?: number;
+    serviceType: string;
+  };
 };
 
 export type SellerProfile = {
@@ -82,6 +91,7 @@ export type SellerProfile = {
   followerCount: number;
   deliveryRate: number | null;
   responseLabel: string | null;
+  streamLive?: boolean;
 };
 
 export type SellerReview = {
@@ -283,7 +293,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   const cards: MarketCard[] = [];
   for (const listing of store.listings) {
     if (listing.paused) continue;
-    if (!supportsCategory(listing.gameSlug, "currency")) continue;
+    if (!supportsCategory(listing.gameSlug, "currency") || listing.gameSlug === "wow-classic-fresh" || listing.gameSlug === "season-of-discovery") continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
     const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
@@ -317,7 +327,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   }
   for (const listing of store.accountListings ?? []) {
     if (listing.paused) continue;
-    if (!supportsCategory(listing.gameSlug, "accounts")) continue;
+    if (!supportsCategory(listing.gameSlug, "accounts") || listing.gameSlug === "wow-classic-fresh" || listing.gameSlug === "season-of-discovery") continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     cards.push({
       id: listing.id,
@@ -351,7 +361,7 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   }
   for (const listing of store.coachingListings ?? []) {
     if (listing.paused) continue;
-    if (!supportsCategory(listing.gameSlug, "coaching")) continue;
+    if (!supportsCategory(listing.gameSlug, "coaching") || listing.gameSlug === "wow-classic-fresh" || listing.gameSlug === "season-of-discovery") continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     cards.push({
       id: listing.id,
@@ -383,10 +393,11 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
   }
   for (const listing of store.boostListings ?? []) {
     if (listing.paused) continue;
-    if (!supportsCategory(listing.gameSlug, "boosting")) continue;
+    if (!supportsCategory(listing.gameSlug, "boosting") || listing.gameSlug === "wow-classic-fresh" || listing.gameSlug === "season-of-discovery") continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const rank = listing.currentRank && listing.targetRank ? `${listing.currentRank} to ${listing.targetRank}` : "";
     const nextRun = nextRaidRun(listing.spec?.raidRuns);
+    const slider = rankTrackFor(listing.gameSlug, listing.service);
     cards.push({
       id: listing.id,
       kind: "boosting",
@@ -399,9 +410,10 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       service: listing.service,
       priceUsd: listing.priceUsd,
       priceAud: null,
-      priceFrom: false,
+      priceFrom: Boolean(slider && (listing.rankStepPrices || listing.spec?.rankStepPrices)),
       priceNote: null,
-      priceCaption: nextRun ? "from / run" : "total",
+      priceCaption: nextRun ? "from / run" : slider ? "from" : "total",
+      streamLive: Boolean(listing.streamEnabled || listing.spec?.streamEnabled),
       href: `/offers/boosting/${listing.id}`,
       createdAt: listing.createdAt,
       art: gameArt(listing.gameSlug),
@@ -571,6 +583,19 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
       raidRuns: (listing.spec?.raidRuns ?? []).filter((run) => run.openSlots > 0 && Date.parse(run.startUtc) > Date.now()),
       buy: "boosting",
       playMode: filledValue(listing.spec?.playMode),
+      streamLive: Boolean(listing.streamEnabled || listing.spec?.streamEnabled),
+      rankSlider: (() => {
+        const track = rankTrackFor(listing.gameSlug, listing.service);
+        const prices = listing.rankStepPrices ?? listing.spec?.rankStepPrices;
+        if (!track || !prices) return undefined;
+        return {
+          ranks: track.ranks,
+          apexRp: track.apexRp,
+          rankStepPrices: prices,
+          rpPricePerBlock: listing.rpPricePerBlock ?? listing.spec?.rpPricePerBlock,
+          serviceType: listing.service,
+        };
+      })(),
     };
   }
   return null;
@@ -648,6 +673,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
     const stats = profileStats(store, email);
     const sells = [...new Set(applications.filter((item) => item.status === "approved").map((item) => deskLabel[item.desk ?? "currency"]))];
     const offers = listingCards(store, undefined, presence).filter((item) => item.seller?.id === id);
+    const streamLive = offers.some((item) => item.streamLive);
     const slugs = [...new Set(offers.map((item) => item.gameSlug))];
     const joined = applications.map((item) => item.createdAt).filter(Boolean).sort()[0] ?? null;
     const fallbackBio = applications.map((item) => item.experience?.trim()).find((item) => item && !item.includes("@") && !/^seller signup\./i.test(item)) ?? null;
@@ -684,6 +710,7 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
       followerCount: 0,
       deliveryRate: paid.length > 0 ? delivered.length / paid.length : null,
       responseLabel: null,
+      streamLive,
       email,
     };
   });

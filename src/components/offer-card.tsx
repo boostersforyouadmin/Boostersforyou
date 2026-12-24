@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Price } from "@/components/price";
 import { SellerStatus } from "@/components/seller-status";
+import { WatchLivePill } from "@/components/watch-live";
 import type { MarketCard } from "@/lib/buyer-market";
 
 export function OfferCard({ offer }: { offer: MarketCard }) {
@@ -26,6 +27,7 @@ export function OfferCard({ offer }: { offer: MarketCard }) {
         <p className="text-xs text-[#8b98a5]">Site price</p>
       )}
       <h3 className="mt-3 text-sm font-bold leading-5 text-[#f8fafc]">{offer.title}</h3>
+      {offer.streamLive ? <div className="mt-2"><WatchLivePill /></div> : null}
       <div className="mt-2 flex flex-wrap gap-1">
         {offer.chips.map((chip) => (
           <span key={chip} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#c5ced6]">

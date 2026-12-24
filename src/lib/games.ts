@@ -422,7 +422,7 @@ export const games: Game[] = [
   },
   {
     slug: "overwatch-2",
-    name: "Overwatch 2",
+    name: "Overwatch",
     genre: "Hero shooter",
     blurb: "Role-queue ranks, placements, and win boosts towards Top 500.",
     ladder: "Bronze through Champion and Top 500, per role queue.",

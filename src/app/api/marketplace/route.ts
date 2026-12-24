@@ -174,6 +174,10 @@ export async function POST(request: Request) {
       screenshots: shots(body.screenshots),
       privateNote: text(body.privateNote),
       spec: spec(body.spec),
+      rankStepPrices: body.rankStepPrices && typeof body.rankStepPrices === "object" ? (body.rankStepPrices as Record<string, number>) : undefined,
+      rpPricePerBlock: body.rpPricePerBlock === undefined ? undefined : num(body.rpPricePerBlock),
+      streamEnabled: Boolean(body.streamEnabled),
+      streamBoosters: Array.isArray(body.streamBoosters) ? (body.streamBoosters as ListingSpec["streamBoosters"]) : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     await replaceRaidRuns(email, result.listing.gameSlug, result.listing.id, result.listing.spec?.raidRuns ?? []);
@@ -209,6 +213,11 @@ export async function POST(request: Request) {
       method: body.method,
       raidRunId: text(body.raidRunId) || undefined,
       amount: body.amount === undefined || body.amount === "" ? undefined : num(body.amount),
+      currentRank: text(body.currentRank) || undefined,
+      desiredRank: text(body.desiredRank) || undefined,
+      currentRp: body.currentRp === undefined || body.currentRp === "" ? undefined : num(body.currentRp),
+      desiredRp: body.desiredRp === undefined || body.desiredRp === "" ? undefined : num(body.desiredRp),
+      rankMode: body.rankMode === "rp" ? "rp" : body.rankMode === "rank" ? "rank" : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });

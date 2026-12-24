@@ -5,12 +5,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Coins, GraduationCap, Swords, UserRound } from "lucide-react";
 
+import { RankStepPrices } from "@/components/rank-step-prices";
 import { SchemaFields, categoryOf } from "@/components/schema-fields";
+import { StreamFields } from "@/components/stream-fields";
+import { WowGoldPicker } from "@/components/wow-gold-picker";
 import { games as siteGames, ladders } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { gamesForCategory, getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
+import { listingUsesRankSlider } from "@/lib/rank-ladders";
+import { startingRankPrice } from "@/lib/rank-price";
 import { realArt } from "@/lib/real-art";
+import type { StreamBooster } from "@/lib/stream-service";
+import { isWowGoldGame } from "@/lib/wow-gold";
 
 type Mode = "boost" | "account" | "currency" | "session";
 
@@ -92,6 +99,10 @@ export function NewListingForm() {
   const [tops, setTops] = useState({ account: false, boost: false, currency: false, session: false });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [rankStepPrices, setRankStepPrices] = useState<Record<string, number>>({});
+  const [rpPrice, setRpPrice] = useState("");
+  const [streamEnabled, setStreamEnabled] = useState(false);
+  const [streamBoosters, setStreamBoosters] = useState<StreamBooster[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -152,6 +163,10 @@ export function NewListingForm() {
         setDeliveryMode("manual");
         setPrivateNote(boost.privateNote ?? "");
         if (boost.spec) setSpec(boost.spec);
+        setRankStepPrices(boost.rankStepPrices ?? boost.spec?.rankStepPrices ?? {});
+        setRpPrice(boost.rpPricePerBlock || boost.spec?.rpPricePerBlock ? String(boost.rpPricePerBlock ?? boost.spec?.rpPricePerBlock) : "");
+        setStreamEnabled(Boolean(boost.streamEnabled ?? boost.spec?.streamEnabled));
+        setStreamBoosters(boost.spec?.streamBoosters ?? []);
       } else if (currency && row === currency) {
         setMode("currency");
         setGameSlug(currency.gameSlug);
@@ -251,7 +266,7 @@ export function NewListingForm() {
     setSending(true);
     setError("");
     const id = editing || undefined;
-    const place = spec.realm || spec.world || spec.server || spec.league || spec.ruleset || spec.region || spec.platform || "Global";
+    const place = spec.realm || spec.world || spec.server || spec.league || spec.ruleset || spec.region || spec.platform || ((mode === "boost" || mode === "account") ? "Any" : "Global");
     const allowedDelivery = getGameSchema(gameSlug)?.currency?.deliveryMethods ?? [];
     const delivery = (spec.highlights?.delivery ?? "").split(",").map((item) => item.trim()).filter((item) => allowedDelivery.includes(item)).join(", ");
     if (!gameSlug || !supportsCategory(gameSlug, categoryOf[mode])) {
@@ -259,9 +274,21 @@ export function NewListingForm() {
       setError("Choose a game for this category.");
       return;
     }
-    if (!(amount > 0) || amount > 100_000) {
+    const slider = mode === "boost" && listingUsesRankSlider(gameSlug, spec.serviceType || service);
+    const sliderStart = slider ? startingRankPrice(gameSlug, spec.serviceType || service, rankStepPrices, Number(rpPrice)) : null;
+    if (slider && !(sliderStart && sliderStart > 0)) {
+      setSending(false);
+      setError("Set a price for every rank step.");
+      return;
+    }
+    if (!slider && (!(amount > 0) || amount > 100_000)) {
       setSending(false);
       setError("Enter a price greater than $0 and up to $100,000.");
+      return;
+    }
+    if (mode === "currency" && isWowGoldGame(gameSlug) && !spec.realm) {
+      setSending(false);
+      setError("Choose a realm and faction for this gold listing.");
       return;
     }
     if (mode === "currency") {
@@ -291,7 +318,7 @@ export function NewListingForm() {
       mode === "currency"
         ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
         : mode === "boost"
-          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : amount, server: place, currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec }
+          ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : sliderStart ?? amount, server: place || "Any", currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec: { ...spec, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }
           : mode === "session"
             ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: "", spec }
             : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
@@ -384,7 +411,19 @@ export function NewListingForm() {
                 <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-white" />
               </label>
             ) : null}
+            {mode === "currency" && isWowGoldGame(gameSlug) ? (
+              <div className="mt-3">
+                <WowGoldPicker
+                  gameSlug={gameSlug}
+                  realm={spec.realm ?? ""}
+                  faction={spec.faction ?? "Alliance"}
+                  onRealm={(realm, region) => setSpec({ ...spec, realm, region: region || spec.region })}
+                  onFaction={(faction) => setSpec({ ...spec, faction })}
+                />
+              </div>
+            ) : null}
             <SchemaFields mode={mode} gameSlug={gameSlug} value={spec} onChange={setSpec} />
+            {mode === "boost" ? <StreamFields enabled={streamEnabled} boosters={streamBoosters} onEnabled={setStreamEnabled} onBoosters={setStreamBoosters} /> : null}
             <div className="mt-4">
               <p className="text-xs font-semibold text-[#8b98a5]">Photos (optional, up to 5)</p>
               <label
@@ -411,6 +450,9 @@ export function NewListingForm() {
 
           <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">3. Pricing & delivery</h2>
+            {mode === "boost" && listingUsesRankSlider(gameSlug, spec.serviceType || service) ? (
+              <RankStepPrices gameSlug={gameSlug} serviceType={spec.serviceType || service} prices={rankStepPrices} rpPrice={rpPrice} onPrices={setRankStepPrices} onRpPrice={setRpPrice} />
+            ) : (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : mode === "session" ? "Hourly price" : "Price"}
                 <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
@@ -424,6 +466,7 @@ export function NewListingForm() {
                 </label>
               ) : null}
             </div>
+            )}
             <p className="mt-3 text-sm font-semibold text-[#c4b5fd] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
             {mode === "boost" || mode === "session" ? (
               <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">{mode === "boost" ? "Start / completion time" : "Session window"}

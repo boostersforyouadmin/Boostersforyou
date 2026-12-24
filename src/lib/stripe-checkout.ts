@@ -98,6 +98,11 @@ export async function startListingCheckout(input: {
   tipUsd?: number;
   method?: unknown;
   raidRunId?: string;
+  currentRank?: string;
+  desiredRank?: string;
+  currentRp?: number;
+  desiredRp?: number;
+  rankMode?: "rank" | "rp";
 }) {
   const blocked = categoryGate(input.kind);
   if (blocked) return { ok: false as const, error: blocked };
@@ -114,7 +119,7 @@ export async function startListingCheckout(input: {
         ? await placeCoachingOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
         : input.kind === "accounts"
           ? await placeAccountOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
-          : await placeBoostOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, raidRunId: input.raidRunId, slots: input.amount });
+          : await placeBoostOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, raidRunId: input.raidRunId, slots: input.amount, currentRank: input.currentRank, desiredRank: input.desiredRank, currentRp: input.currentRp, desiredRp: input.desiredRp, rankMode: input.rankMode });
   if (!placed.ok) return placed;
   const order = placed.order;
   const quote = checkoutQuote(order.totalUsd, method, order.tipUsd ?? 0);

@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
-import { getGameSchema, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { getGameSchema, isAnyServer, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { listingUsesRankSlider } from "@/lib/rank-ladders";
+import { priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
+import { cleanStreamBoosters } from "@/lib/stream-service";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
 import { ACCOUNT_PAYOUT_HOLD_DAYS, AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
@@ -128,6 +131,9 @@ export type BoostListing = {
   screenshots?: string[];
   privateNote?: string;
   spec?: ListingSpec;
+  rankStepPrices?: Record<string, number>;
+  rpPricePerBlock?: number;
+  streamEnabled?: boolean;
   paused: boolean;
   createdAt: string;
 };
@@ -569,9 +575,17 @@ function uniqueRaidRuns<T extends { raidRuns?: { raidName: string; difficulty: s
   return { ...spec, raidRuns };
 }
 
-function cleanSpec<T extends { highlights?: Record<string, string>; realm?: string; realmType?: string } | undefined>(spec: T): T {
+function cleanSpec<T extends { highlights?: Record<string, string>; realm?: string; realmType?: string; server?: string; streamBoosters?: ListingSpec["streamBoosters"]; streamEnabled?: boolean } | undefined>(spec: T): T {
   if (spec?.realm && /^any(\s+server)?$/i.test(spec.realm.trim())) {
     spec = { ...spec, realm: "Any", realmType: "" };
+  }
+  if (spec?.server && /^any(\s+server)?$/i.test(spec.server.trim())) {
+    spec = { ...spec, server: "Any" };
+  }
+  if (spec?.streamEnabled) {
+    spec = { ...spec, streamBoosters: cleanStreamBoosters(spec.streamBoosters) };
+  } else if (spec) {
+    spec = { ...spec, streamEnabled: false, streamBoosters: [] };
   }
   if (!spec?.highlights) return spec;
   const highlights: Record<string, string> = {};
@@ -604,6 +618,9 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
   const allowedDelivery = getGameSchema(game.slug)?.currency?.deliveryMethods ?? [];
   const deliveryMethod = input.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => allowedDelivery.includes(item)).join(", ");
   if (!deliveryMethod) return { ok: false as const, error: "Choose at least one delivery method for this game." };
+  if (["world-of-warcraft", "wow-mists-of-pandaria", "wow-tbc-anniversary", "wow-classic-era", "wow-classic-hardcore", "wow-forever"].includes(game.slug) && input.server.trim().length < 2) {
+    return { ok: false as const, error: "Choose a realm and faction for this gold listing." };
+  }
   if (input.id) {
     const listing = store.listings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail);
     if (!listing) return { ok: false as const, error: "Listing not found." };
@@ -1240,8 +1257,8 @@ export async function saveAccountListing(
     if (!supportsCategory(input.gameSlug, "accounts")) return { ok: false as const, error: "This game does not sell accounts." };
     const title = input.title.trim();
     const description = (input.description ?? "").trim();
-    if (title.length < 3 || title.length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000 || !input.region.trim()) {
-      return { ok: false as const, error: "Add a game, title, region, and price." };
+    if (title.length < 3 || title.length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000) {
+      return { ok: false as const, error: "Add a game, title, and price." };
     }
     if (description.length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
     store.accountListings ??= [];
@@ -1255,14 +1272,14 @@ export async function saveAccountListing(
       gameSlug: input.gameSlug,
       title,
       rank: input.rank.trim() || "Unranked",
-      region: input.region.trim(),
+      region: input.region.trim() || "Global",
       priceUsd: input.priceUsd,
       skins: (input.skins ?? "").trim(),
       agents: (input.agents ?? "").trim(),
       description,
       screenshots: httpsShots(input.screenshots),
       platform: input.platform?.trim() ?? "",
-      server: input.server?.trim() ?? "",
+      server: input.server?.trim() || "Any",
       highlights: input.highlights?.trim() ?? "",
       stock: Math.max(1, Math.floor(input.stock || 1)),
       deliveryMode: input.deliveryMode === "instant" ? "instant" : "manual",
@@ -1331,7 +1348,7 @@ function ensureBoostingDesk(store: Store, email: string) {
 
 export async function saveBoostListing(
   email: string,
-  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string; description?: string; eta?: string; screenshots?: string[]; privateNote?: string; spec?: ListingSpec },
+  input: { id?: string; gameSlug: string; title: string; priceUsd: number; server: string; currentRank?: string; targetRank?: string; service: string; description?: string; eta?: string; screenshots?: string[]; privateNote?: string; spec?: ListingSpec; rankStepPrices?: Record<string, number>; rpPricePerBlock?: number; streamEnabled?: boolean; streamBoosters?: ListingSpec["streamBoosters"] },
 ) {
   return mutateStore((store) => {
     settle(store);
@@ -1339,30 +1356,46 @@ export async function saveBoostListing(
     if (!approvedSeller(store, sellerEmail)) return { ok: false as const, error: "Create a seller account before you list." };
     if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
     if (!supportsCategory(input.gameSlug, "boosting")) return { ok: false as const, error: "This game does not offer boosting." };
-    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000 || input.server.trim().length < 2 || input.service.trim().length < 2) {
-      return { ok: false as const, error: "Add a game, title, server, what you offer, and a price." };
+    const service = input.service.trim();
+    const rankPrices = input.rankStepPrices ?? input.spec?.rankStepPrices;
+    const rpPrice = input.rpPricePerBlock ?? input.spec?.rpPricePerBlock;
+    const usesSlider = listingUsesRankSlider(input.gameSlug, service);
+    if (usesSlider) {
+      const valid = validateRankPrices(input.gameSlug, service, rankPrices, rpPrice);
+      if (!valid.ok) return valid;
+    }
+    const startPrice = usesSlider ? startingRankPrice(input.gameSlug, service, rankPrices, rpPrice) : input.priceUsd;
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(Number(startPrice) > 0) || Number(startPrice) > 100_000 || service.length < 2) {
+      return { ok: false as const, error: "Add a game, title, what you offer, and a price." };
     }
     if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
+    const streamEnabled = Boolean(input.streamEnabled ?? input.spec?.streamEnabled);
+    const streamBoosters = streamEnabled ? cleanStreamBoosters(input.streamBoosters ?? input.spec?.streamBoosters) : [];
+    if (streamEnabled && streamBoosters.length === 0) return { ok: false as const, error: "Add at least one booster with a stream link and watch code." };
     const application = ensureBoostingDesk(store, sellerEmail);
     store.boostListings ??= [];
     const existing = input.id ? store.boostListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
     if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
+    const server = input.server.trim();
     const listing: BoostListing = {
       id: existing?.id ?? randomUUID(),
       sellerEmail,
       sellerName: application.name,
       gameSlug: input.gameSlug,
       title: input.title.trim(),
-      priceUsd: input.priceUsd,
-      server: input.server.trim(),
+      priceUsd: Number(startPrice),
+      server: !server || isAnyServer(server) ? "Any" : server,
       currentRank: input.currentRank?.trim() ?? "",
       targetRank: input.targetRank?.trim() ?? "",
-      service: input.service.trim(),
+      service,
       description: input.description?.trim() ?? "",
       eta: deliveryWindow(input.eta),
       screenshots: httpsShots(input.screenshots),
       privateNote: "",
-      spec: uniqueRaidRuns(cleanSpec(input.spec)),
+      spec: uniqueRaidRuns(cleanSpec({ ...(input.spec ?? {}), rankStepPrices: usesSlider ? rankPrices : undefined, rpPricePerBlock: usesSlider ? rpPrice : undefined, streamEnabled, streamBoosters })),
+      rankStepPrices: usesSlider ? rankPrices : undefined,
+      rpPricePerBlock: usesSlider ? rpPrice : undefined,
+      streamEnabled,
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
@@ -1409,7 +1442,7 @@ export async function getBoostOrder(id: string, viewerEmail: string) {
   });
 }
 
-export async function placeBoostOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number; raidRunId?: string; slots?: number }) {
+export async function placeBoostOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number; raidRunId?: string; slots?: number; currentRank?: string; desiredRank?: string; currentRp?: number; desiredRp?: number; rankMode?: "rank" | "rp" }) {
   return mutateStore((store) => {
     settle(store);
     const listing = (store.boostListings ?? []).find((item) => item.id === input.listingId && !item.paused);
@@ -1423,7 +1456,22 @@ export async function placeBoostOrder(input: { buyerEmail: string; buyerName: st
     const sales = sellerFeeRecord(store, listing.sellerEmail, "boosting");
     const keep = boostingKeep(sales.completedSales, sales.positiveRate);
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
-    const totalUsd = run ? Math.round(run.pricePerSlotUsd * slots * 100) / 100 : listing.priceUsd;
+    let totalUsd = run ? Math.round(run.pricePerSlotUsd * slots * 100) / 100 : listing.priceUsd;
+    if (!run && listingUsesRankSlider(listing.gameSlug, listing.service) && (listing.rankStepPrices || listing.spec?.rankStepPrices)) {
+      const priced = priceRankSelection({
+        gameSlug: listing.gameSlug,
+        serviceType: listing.service,
+        rankStepPrices: listing.rankStepPrices ?? listing.spec?.rankStepPrices,
+        rpPricePerBlock: listing.rpPricePerBlock ?? listing.spec?.rpPricePerBlock,
+        currentRank: input.currentRank,
+        desiredRank: input.desiredRank,
+        currentRp: input.currentRp,
+        desiredRp: input.desiredRp,
+        mode: input.rankMode,
+      });
+      if (!priced.ok) return priced;
+      totalUsd = priced.usd;
+    }
     const tipUsd = cleanTip(input.tipUsd);
     if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
     const netUsd = Math.round(totalUsd * keep * 100) / 100;
@@ -1440,8 +1488,8 @@ export async function placeBoostOrder(input: { buyerEmail: string; buyerName: st
       gameName: getGame(listing.gameSlug)?.name ?? listing.gameSlug,
       title: listing.title,
       server: listing.server,
-      currentRank: listing.currentRank,
-      targetRank: listing.targetRank,
+      currentRank: input.currentRank?.trim() || listing.currentRank,
+      targetRank: input.desiredRank?.trim() || listing.targetRank,
       service: listing.service,
       totalUsd,
       feeRate,

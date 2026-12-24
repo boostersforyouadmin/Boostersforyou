@@ -225,27 +225,6 @@ export const currencyListings: CurrencyListing[] = [
     source: "Divine orb rows were headings without prices. Placeholder per orb.",
   },
   {
-    slug: "season-of-discovery",
-    name: "Season of Discovery",
-    currency: "Gold",
-    art: "/art/covers/season-of-discovery.webp",
-    per: 1000,
-    perLabel: "1k",
-    amounts: goldAmounts,
-    delivery: ["Mail", "Trade"],
-    servers: [
-      { id: "crusader-strike", label: "Crusader Strike", rateUsd: 0.0079 * 1000 },
-      { id: "living-flame", label: "Living Flame", rateUsd: 0.0079 * 1000 },
-      { id: "wild-growth", label: "Wild Growth", rateUsd: 0.0079 * 1000 },
-    ],
-    factions: [
-      { id: "alliance", label: "Alliance", rateUsd: 0.0079 * 1000 },
-      { id: "horde", label: "Horde", rateUsd: 0.0087 * 1000 },
-    ],
-    placeholder: false,
-    source: "Overgear list price on SoD Gold, cheapest faction options. Sale prices ignored.",
-  },
-  {
     slug: "elder-scrolls-online",
     name: "The Elder Scrolls Online",
     currency: "Gold",

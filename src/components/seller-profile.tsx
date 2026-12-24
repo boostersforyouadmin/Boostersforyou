@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { GameOfferCard } from "@/components/game-offer-card";
+import { WatchLiveButton } from "@/components/watch-live";
 import { useAuth } from "@/lib/auth";
 import type { MarketCard, SellerProfile as SellerData } from "@/lib/buyer-market";
 import { sellerMessageHref } from "@/lib/message-link";
@@ -137,6 +138,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
                   Message
                 </Link>
               )}
+              {seller.streamLive ? <WatchLiveButton sellerId={seller.id} /> : null}
               {owner ? null : (
                 <button type="button" onClick={() => void toggleFollow()} className={`h-11 rounded-xl px-4 text-sm font-bold ${following ? "border border-[#c4b5fd] text-[#c4b5fd]" : "border border-white/15 text-[#f8fafc]"}`}>
                   {following ? "Following" : "Follow"}

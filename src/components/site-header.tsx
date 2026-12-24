@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, MessageCircle, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Menu, MessageCircle, Search, UserRound, X } from "lucide-react";
+import { CartOutlineIcon } from "@/components/header-icons";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -92,7 +93,7 @@ export function SiteHeader() {
             aria-label={count ? `Cart, ${count} items` : "Cart"}
             className="relative grid size-11 place-items-center rounded-xl text-white"
           >
-            <ShoppingBag className="size-5" />
+            <CartOutlineIcon className="size-5" />
             {count > 0 ? (
               <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-1 text-[0.65rem] font-bold text-[#ffffff]">
                 {count}

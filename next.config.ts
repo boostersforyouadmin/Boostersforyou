@@ -29,6 +29,20 @@ const nextConfig: NextConfig = {
     "/games/[slug]/[service]": ["./data/catalogues/**/*"],
     "/api/marketplace": ["./data/catalogues/**/*"],
   },
+  async redirects() {
+    return [
+      { source: "/games/wow-classic-fresh", destination: "/games", permanent: true },
+      { source: "/games/wow-classic-fresh/:path*", destination: "/games", permanent: true },
+      { source: "/games/season-of-discovery", destination: "/games", permanent: true },
+      { source: "/games/season-of-discovery/:path*", destination: "/games", permanent: true },
+      { source: "/accounts/wow-classic-fresh", destination: "/games", permanent: true },
+      { source: "/accounts/season-of-discovery", destination: "/games", permanent: true },
+      { source: "/currency/wow-classic-fresh", destination: "/games", permanent: true },
+      { source: "/currency/season-of-discovery", destination: "/games", permanent: true },
+      { source: "/coaching/wow-classic-fresh", destination: "/games", permanent: true },
+      { source: "/coaching/season-of-discovery", destination: "/games", permanent: true },
+    ];
+  },
   allowedDevOrigins: ["127.0.0.1"],
   devIndicators: false,
   turbopack: {

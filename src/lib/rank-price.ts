@@ -1,4 +1,4 @@
-import { APEX_RP_BLOCK, APEX_RP_MAX, APEX_RP_MIN, rankSteps, rankTrackFor, stepKey } from "./rank-ladders";
+import { APEX_RP_BLOCK, APEX_RP_MAX, APEX_RP_MIN, rankSteps, rankTrackFor, stepKey, tierLabel } from "./rank-ladders";
 
 export type RankPriceInput = {
   gameSlug: string;
@@ -13,8 +13,40 @@ export type RankPriceInput = {
   optionUsd?: number;
 };
 
+export type ListingRankPriceInput = {
+  gameSlug: string;
+  service?: string;
+  priceUsd: number;
+  currentRank?: string;
+  targetRank?: string;
+  rankStepPrices?: Record<string, number>;
+  spec?: { rankStepPrices?: Record<string, number>; currentRank?: string; targetRank?: string };
+};
+
 function money(value: number) {
   return Math.round(value * 100) / 100;
+}
+
+function rankIndex(ranks: string[], value: string | undefined) {
+  const text = (value ?? "").trim();
+  if (!text) return -1;
+  const exact = ranks.indexOf(text);
+  if (exact >= 0) return exact;
+  const lower = text.toLowerCase();
+  const insensitive = ranks.findIndex((rank) => rank.toLowerCase() === lower);
+  if (insensitive >= 0) return insensitive;
+  return ranks.findIndex((rank) => tierLabel(rank).toLowerCase() === lower);
+}
+
+function splitCents(totalCents: number, count: number) {
+  if (count <= 0) return [];
+  const base = Math.floor(totalCents / count);
+  let remainder = totalCents - base * count;
+  return Array.from({ length: count }, () => {
+    const extra = remainder > 0 ? 1 : 0;
+    if (remainder > 0) remainder -= 1;
+    return base + extra;
+  });
 }
 
 export function priceRankSelection(input: RankPriceInput): { ok: true; usd: number } | { ok: false; error: string } {
@@ -46,19 +78,46 @@ export function priceRankSelection(input: RankPriceInput): { ok: true; usd: numb
   return { ok: true, usd: money(total + extras) };
 }
 
-export function fallbackRankPrices(gameSlug: string, serviceType: string | undefined, priceUsd: number) {
+export function fallbackRankPrices(
+  gameSlug: string,
+  serviceType: string | undefined,
+  priceUsd: number,
+  currentRank?: string,
+  targetRank?: string,
+) {
   const track = rankTrackFor(gameSlug, serviceType);
   if (!track || !(priceUsd > 0)) return undefined;
   const steps = rankSteps(track.ranks);
   if (steps.length === 0) return undefined;
-  const each = money(priceUsd / steps.length);
-  return Object.fromEntries(steps.map((step) => [step.key, each]));
+
+  const from = rankIndex(track.ranks, currentRank);
+  const to = rankIndex(track.ranks, targetRank);
+  const matched = from >= 0 && to > from;
+  const rangeStart = matched ? from : 0;
+  const rangeCount = matched ? to - from : steps.length;
+  const totalCents = Math.max(rangeCount, Math.round(priceUsd * 100));
+  const rangeCents = splitCents(totalCents, rangeCount);
+  const outsideCents = Math.max(1, rangeCents[0] ?? 1);
+
+  return Object.fromEntries(
+    steps.map((step, index) => {
+      const inRange = index >= rangeStart && index < rangeStart + rangeCount;
+      const cents = inRange ? (rangeCents[index - rangeStart] ?? outsideCents) : outsideCents;
+      return [step.key, cents / 100];
+    }),
+  );
 }
 
-export function listingRankPrices(input: { gameSlug: string; service?: string; priceUsd: number; rankStepPrices?: Record<string, number>; spec?: { rankStepPrices?: Record<string, number> } }) {
+export function listingRankPrices(input: ListingRankPriceInput) {
   const saved = input.rankStepPrices ?? input.spec?.rankStepPrices;
   if (saved && Object.values(saved).some((value) => Number(value) > 0)) return saved;
-  return fallbackRankPrices(input.gameSlug, input.service, input.priceUsd);
+  return fallbackRankPrices(
+    input.gameSlug,
+    input.service,
+    input.priceUsd,
+    input.currentRank ?? input.spec?.currentRank,
+    input.targetRank ?? input.spec?.targetRank,
+  );
 }
 
 export function listingRpPrice(input: { rpPricePerBlock?: number; spec?: { rpPricePerBlock?: number }; priceUsd: number }) {

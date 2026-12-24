@@ -1,7 +1,7 @@
 import { boostingOf, getGameSchema, isRaidService } from "./game-schemas";
 
 export const APEX_RP_BLOCK = 100;
-export const APEX_RP_MIN = 10000;
+export const APEX_RP_MIN = 16000;
 export const APEX_RP_MAX = 50000;
 
 export type RankTrack = {

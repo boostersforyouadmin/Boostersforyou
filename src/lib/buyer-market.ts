@@ -5,7 +5,7 @@ import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
-import { gameMatchesQuery } from "@/lib/game-aliases";
+import { closestMatchingGame, gameMatchesQuery } from "@/lib/game-aliases";
 import { getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { rankTrackFor } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice } from "@/lib/rank-price";
@@ -742,9 +742,16 @@ export async function loadSellerProfile(id: string): Promise<SellerProfile | nul
 export type GameHit = { slug: string; name: string; thumb: string };
 export type SellerHit = { id: string; name: string; positiveLabel: string | null; completed: number; presence: PresenceStatus; lastSeenLabel: string | null };
 
+const featuredKindOrder: OfferKind[] = ["boosting", "accounts", "currency", "coaching"];
+
+function featuredListings(cards: MarketCard[], gameSlug: string) {
+  const ofGame = cards.filter((card) => card.gameSlug === gameSlug);
+  return featuredKindOrder.flatMap((kind) => ofGame.filter((card) => card.kind === kind)).slice(0, 2);
+}
+
 export async function searchMarket(query: string) {
   const needle = query.trim().toLowerCase();
-  if (!needle) return { games: [] as GameHit[], offers: [] as MarketCard[], sellers: [] as SellerHit[] };
+  if (!needle) return { games: [] as GameHit[], offers: [] as MarketCard[], featuredOffers: [] as MarketCard[], sellers: [] as SellerHit[] };
   const gameHits: GameHit[] = games
     .filter((game) => gameMatchesQuery(game, needle))
     .slice(0, 24)
@@ -756,14 +763,17 @@ export async function searchMarket(query: string) {
         thumb: art.hero?.path ?? art.logo?.path ?? `/art/${game.slug}.jpg`,
       };
     });
+  const closest = closestMatchingGame(gameHits, needle);
   const presence = await readSellerPresence();
   return withStore((store) => {
-    const offers = listingCards(store, undefined, presence)
+    const cards = listingCards(store, undefined, presence);
+    const offers = cards
       .filter((card) => {
         const hay = [card.title, card.gameName, card.seller?.name ?? "", card.service ?? "", ...card.chips].join(" ").toLowerCase();
         return hay.includes(needle);
       })
       .slice(0, 48);
+    const featuredOffers = closest ? featuredListings(cards, closest.slug) : offers.slice(0, 2);
     const sellers = new Map<string, SellerHit>();
     for (const application of store.applications) {
       if (application.status !== "approved" || !application.name.toLowerCase().includes(needle)) continue;
@@ -780,7 +790,7 @@ export async function searchMarket(query: string) {
         lastSeenLabel: seen.lastSeenLabel,
       });
     }
-    return { games: gameHits, offers, sellers: [...sellers.values()].slice(0, 24) };
+    return { games: gameHits, offers, featuredOffers, sellers: [...sellers.values()].slice(0, 24) };
   });
 }
 

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -24,6 +24,8 @@ const letters = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")].flat();
 
 export function HomeDirectory() {
   const params = useSearchParams();
+  const pathname = usePathname();
+  const showOfferBadges = pathname !== "/";
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [letter, setLetter] = useState("Popular");
   const [stats, setStats] = useState<Record<OfferKind, Record<string, GameStat>> | null>(null);
@@ -153,7 +155,7 @@ export function HomeDirectory() {
                   name={game.name}
                   href={`/games/${game.slug}`}
                   primary={gameCardLine(game.slug)}
-                  offerCount={offerCount(game.slug, stats)}
+                  offerCount={showOfferBadges ? offerCount(game.slug, stats) : 0}
                 />
               </li>
             ))}

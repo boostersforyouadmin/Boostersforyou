@@ -16,7 +16,17 @@ export function isWowGoldGame(slug: string) {
 export function wowGoldRealms(slug: string): Array<RealmInfo & { region: string }> {
   const schema = getGameSchema(slug);
   if (!schema?.realms) return [];
-  return Object.entries(schema.realms).flatMap(([region, realms]) => realms.map((realm) => ({ ...realm, region })));
+  const seen = new Set<string>();
+  const rows: Array<RealmInfo & { region: string }> = [];
+  for (const [region, realms] of Object.entries(schema.realms)) {
+    for (const realm of realms) {
+      const key = realm.name.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({ ...realm, region });
+    }
+  }
+  return rows;
 }
 
 export function wowGoldFactions(slug: string) {

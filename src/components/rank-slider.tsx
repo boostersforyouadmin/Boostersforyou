@@ -72,6 +72,7 @@ function Tab({ active, onClick, children }: { active: boolean; onClick: () => vo
 }
 
 function DivisionTrack({
+  gameSlug,
   ranks,
   currentIndex,
   desiredIndex,
@@ -95,8 +96,8 @@ function DivisionTrack({
   return (
     <div className="mt-4">
       <div className="grid grid-cols-2 gap-4">
-        <HandleReadout caption="Current rank" rank={current} />
-        <HandleReadout caption="Desired rank" rank={desired} align="right" />
+        <HandleReadout caption="Current rank" rank={current} gameSlug={gameSlug} />
+        <HandleReadout caption="Desired rank" rank={desired} gameSlug={gameSlug} align="right" />
       </div>
       <div className="relative mt-4 h-11">
         <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-white/15" />
@@ -134,7 +135,7 @@ function DivisionTrack({
   );
 }
 
-function RpTrack({ currentRp, desiredRp, onCurrentRp, onDesiredRp }: RankSliderProps) {
+function RpTrack({ gameSlug, currentRp, desiredRp, onCurrentRp, onDesiredRp }: RankSliderProps) {
   const min = APEX_RP_MIN;
   const max = APEX_RP_MAX;
   function moveCurrent(next: number) {
@@ -174,20 +175,36 @@ function RpTrack({ currentRp, desiredRp, onCurrentRp, onDesiredRp }: RankSliderP
         <input aria-label="Current RP" type="range" min={min} max={max} step={APEX_RP_BLOCK} value={currentRp} onChange={(event) => moveCurrent(Number(event.target.value))} className="rank-range absolute inset-0 w-full" />
         <input aria-label="Desired RP" type="range" min={min} max={max} step={APEX_RP_BLOCK} value={desiredRp} onChange={(event) => moveDesired(Number(event.target.value))} className="rank-range absolute inset-0 w-full" />
       </div>
-      <div className="mt-3 flex justify-between text-xs font-semibold text-[#f8fafc]">
-        <span>Master</span>
-        <span>Apex Predator</span>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="flex flex-col items-start gap-1">
+          <RankBadgeSlot size={60} label="Master" gameSlug={gameSlug} />
+          <span className="text-xs font-semibold text-[#f8fafc]">Master</span>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <RankBadgeSlot size={60} label="Apex Predator" gameSlug={gameSlug} />
+          <span className="text-xs font-semibold text-[#f8fafc]">Apex Predator</span>
+        </div>
       </div>
     </div>
   );
 }
 
-function HandleReadout({ caption, rank, align }: { caption: string; rank: string; align?: "right" }) {
+function HandleReadout({
+  caption,
+  rank,
+  gameSlug,
+  align,
+}: {
+  caption: string;
+  rank: string;
+  gameSlug: string;
+  align?: "right";
+}) {
   return (
     <div className={align === "right" ? "text-right" : ""}>
       <p className="text-xs font-semibold text-[#f8fafc]">{caption}</p>
       <div className={`mt-2 flex items-center gap-2 ${align === "right" ? "justify-end" : ""}`}>
-        <RankBadgeSlot size={60} label={rank} />
+        <RankBadgeSlot size={60} label={rank} gameSlug={gameSlug} />
         <p className="text-sm font-bold text-[#f8fafc]">{rank}</p>
       </div>
     </div>

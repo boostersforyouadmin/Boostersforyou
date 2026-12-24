@@ -3,16 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Clock, Search, TrendingUp, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { Price } from "@/components/price";
-import { SellerStatus } from "@/components/seller-status";
-import type { GameHit, MarketCard, SellerHit } from "@/lib/buyer-market";
+import type { GameHit } from "@/lib/buyer-market";
 import { games as catalogue } from "@/lib/catalog";
 import { gameMatchesQuery } from "@/lib/game-aliases";
 import { supportedCategories, type CategoryId } from "@/lib/game-schemas";
 import { realArt } from "@/lib/real-art";
+import {
+  clearRecentSearches,
+  getRecentSearchesServerSnapshot,
+  getRecentSearchesSnapshot,
+  rememberRecentSearch,
+  removeRecentSearch,
+  subscribeRecentSearches,
+} from "@/lib/recent-searches";
 
 const categoryPills: { id: CategoryId; label: string }[] = [
   { id: "boosting", label: "Boosting" },
@@ -21,27 +27,36 @@ const categoryPills: { id: CategoryId; label: string }[] = [
   { id: "coaching", label: "Coaching" },
 ];
 
-type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
+const popularSearches = ["path of exile 2", "wow forever", "valorant", "apex legends", "league of legends"];
 
 export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: boolean; onNavigate?: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [results, setResults] = useState<Results | null>(null);
+  const [results, setResults] = useState<GameHit[] | null>(null);
+  const recentJson = useSyncExternalStore(subscribeRecentSearches, getRecentSearchesSnapshot, getRecentSearchesServerSnapshot);
+  const recent = useMemo(() => JSON.parse(recentJson) as string[], [recentJson]);
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (query.trim().length < 1) {
-      setResults(null);
-      return;
-    }
+    const needle = query.trim();
+    if (!needle) return;
+    let cancelled = false;
     const handle = window.setTimeout(() => {
-      void fetch(`/api/market?q=${encodeURIComponent(query.trim())}`)
+      void fetch(`/api/market?q=${encodeURIComponent(needle)}`)
         .then((response) => response.json())
-        .then((body) => setResults({ games: body.games ?? [], offers: body.offers ?? [], sellers: body.sellers ?? [] }))
-        .catch(() => setResults({ games: [], offers: [], sellers: [] }));
+        .then((body) => {
+          if (!cancelled) setResults(body.games ?? []);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        });
     }, 180);
-    return () => window.clearTimeout(handle);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(handle);
+    };
   }, [query]);
 
   useEffect(() => {
@@ -52,16 +67,33 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
+  function remember(term: string) {
+    rememberRecentSearch(term);
+  }
+
+  function updateQuery(next: string) {
+    setQuery(next);
+    setOpen(true);
+    setResults(null);
+  }
+
   function go(href: string) {
     setOpen(false);
     onNavigate?.();
     router.push(href);
   }
 
-  function submit() {
-    const q = query.trim();
+  function submit(term = query) {
+    const q = term.trim();
     if (!q) return;
+    remember(q);
     go(`/search?q=${encodeURIComponent(q)}`);
+  }
+
+  function searchChip(term: string) {
+    updateQuery(term);
+    remember(term);
+    input.current?.focus();
   }
 
   const localGames = useMemo<GameHit[]>(() => {
@@ -75,97 +107,146 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
         return { slug: game.slug, name: game.name, thumb: art.hero?.path ?? art.logo?.path ?? `/art/${game.slug}.jpg` };
       });
   }, [query]);
-  const games = (results?.games.length ? results.games : localGames).slice(0, 4);
-  const offers = results?.offers.slice(0, 4) ?? [];
-  const sellers = results?.sellers.slice(0, 4) ?? [];
-  const empty = results && games.length + offers.length + sellers.length === 0;
+  const games = (results?.length ? results : localGames).slice(0, 4);
+  const typed = query.trim().length > 0;
+  const empty = typed && results !== null && games.length === 0;
 
   return (
-    <div ref={box} className="relative w-full">
+    <div ref={box} className="relative w-full font-sans">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#8b98a5]" aria-hidden="true" />
         <input
+          ref={input}
           value={query}
           autoFocus={autoFocus}
           onFocus={() => setOpen(true)}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-          }}
+          onChange={(event) => updateQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
               submit();
             }
+            if (event.key === "Escape") setOpen(false);
           }}
-          placeholder="Search games, offers, sellers…"
-          aria-label="Search games, offers, sellers"
+          placeholder="Search games…"
+          aria-label="Search games…"
           className="h-10 w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.045)] pr-3 pl-9 text-sm text-[#f8fafc] placeholder:text-[#8b98a5] focus:border-[#c4b5fd] focus:ring-2 focus:ring-[#c4b5fd] focus:outline-none"
         />
       </label>
-      {open && query.trim() ? (
-        <div className="absolute top-12 right-0 left-0 z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.14)] bg-[#111420] p-2 shadow-2xl">
-          {empty ? <p className="px-3 py-4 text-sm text-[#c5ced6]">No matches for “{query.trim()}”.</p> : null}
-          {games.length ? (
-            <Group title="Games">
-              {games.map((game) => {
-                const categories = categoryPills.filter((item) => supportedCategories(game.slug).includes(item.id));
-                return (
-                  <div key={game.slug} className="flex w-full flex-wrap items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5">
-                    <button type="button" onClick={() => go(`/games/${game.slug}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
-                        <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
-                      </span>
-                      <span className="truncate font-semibold text-[#f8fafc]">{game.name}</span>
-                    </button>
-                    {categories.length ? (
-                      <div className="flex flex-wrap items-center gap-1 sm:justify-end">
-                        {categories.map((category) => (
-                          <button
-                            key={category.id}
-                            type="button"
-                            onClick={() => go(`/games/${game.slug}?tab=${category.id}`)}
-                            className="rounded-full border border-white/15 bg-[#131624] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] hover:border-[rgba(139,92,246,0.55)] hover:bg-[rgba(139,92,246,0.18)] hover:text-[#ddd6fe]"
-                          >
-                            {category.label}
-                          </button>
-                        ))}
+      {open ? (
+        <div className="absolute top-12 right-0 left-0 z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.14)] bg-[#111420] p-3 shadow-2xl">
+          {typed ? (
+            <>
+              {empty ? <p className="px-3 py-4 text-sm text-[#c5ced6]">No matches for “{query.trim()}”.</p> : null}
+              {games.length ? (
+                <Group title="Games">
+                  {games.map((game) => {
+                    const categories = categoryPills.filter((item) => supportedCategories(game.slug).includes(item.id));
+                    return (
+                      <div key={game.slug} className="flex w-full flex-wrap items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            remember(query);
+                            go(`/games/${game.slug}`);
+                          }}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        >
+                          <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
+                            <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
+                          </span>
+                          <span className="truncate font-semibold text-[#f8fafc]">{game.name}</span>
+                        </button>
+                        {categories.length ? (
+                          <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                            {categories.map((category) => (
+                              <button
+                                key={category.id}
+                                type="button"
+                                onClick={() => {
+                                  remember(query);
+                                  go(`/games/${game.slug}?tab=${category.id}`);
+                                }}
+                                className="rounded-full border border-white/15 bg-[#131624] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] hover:border-[rgba(139,92,246,0.55)] hover:bg-[rgba(139,92,246,0.18)] hover:text-[#ddd6fe]"
+                              >
+                                {category.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
+                    );
+                  })}
+                </Group>
+              ) : null}
+              <Link
+                href={`/search?q=${encodeURIComponent(query.trim())}`}
+                onClick={() => {
+                  remember(query);
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                className="mt-1 block rounded-xl px-3 py-2 text-sm font-bold text-[#c4b5fd] hover:bg-white/5"
+              >
+                See all results
+              </Link>
+            </>
+          ) : (
+            <div className="space-y-4 px-1 py-1">
+              <section>
+                <div className="mb-2 flex items-center gap-2">
+                  <TrendingUp className="size-3.5 text-[#8b5cf6]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#c5ced6]">Popular searches</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {popularSearches.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => searchChip(term)}
+                      className="rounded-full bg-[linear-gradient(135deg,#4f46e5,#7c3aed)] px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              {recent.length ? (
+                <section>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="size-3.5 text-[#8b5cf6]" aria-hidden="true" />
+                      <p className="text-sm font-semibold text-[#c5ced6]">Recent searches</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => clearRecentSearches()}
+                      className="text-sm font-semibold text-[#c4b5fd] hover:text-[#ddd6fe]"
+                    >
+                      Clear all
+                    </button>
                   </div>
-                );
-              })}
-            </Group>
-          ) : null}
-          {offers.length ? (
-            <Group title="Offers">
-              {offers.map((offer) => (
-                <button key={`${offer.kind}-${offer.id}`} type="button" onClick={() => go(offer.href)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="block font-semibold text-[#f8fafc]">{offer.title}</span>
-                  <span className="block text-xs text-[#c5ced6]">
-                    {offer.gameName}
-                    {offer.seller ? ` · ${offer.seller.name}` : ""}
-                    {" · "}
-                    {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
-                  </span>
-                </button>
-              ))}
-            </Group>
-          ) : null}
-          {sellers.length ? (
-            <Group title="Sellers">
-              {sellers.map((seller) => (
-                <button key={seller.id} type="button" onClick={() => go(`/sellers/${seller.id}`)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="block font-semibold text-[#c4b5fd]">{seller.name}</span>
-                  <SellerStatus presence={seller.presence} lastSeenLabel={seller.lastSeenLabel} />
-                  <span className="block text-xs text-[#c5ced6]">{seller.positiveLabel ?? "No rating yet"}</span>
-                </button>
-              ))}
-            </Group>
-          ) : null}
-          <Link href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => { setOpen(false); onNavigate?.(); }} className="mt-1 block rounded-xl px-3 py-2 text-sm font-bold text-[#c4b5fd] hover:bg-white/5">
-            See all results
-          </Link>
+                  <div className="flex flex-wrap gap-2">
+                    {recent.map((term) => (
+                      <span key={term} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#1a1d2e] py-1 pr-1.5 pl-3 text-sm text-[#e2e8f0]">
+                        <button type="button" onClick={() => searchChip(term)} className="font-medium">
+                          {term}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${term}`}
+                          onClick={() => removeRecentSearch(term)}
+                          className="grid size-5 place-items-center rounded-full text-[#94a3b8] hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="size-3" aria-hidden="true" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          )}
         </div>
       ) : null}
     </div>

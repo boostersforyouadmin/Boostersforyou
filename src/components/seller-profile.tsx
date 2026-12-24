@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CheckCircle2, Clock3, MessageCircle, Package, Share2, Star, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import { GameOfferCard } from "@/components/game-offer-card";
-import { WatchBoosterLive, WatchLiveButton } from "@/components/watch-live";
+import { Price } from "@/components/price";
+import { WatchBoosterLive, WatchLiveButton, WatchLivePill } from "@/components/watch-live";
 import { useAuth } from "@/lib/auth";
 import type { MarketCard, SellerProfile as SellerData } from "@/lib/buyer-market";
 import { sellerMessageHref } from "@/lib/message-link";
@@ -61,6 +62,11 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
   const featured = seller.featuredListingIds.length
     ? offers.filter((offer) => seller.featuredListingIds.includes(offer.id))
     : offers.slice(0, 6);
+  const gallery = useMemo(() => {
+    const shots = [seller.showcaseUrl, ...offers.map((offer) => offer.art), ...seller.groups.map((group) => group.art)].filter((item): item is string => Boolean(item));
+    return [...new Set(shots)].slice(0, 4);
+  }, [offers, seller.groups, seller.showcaseUrl]);
+  const bannerArts = useMemo(() => [...new Set(seller.groups.map((group) => group.art).filter(Boolean))].slice(0, 6), [seller.groups]);
   const [tab, setTab] = useState<TabId>("overview");
   const watchHash = useSyncExternalStore(subscribeHash, watchHashOpen, () => false);
   const activeTab = tab === "overview" && watchHash ? "watch" : tab;
@@ -74,7 +80,8 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
   const online = seller.presence === "online";
   const positive = seller.positiveRate != null ? `${Math.round(seller.positiveRate * 100)}%` : "New";
   const delivery = seller.deliveryRate != null ? `${Math.round(seller.deliveryRate * 100)}%` : "—";
-  const games = seller.groups.map((group) => group.gameName);
+  const memberSince = seller.tenure ? seller.tenure.replace("On Boostersforyou since ", "Member since ") : null;
+  const presenceLabel = online ? "Online now" : seller.presence === "away" ? "Away" : seller.lastSeenLabel ? `Last seen ${seller.lastSeenLabel}` : "Offline";
 
   useEffect(() => {
     if (!user) return;
@@ -187,30 +194,44 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
 
   return (
     <article className="bg-transparent text-[#f8fafc]">
-      <div className="relative z-0 h-[240px] overflow-hidden sm:h-[260px]">
+      <div className="relative z-0 h-[220px] overflow-hidden sm:h-[260px]">
         {seller.bannerUrl ? (
           <Image src={seller.bannerUrl} alt="" fill sizes="100vw" className="object-cover" unoptimized />
+        ) : bannerArts.length === 1 ? (
+          <Image src={bannerArts[0]} alt="" fill sizes="100vw" className="object-cover" unoptimized />
+        ) : bannerArts.length > 1 ? (
+          <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${bannerArts.length}, minmax(0, 1fr))` }}>
+            {bannerArts.map((art) => (
+              <span key={art} className="relative min-h-full">
+                <Image src={art} alt="" fill sizes="20vw" className="object-cover" unoptimized />
+              </span>
+            ))}
+          </div>
         ) : (
           <div className="absolute inset-0 bg-[linear-gradient(135deg,#1b1938,#0b0d14_62%)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/45 to-[#0b0d14]/20" />
       </div>
 
-      <div className="site-shell relative z-10 -mt-16 pb-10">
-        <section className="relative z-10 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 sm:p-5">
+      <div className="site-shell relative z-10 -mt-20 pb-10">
+        <section className="relative z-10 rounded-[28px] border border-white/10 bg-[rgba(17,20,32,0.72)] p-4 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[rgba(255,255,255,0.045)] bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-xl font-extrabold text-[#ffffff] sm:size-24">
+              <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[rgba(255,255,255,0.08)] bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-xl font-extrabold text-[#ffffff] sm:size-24">
                 {seller.avatarUrl ? <Image src={seller.avatarUrl} alt="" fill sizes="96px" className="object-cover" unoptimized /> : seller.initials}
-                <span className={`absolute right-1 bottom-1 size-3.5 rounded-full border-2 border-[rgba(255,255,255,0.045)] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
+                <span className={`absolute right-1 bottom-1 size-3.5 rounded-full border-2 border-[#111420] ${online ? "bg-emerald-400" : seller.presence === "away" ? "bg-amber-400" : "bg-[#8b98a5]"}`} aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-extrabold text-[#f8fafc] sm:text-3xl">{seller.name}</h1>
-                  <span className="rounded-full bg-[rgba(139,92,246,0.14)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Verified</span>
+                  <span className="rounded-full bg-[rgba(139,92,246,0.18)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Verified</span>
                   {seller.completed >= 100 ? <span className="rounded-full border border-[#c4b5fd]/40 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Top seller</span> : <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c5ced6] uppercase">Seller</span>}
                 </div>
-                <p className="mt-2 text-sm text-[#c5ced6]">{online ? "Online now" : seller.presence === "away" ? "Away" : seller.lastSeenLabel ? `Last seen ${seller.lastSeenLabel}` : "Offline"}</p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#c5ced6]">
+                  <span>{presenceLabel}</span>
+                  {memberSince ? <span>· {memberSince}</span> : null}
+                  <span>· {followers} {followers === 1 ? "follower" : "followers"}</span>
+                </p>
                 {isOwner ? (
                   <Link href="/seller?view=storefront" className="mt-2 inline-block text-sm font-bold text-[#c4b5fd]">
                     Customize Profile
@@ -221,16 +242,19 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
             <div className="flex flex-wrap gap-2">
               <WatchLiveButton onClick={() => selectTab("watch")} />
               {isOwner ? null : (
-                <Link href={sellerMessageHref(seller.id)} className="inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
+                <Link href={sellerMessageHref(seller.id)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-[#ffffff]">
+                  <MessageCircle className="size-3.5" />
                   Message
                 </Link>
               )}
               {isOwner ? null : (
-                <button type="button" disabled={followBusy} onClick={() => void toggleFollow()} className={`h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-60 ${following ? "border border-[#c4b5fd] text-[#c4b5fd]" : "border border-white/15 text-[#f8fafc]"}`}>
+                <button type="button" disabled={followBusy} onClick={() => void toggleFollow()} className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold disabled:opacity-60 ${following ? "border border-[#c4b5fd] text-[#c4b5fd]" : "border border-white/15 text-[#f8fafc]"}`}>
+                  <UserPlus className="size-3.5" />
                   {following ? "Following" : "Follow"}
                 </button>
               )}
-              <button type="button" onClick={() => void shareProfile()} className="h-11 rounded-xl border border-white/15 px-4 text-sm font-bold text-[#f8fafc]">
+              <button type="button" onClick={() => void shareProfile()} className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1.5 rounded-full border border-white/15 px-4 text-sm font-bold text-[#f8fafc]">
+                <Share2 className="size-3.5" />
                 {shareStatus === "Copied ✓" ? "Copied ✓" : shareStatus === "Shared" ? "Shared" : "Share"}
               </button>
             </div>
@@ -245,50 +269,61 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
               {shareStatus === "Copied ✓" ? "Profile link copied." : shareStatus === "Shared" ? "Profile shared." : shareStatus}
             </p>
           ) : null}
-          <dl className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[rgba(255,255,255,0.06)] p-3 sm:grid-cols-4">
-            <Stat label="Positive rating" value={positive} />
-            <Stat label="Completed orders" value={String(seller.completed)} />
-            <Stat label="Delivery rate" value={delivery} />
-            <Stat label="Avg. response" value={seller.responseLabel ?? "—"} />
-          </dl>
         </section>
 
-        <div className="mt-4 flex flex-wrap gap-1 border-b border-white/10">
+        <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat icon={Star} label="Positive rating" value={positive} />
+          <Stat icon={Package} label="Completed orders" value={String(seller.completed)} />
+          <Stat icon={CheckCircle2} label="Delivery rate" value={delivery} />
+          <Stat icon={Clock3} label="Avg. response" value={seller.responseLabel ?? "—"} />
+        </dl>
+
+        <div className="mt-4 flex flex-wrap gap-2">
           {tabs.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => selectTab(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === id ? "border-[#c4b5fd] text-[#f8fafc]" : "border-transparent text-[#94a3b8]"}`}>
+            <button
+              key={id}
+              type="button"
+              onClick={() => selectTab(id)}
+              className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${activeTab === id ? "bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-white" : "text-[#94a3b8] hover:text-[#f8fafc]"}`}
+            >
               {label}
             </button>
           ))}
         </div>
 
         {activeTab === "overview" ? (
-          <div className="mt-5 grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-            <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
-              {seller.showcaseUrl ? (
-                <Image src={seller.showcaseUrl} alt="" fill sizes="360px" className="object-cover" unoptimized />
-              ) : (
-                <div className="grid h-full place-items-center bg-[#1b1938] p-6 text-center">
-                  <p className="text-sm font-bold text-[#f8fafc]">Boostersforyou storefront</p>
-                </div>
-              )}
-            </div>
+          <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)_minmax(220px,280px)]">
+            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
+              <div className="relative aspect-[4/5] bg-[#1b1938] sm:aspect-square lg:aspect-[4/5]">
+                {gallery[0] ? <Image src={gallery[0]} alt="" fill sizes="280px" className="object-cover" unoptimized /> : null}
+                <span className="absolute top-3 left-3 rounded-full bg-[rgba(11,13,20,0.72)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Store</span>
+                {gallery.length > 1 ? (
+                  <div className="absolute inset-x-3 bottom-3 grid grid-cols-3 gap-1.5">
+                    {gallery.slice(1, 4).map((art) => (
+                      <span key={art} className="relative aspect-square overflow-hidden rounded-lg border border-white/15">
+                        <Image src={art} alt="" fill sizes="80px" className="object-cover" unoptimized />
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+              <div className="p-4">
+                <p className="text-sm font-extrabold text-[#f8fafc]">{seller.name} storefront</p>
+                <p className="mt-1 text-xs text-[#94a3b8]">{offers.length} {offers.length === 1 ? "listing" : "listings"}</p>
+              </div>
+            </section>
             <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-5">
               <h2 className="text-lg font-extrabold text-[#f8fafc]">About</h2>
               <p className="mt-3 text-sm leading-6 text-[#c5ced6]">{seller.bio || "This seller has not added a public bio yet."}</p>
-              <h3 className="mt-4 text-sm font-bold text-[#f8fafc]">Supported games</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {games.length === 0 ? <p className="text-sm text-[#c5ced6]">No active games yet.</p> : games.map((game) => (
-                  <span key={game} className="rounded-full border border-white/10 px-2.5 py-1 text-xs font-semibold text-[#c5ced6]">{game}</span>
-                ))}
-              </div>
               <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-[#94a3b8]">
-                {seller.tenure ? <span>{seller.tenure.replace("On Boostersforyou since ", "Member since ")}</span> : null}
+                {memberSince ? <span>{memberSince}</span> : null}
                 <span>{followers} {followers === 1 ? "follower" : "followers"}</span>
                 {seller.languages.map((language) => (
                   <span key={language} className="rounded-full bg-[rgba(255,255,255,0.06)] px-2 py-0.5 font-semibold text-[#f8fafc]">{language}</span>
                 ))}
               </div>
             </section>
+            <SupportedGames groups={seller.groups} />
           </div>
         ) : null}
 
@@ -318,7 +353,10 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
 
         {activeTab === "overview" ? (
           <section className="mt-6">
-            <h2 className="text-xl font-extrabold text-[#f8fafc]">Featured listings</h2>
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-xl font-extrabold text-[#f8fafc]">Featured listings</h2>
+              <p className="text-xs font-semibold text-[#94a3b8]">{featured.length} {featured.length === 1 ? "listing" : "listings"}</p>
+            </div>
             <OfferGrid offers={featured} empty="No featured listings yet." />
           </section>
         ) : null}
@@ -327,24 +365,112 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
   );
 }
 
+function SupportedGames({ groups }: { groups: SellerData["groups"] }) {
+  return (
+    <aside className="self-start rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+      <h2 className="text-sm font-extrabold text-[#f8fafc]">
+        Supported games <span className="font-semibold text-[#94a3b8]">· {groups.length}</span>
+      </h2>
+      {groups.length === 0 ? (
+        <p className="mt-3 text-xs text-[#c5ced6]">No active games yet.</p>
+      ) : (
+        <ul className="mt-3 space-y-1">
+          {groups.map((group) => (
+            <li key={group.gameSlug}>
+              <Link href={`/games/${group.gameSlug}`} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-white/5">
+                <span className="relative size-5 shrink-0 overflow-hidden rounded-md bg-[#1b1938]">
+                  {group.logo ? <Image src={group.logo} alt="" fill sizes="20px" className="object-cover" unoptimized /> : null}
+                </span>
+                <span className="min-w-0 truncate text-xs font-semibold text-[#c5ced6]">{group.gameName}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </aside>
+  );
+}
+
 function OfferGrid({ offers, empty }: { offers: MarketCard[]; empty: string }) {
   if (offers.length === 0) return <p className="mt-4 rounded-xl bg-[rgba(255,255,255,0.045)] px-4 py-6 text-sm text-[#c5ced6]">{empty}</p>;
   return (
-    <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
       {offers.map((offer) => (
         <li key={`${offer.kind}-${offer.id}`}>
-          <GameOfferCard offer={offer} />
+          <SellerOfferCard offer={offer} />
         </li>
       ))}
     </ul>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function SellerOfferCard({ offer }: { offer: MarketCard }) {
+  const badge = (offer.service || offer.kind).replace(/[_-]+/g, " ");
+  const specs = (offer.specs ?? [])
+    .filter((spec) => spec.value.trim() && spec.value.trim() !== "—")
+    .slice(0, 4);
+  const seller = offer.seller;
   return (
-    <div>
-      <dd className="text-base font-extrabold text-[#f8fafc]">{value}</dd>
-      <dt className="text-[11px] text-[#94a3b8]">{label}</dt>
+    <article className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
+      <Link href={offer.href} className="relative block aspect-[16/9] bg-[#1b1938]">
+        {offer.art ? <Image src={offer.art} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" unoptimized /> : null}
+      </Link>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <span className="flex flex-wrap items-center gap-1">
+            <span className="rounded-full bg-[rgba(139,92,246,0.16)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">{badge}</span>
+            {offer.streamLive ? <WatchLivePill /> : null}
+          </span>
+          <p className="text-right">
+            <span className="block text-base font-extrabold text-[#f8fafc]">
+              {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
+            </span>
+            {offer.priceCaption ? <span className="block text-[10px] text-[#c4b5fd]">{offer.priceCaption}</span> : null}
+          </p>
+        </div>
+        <Link href={offer.href} className="mt-2 line-clamp-2 text-sm font-bold leading-5 text-[#f8fafc]">
+          {offer.title}
+        </Link>
+        {specs.length > 0 ? (
+          <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-[#c4b5fd]">
+            {specs.map((spec, index) => (
+              <span key={`${spec.label}-${spec.value}`}>
+                {index > 0 ? <span className="text-white/30"> · </span> : null}
+                {spec.value}
+              </span>
+            ))}
+          </p>
+        ) : null}
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+          {seller ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-[10px] font-bold text-white">
+                {seller.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate text-xs font-bold text-[#f8fafc]">{seller.name}</span>
+            </span>
+          ) : (
+            <span className="text-[11px] text-[#a5b4fc]">Listed price</span>
+          )}
+          <Link href={offer.href} className="inline-flex h-8 shrink-0 items-center rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-xs font-bold text-white">
+            View →
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Stat({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-4 py-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[rgba(139,92,246,0.16)] text-[#c4b5fd]">
+        <Icon className="size-4" />
+      </span>
+      <div>
+        <dd className="text-base font-extrabold text-[#f8fafc]">{value}</dd>
+        <dt className="text-[11px] text-[#94a3b8]">{label}</dt>
+      </div>
     </div>
   );
 }

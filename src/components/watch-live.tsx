@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Play } from "lucide-react";
+import { Lock, Play, Radio } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { SellerChat } from "@/components/seller-chat";
@@ -11,8 +11,9 @@ export function WatchLiveButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-11 items-center rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-white"
+      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-4 text-sm font-bold text-white"
     >
+      <Radio className="size-3.5" />
       Watch Booster Live
     </button>
   );

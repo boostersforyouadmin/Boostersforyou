@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!sellerId || code.length < 4) return Response.json({ error: "Enter the watch code." }, { status: 400 });
 
   const match = await withStore((store) => {
-    const listings = (store.boostListings ?? []).filter((listing) => !listing.paused && listing.spec?.streamEnabled && sellerPublicId(listing.sellerEmail) === sellerId);
+    const listings = (store.boostListings ?? []).filter((listing) => !listing.paused && (listing.streamEnabled || listing.spec?.streamEnabled) && sellerPublicId(listing.sellerEmail) === sellerId);
     const scoped = listingId ? listings.filter((listing) => listing.id === listingId) : listings;
     for (const listing of scoped) {
       for (const booster of listing.spec?.streamBoosters ?? []) {

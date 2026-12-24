@@ -21,7 +21,7 @@ const categoryPills: { id: CategoryId; label: string }[] = [
   { id: "coaching", label: "Coaching" },
 ];
 
-type Results = { games: GameHit[]; offers: MarketCard[]; sellers: SellerHit[] };
+type Results = { games: GameHit[]; offers: MarketCard[]; featuredOffers: MarketCard[]; sellers: SellerHit[] };
 
 export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: boolean; onNavigate?: () => void }) {
   const router = useRouter();
@@ -38,8 +38,8 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
     const handle = window.setTimeout(() => {
       void fetch(`/api/market?q=${encodeURIComponent(query.trim())}`)
         .then((response) => response.json())
-        .then((body) => setResults({ games: body.games ?? [], offers: body.offers ?? [], sellers: body.sellers ?? [] }))
-        .catch(() => setResults({ games: [], offers: [], sellers: [] }));
+        .then((body) => setResults({ games: body.games ?? [], offers: body.offers ?? [], featuredOffers: body.featuredOffers ?? [], sellers: body.sellers ?? [] }))
+        .catch(() => setResults({ games: [], offers: [], featuredOffers: [], sellers: [] }));
     }, 180);
     return () => window.clearTimeout(handle);
   }, [query]);
@@ -77,8 +77,9 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
   }, [query]);
   const games = (results?.games.length ? results.games : localGames).slice(0, 4);
   const offers = results?.offers.slice(0, 4) ?? [];
+  const featuredOffers = results?.featuredOffers.slice(0, 2) ?? [];
   const sellers = results?.sellers.slice(0, 4) ?? [];
-  const empty = results && games.length + offers.length + sellers.length === 0;
+  const empty = results && games.length + offers.length + featuredOffers.length + sellers.length === 0;
 
   return (
     <div ref={box} className="relative w-full">
@@ -111,15 +112,15 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
               {games.map((game) => {
                 const categories = categoryPills.filter((item) => supportedCategories(game.slug).includes(item.id));
                 return (
-                  <div key={game.slug} className="flex w-full flex-wrap items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5">
+                  <div key={game.slug} className="flex w-full items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5 md:flex-wrap">
                     <button type="button" onClick={() => go(`/games/${game.slug}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                       <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
                         <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
                       </span>
-                      <span className="truncate font-semibold text-[#f8fafc]">{game.name}</span>
+                      <span className="font-semibold break-words text-[#f8fafc] md:truncate">{game.name}</span>
                     </button>
                     {categories.length ? (
-                      <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                      <div className="hidden flex-wrap items-center gap-1 md:flex md:justify-end">
                         {categories.map((category) => (
                           <button
                             key={category.id}
@@ -138,19 +139,14 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
             </Group>
           ) : null}
           {offers.length ? (
-            <Group title="Offers">
-              {offers.map((offer) => (
-                <button key={`${offer.kind}-${offer.id}`} type="button" onClick={() => go(offer.href)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
-                  <span className="block font-semibold text-[#f8fafc]">{offer.title}</span>
-                  <span className="block text-xs text-[#c5ced6]">
-                    {offer.gameName}
-                    {offer.seller ? ` · ${offer.seller.name}` : ""}
-                    {" · "}
-                    {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
-                  </span>
-                </button>
-              ))}
-            </Group>
+            <div className="hidden md:block">
+              <OfferGroup offers={offers} onOpen={go} />
+            </div>
+          ) : null}
+          {featuredOffers.length ? (
+            <div className="md:hidden">
+              <OfferGroup offers={featuredOffers} onOpen={go} />
+            </div>
           ) : null}
           {sellers.length ? (
             <Group title="Sellers">
@@ -169,6 +165,24 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
         </div>
       ) : null}
     </div>
+  );
+}
+
+function OfferGroup({ offers, onOpen }: { offers: MarketCard[]; onOpen: (href: string) => void }) {
+  return (
+    <Group title="Offers">
+      {offers.map((offer) => (
+        <button key={`${offer.kind}-${offer.id}`} type="button" onClick={() => onOpen(offer.href)} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-white/5">
+          <span className="block font-semibold text-[#f8fafc]">{offer.title}</span>
+          <span className="block text-xs text-[#c5ced6]">
+            {offer.gameName}
+            {offer.seller ? ` · ${offer.seller.name}` : ""}
+            {" · "}
+            {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}
+          </span>
+        </button>
+      ))}
+    </Group>
   );
 }
 

@@ -72,3 +72,31 @@ export function gameMatchesQuery(game: { slug: string; name: string }, query: st
   const names = aliases[game.slug] ?? [];
   return names.some((alias) => alias === needle || (needle.length >= 3 && alias.startsWith(needle)));
 }
+
+/** Higher scores are closer matches. Catalogue order breaks ties. */
+export function gameMatchScore(game: { slug: string; name: string }, query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle || !gameMatchesQuery(game, needle)) return 0;
+  const name = game.name.toLowerCase();
+  const slug = game.slug.toLowerCase();
+  const slugWords = slug.replace(/-/g, " ");
+  const names = aliases[game.slug] ?? [];
+  if (name === needle || slug === needle || slugWords === needle) return 100;
+  if (name.startsWith(needle) || names.includes(needle)) return 80;
+  if (name.split(/\s+/).some((word) => word.startsWith(needle))) return 60;
+  if (name.includes(needle) || slug.includes(needle) || slugWords.includes(needle)) return 40;
+  return 20;
+}
+
+export function closestMatchingGame<T extends { slug: string; name: string }>(matched: T[], query: string) {
+  let best: T | null = null;
+  let bestScore = 0;
+  for (const game of matched) {
+    const score = gameMatchScore(game, query);
+    if (score > bestScore) {
+      best = game;
+      bestScore = score;
+    }
+  }
+  return best;
+}

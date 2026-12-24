@@ -7,6 +7,8 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { GameCard } from "@/components/game-card";
+import { HomeCoaching } from "@/components/home-coaching";
+import { HomeGrow } from "@/components/home-grow";
 import { HomeLower } from "@/components/home-lower";
 import type { GameStat, OfferKind } from "@/lib/buyer-market";
 import { gameMatchesQuery } from "@/lib/game-aliases";
@@ -174,6 +176,9 @@ export function HomeDirectory() {
           <li>Native Buyer–Seller Chat</li>
         </ul>
       </section>
+
+      <HomeCoaching />
+      <HomeGrow />
 
       <HomeLower />
     </div>

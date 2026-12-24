@@ -82,7 +82,7 @@ export function WatchBoosterLive({
         </div>
         <div className="relative mx-3 mb-3 min-h-[280px] overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d14] sm:min-h-[360px]">
           {embed ? (
-            <iframe title={`${boosterName} stream`} src={embed} className="aspect-video h-full min-h-[280px] w-full sm:min-h-[360px]" allow="fullscreen" allowFullScreen />
+            <iframe title={`${boosterName} stream`} src={embed} className="aspect-video h-full min-h-[280px] w-full sm:min-h-[360px]" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen />
           ) : (
             <div className="grid min-h-[280px] place-items-center bg-[radial-gradient(circle_at_top,#1b1938,transparent_55%),linear-gradient(180deg,#121526,#0b0d14)] p-4 sm:min-h-[360px]">
               <form onSubmit={(event) => void unlock(event)} className="w-full max-w-sm rounded-2xl border border-white/10 bg-[rgba(17,20,32,0.92)] p-5 text-center shadow-[0_20px_60px_rgba(0,0,0,0.35)]">

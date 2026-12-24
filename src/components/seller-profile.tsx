@@ -129,6 +129,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
   async function shareProfile() {
     const url = window.location.href.split("#")[0] ?? window.location.href;
     setShareStatus("");
+    setFollowNote("");
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: `${seller.name} · Boostersforyou`, text: `View ${seller.name} on Boostersforyou`, url });
@@ -234,12 +235,15 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
               </button>
             </div>
           </div>
-          {followNote || (shareStatus && shareStatus !== "Copied ✓" && shareStatus !== "Shared") ? (
+          {followNote ? (
             <p className={`mt-3 text-sm ${followNote.startsWith("Could not") || followNote.startsWith("You cannot") || followNote.startsWith("That seller") || followNote === "Sign in required." ? "text-[#fda4af]" : "text-[#c5ced6]"}`} role="status">
-              {followNote || shareStatus}
+              {followNote}
             </p>
-          ) : shareStatus === "Copied ✓" || shareStatus === "Shared" ? (
-            <p className="mt-3 text-sm text-[#c5ced6]" role="status">{shareStatus === "Copied ✓" ? "Profile link copied." : "Profile shared."}</p>
+          ) : null}
+          {shareStatus ? (
+            <p className="mt-3 text-sm text-[#c5ced6]" role="status">
+              {shareStatus === "Copied ✓" ? "Profile link copied." : shareStatus === "Shared" ? "Profile shared." : shareStatus}
+            </p>
           ) : null}
           <dl className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[rgba(255,255,255,0.06)] p-3 sm:grid-cols-4">
             <Stat label="Positive rating" value={positive} />
@@ -249,7 +253,7 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
           </dl>
         </section>
 
-        <div className="mt-4 flex gap-1 overflow-x-auto border-b border-white/10">
+        <div className="mt-4 flex flex-wrap gap-1 border-b border-white/10">
           {tabs.map(([id, label]) => (
             <button key={id} type="button" onClick={() => selectTab(id)} className={`h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === id ? "border-[#c4b5fd] text-[#f8fafc]" : "border-transparent text-[#94a3b8]"}`}>
               {label}

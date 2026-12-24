@@ -11,7 +11,7 @@ export const coachingGames: CoachingGame[] = [
   ["league-of-legends", "League of Legends"],
   ["valorant", "Valorant"],
   ["counter-strike-2", "Counter-Strike 2"],
-  ["overwatch-2", "Overwatch 2"],
+  ["overwatch-2", "Overwatch"],
   ["dota-2", "Dota 2"],
   ["apex-legends", "Apex Legends"],
   ["fortnite", "Fortnite"],

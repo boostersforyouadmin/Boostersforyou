@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { isWowGoldGame } from "@/lib/wow-gold";
 import {
   allowCustomServer,
   boostingOf,
@@ -97,11 +98,11 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           </select>
         </Field>
       ) : null}
-      {model === "realm" ? (
+      {model === "realm" && !(mode === "currency" && isWowGoldGame(gameSlug)) ? (
         <Field label="Realm">
           <input className={inputClass} value={realmQuery || (isAnyServer(value.realm) ? "Any" : value.realm) || ""} placeholder="Search realms" onChange={(event) => { setRealmQuery(event.target.value); patch({ realm: event.target.value, realmType: isAnyServer(event.target.value) ? "" : value.realmType }); }} />
           <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0d14]">
-            {!realmQuery || "any".includes(realmQuery.trim().toLowerCase()) || "any server".includes(realmQuery.trim().toLowerCase()) ? (
+            {(mode === "boost" || mode === "account") && (!realmQuery || "any".includes(realmQuery.trim().toLowerCase()) || "any server".includes(realmQuery.trim().toLowerCase())) ? (
               <li>
                 <button type="button" className="block w-full px-3 py-2 text-left text-sm font-semibold text-[#c4b5fd] hover:bg-white/5" onClick={() => { patch({ realm: "Any", realmType: "" }); setRealmQuery(""); }}>
                   Any
@@ -118,7 +119,7 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           </ul>
         </Field>
       ) : null}
-      {model === "realm" || model === "ruleset" ? (
+      {(model === "realm" || model === "ruleset") && !(mode === "currency" && isWowGoldGame(gameSlug)) ? (
         <Field label="Faction">
           <select className={inputClass} value={value.faction || "Alliance"} onChange={(event) => patch({ faction: event.target.value })}>
             {(schema.factions ?? ["Alliance", "Horde"]).map((item) => <option key={item}>{item}</option>)}
@@ -141,7 +142,8 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
             </select>
           </Field>
           <Field label="World">
-            <select className={inputClass} value={value.world || worldsFor(schema, value.dataCenter || dataCenterNames(schema)[0])[0]} onChange={(event) => patch({ world: event.target.value })}>
+            <select className={inputClass} value={value.world || (mode === "boost" || mode === "account" ? "Any" : worldsFor(schema, value.dataCenter || dataCenterNames(schema)[0])[0])} onChange={(event) => patch({ world: event.target.value })}>
+              {mode === "boost" || mode === "account" ? <option>Any</option> : null}
               {worldsFor(schema, value.dataCenter || dataCenterNames(schema)[0]).map((item) => <option key={item}>{item}</option>)}
             </select>
           </Field>
@@ -152,6 +154,9 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           <input className={inputClass} value={serverQuery || value.server || ""} placeholder="Search servers" onChange={(event) => { setServerQuery(event.target.value); patch({ server: event.target.value }); }} />
           {serverQuery ? (
             <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0d14]">
+              {(mode === "boost" || mode === "account") && (!serverQuery || "any".includes(serverQuery.trim().toLowerCase()) || "any server".includes(serverQuery.trim().toLowerCase())) ? (
+                <li><button type="button" className="block w-full px-3 py-2 text-left text-sm font-semibold text-[#c4b5fd] hover:bg-white/5" onClick={() => { patch({ server: "Any" }); setServerQuery(""); }}>Any</button></li>
+              ) : null}
               {serverHits.map((item) => (
                 <li key={item}><button type="button" className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-white/5" onClick={() => { patch({ server: item }); setServerQuery(""); }}>{item}</button></li>
               ))}
@@ -162,7 +167,8 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
       ) : null}
       {model === "league" ? (
         <Field label="League / mode">
-          <select className={inputClass} value={value.league || leaguesFor(schema)[0]} onChange={(event) => patch({ league: event.target.value })}>
+          <select className={inputClass} value={value.league || (mode === "boost" || mode === "account" ? "Any" : leaguesFor(schema)[0])} onChange={(event) => patch({ league: event.target.value })}>
+            {mode === "boost" || mode === "account" ? <option>Any</option> : null}
             {leaguesFor(schema).map((item) => <option key={item}>{item}</option>)}
           </select>
         </Field>
@@ -203,22 +209,6 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
             {boost.playModes.map((item) => <option key={item}>{item}</option>)}
           </select>
         </Field>
-      ) : null}
-      {mode === "boost" && boost?.ranks?.length ? (
-        <>
-          <Field label="Current rank">
-            <select className={inputClass} value={value.currentRank || ""} onChange={(event) => patch({ currentRank: event.target.value })}>
-              <option value="">Optional</option>
-              {boost.ranks.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </Field>
-          <Field label="Target rank">
-            <select className={inputClass} value={value.targetRank || ""} onChange={(event) => patch({ targetRank: event.target.value })}>
-              <option value="">Optional</option>
-              {boost.ranks.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </Field>
-        </>
       ) : null}
       {mode === "boost" && boost?.lootOptions?.length && isRaidService(serviceType) ? (
         <Field label="Loot">

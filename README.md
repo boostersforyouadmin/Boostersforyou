@@ -55,6 +55,6 @@ To ask for an email only while support is offline, use **AI Agent → Automate �
 
 ## Games
 
-Valorant, League of Legends, Counter-Strike 2, Marvel Rivals, Dota 2, Apex Legends, Call of Duty, World of Warcraft, Destiny 2, and Overwatch 2. Each title has its own page under `/games`.
+Valorant, League of Legends, Counter-Strike 2, Marvel Rivals, Dota 2, Apex Legends, Call of Duty, World of Warcraft, Destiny 2, and Overwatch. Each title has its own page under `/games`.
 
 Game cards and game-page heroes use official art in `public/art/real/<slug>-hero.jpg` and `public/art/real/<slug>-logo.png`. Sources are listed in `data/art-sources.json`. A missing hero falls back to `public/art/<slug>.jpg`. Each service picture is a 640×480 JPEG at `public/art/<game>/<service>.jpg`, and a missing file still falls back to generated artwork.

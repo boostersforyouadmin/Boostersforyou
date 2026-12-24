@@ -39,11 +39,16 @@ export type ListingSpec = {
   coachingFormat?: string;
   currencyUnit?: string;
   raidRuns?: RaidRun[];
+  rankStepPrices?: Record<string, number>;
+  rpPricePerBlock?: number;
+  streamEnabled?: boolean;
+  streamBoosters?: { id: string; name: string; platform: "twitch" | "kick" | "youtube"; url: string; watchCode: string }[];
 };
 
 type BoostingSchema = {
   serviceTypes?: string[];
   ranks?: string[] | null;
+  rankSystems?: Record<string, string[]>;
   playModes?: string[];
   lootOptions?: string[];
   raids?: string[];
@@ -186,24 +191,28 @@ export function defaultListingSpec(slug: string, mode: "boost" | "account" | "cu
   if (showPlatform(schema)) spec.platform = schema.platforms[0];
   if (showRegion(schema)) spec.region = schema.regions[0];
   const model = serverModelOf(schema);
+  const optionalServer = mode === "boost" || mode === "account";
   if (model === "realm" || model === "ruleset") spec.faction = schema.factions?.[0] ?? "Alliance";
+  if (optionalServer && (model === "realm" || model === "ruleset")) spec.realm = "Any";
   if (model === "ruleset" && schema.rulesets?.[0]) spec.ruleset = schema.rulesets[0];
   if (model === "dataCenter") {
     const dataCenter = dataCenterNames(schema)[0];
     if (dataCenter) {
       spec.dataCenter = dataCenter;
-      spec.world = worldsFor(schema, dataCenter)[0];
+      spec.world = optionalServer ? "Any" : worldsFor(schema, dataCenter)[0];
     }
   }
   if (model === "regionServer") {
     const group = serverGroups(schema)[0];
-    if (group?.servers[0]) spec.server = group.servers[0];
+    if (optionalServer) spec.server = "Any";
+    else if (group?.servers[0]) spec.server = group.servers[0];
     if (group?.region) spec.region = spec.region || group.region;
   }
   if (model === "league") {
     const league = leaguesFor(schema)[0];
-    if (league) spec.league = league;
+    if (league) spec.league = optionalServer ? "Any" : league;
   }
+  if (optionalServer && model === "none") spec.server = spec.server || "Any";
   const boost = boostingOf(schema);
   if (mode === "boost" && boost) {
     if (boost.serviceTypes?.[0]) spec.serviceType = boost.serviceTypes[0];

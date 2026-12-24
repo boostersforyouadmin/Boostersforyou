@@ -2,7 +2,7 @@ export type CartPriceRef =
   | { type: "example-account"; gameSlug: string; listingId: string }
   | { type: "configurator"; gameSlug: string; serviceSlug: string; current?: string; desired?: string; amount?: number; addons: string[] }
   | { type: "catalogue"; gameSlug: string; serviceSlug: string; choiceIds: string[] }
-  | { type: "offer"; kind: "boosting" | "accounts" | "currency" | "coaching"; listingId: string; amount?: number; raidRunId?: string };
+  | { type: "offer"; kind: "boosting" | "accounts" | "currency" | "coaching"; listingId: string; amount?: number; raidRunId?: string; currentRank?: string; desiredRank?: string; currentRp?: number; desiredRp?: number; rankMode?: "rank" | "rp" };
 
 export function isCartPriceRef(value: unknown): value is CartPriceRef {
   if (!value || typeof value !== "object") return false;

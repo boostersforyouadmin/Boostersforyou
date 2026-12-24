@@ -51,6 +51,11 @@ export async function POST(request: Request) {
     amount: body.amount === undefined ? undefined : num(body.amount),
     tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
     method: body.method,
+    currentRank: text(body.currentRank) || undefined,
+    desiredRank: text(body.desiredRank) || undefined,
+    currentRp: body.currentRp === undefined ? undefined : num(body.currentRp),
+    desiredRp: body.desiredRp === undefined ? undefined : num(body.desiredRp),
+    rankMode: body.rankMode === "rp" ? "rp" : body.rankMode === "rank" ? "rank" : undefined,
   });
   if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
   return Response.json({ url: result.url });

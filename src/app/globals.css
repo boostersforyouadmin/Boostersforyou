@@ -239,3 +239,27 @@
     z-index: 35 !important;
   }
 }
+
+.rank-range {
+  pointer-events: none;
+  appearance: none;
+  background: transparent;
+}
+.rank-range::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #8b5cf6;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+}
+.rank-range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #8b5cf6;
+}

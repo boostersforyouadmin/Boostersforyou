@@ -1,8 +1,8 @@
 {
   "researched": "2026-11-26",
   "note": "Games follow Overgear's public roster (homepage, sitemap footer, and llms.txt) as of November 2026. Service names, blurbs, and prices are original Boostersforyou examples, not copied listings.",
-  "gameCount": 72,
-  "serviceCount": 334,
+  "gameCount": 70,
+  "serviceCount": 322,
   "games": [
     {
       "slug": "world-of-warcraft",
@@ -344,119 +344,6 @@
       ]
     },
     {
-      "slug": "wow-classic-fresh",
-      "name": "WoW Classic Fresh",
-      "genre": "MMO",
-      "blurb": "WoW Classic Fresh services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.",
-      "services": [
-        {
-          "slug": "currency",
-          "category": "Currency",
-          "name": "Currency bundle",
-          "blurb": "A currency job for WoW Classic Fresh: currency bundle, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per bundle",
-          "exampleFromAud": 14,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Bundles",
-            "min": 1,
-            "max": 20
-          }
-        },
-        {
-          "slug": "levelling",
-          "category": "Levelling",
-          "name": "Level range",
-          "blurb": "A levelling job for WoW Classic Fresh: level range, played by hand and priced before it starts.",
-          "mode": "range",
-          "unit": "per 10 levels",
-          "exampleFromAud": 18,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Bands of 10 levels",
-            "min": 1,
-            "max": 12
-          }
-        },
-        {
-          "slug": "dungeons",
-          "category": "Dungeons",
-          "name": "Dungeon runs",
-          "blurb": "A dungeons job for WoW Classic Fresh: dungeon runs, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per run",
-          "exampleFromAud": 16,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Runs",
-            "min": 1,
-            "max": 12
-          }
-        },
-        {
-          "slug": "raids",
-          "category": "Raids",
-          "name": "Raid clear",
-          "blurb": "A raids job for WoW Classic Fresh: raid clear, played by hand and priced before it starts.",
-          "mode": "ranks",
-          "unit": "per difficulty step",
-          "exampleFromAud": 42,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "ladder": "raid"
-        },
-        {
-          "slug": "pvp",
-          "category": "PvP",
-          "name": "Rated PvP",
-          "blurb": "A pvp job for WoW Classic Fresh: rated pvp, played by hand and priced before it starts.",
-          "mode": "ranks",
-          "unit": "per bracket",
-          "exampleFromAud": 28,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "ladder": "pvp"
-        },
-        {
-          "slug": "coaching",
-          "category": "Coaching",
-          "name": "Coaching hour",
-          "blurb": "A coaching job for WoW Classic Fresh: coaching hour, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per hour",
-          "exampleFromAud": 35,
-          "addons": [
-            "notes",
-            "priority"
-          ],
-          "count": {
-            "label": "Hours",
-            "min": 1,
-            "max": 5
-          }
-        }
-      ]
-    },
-    {
       "slug": "wow-classic-era",
       "name": "WoW Classic Era",
       "genre": "MMO",
@@ -667,119 +554,6 @@
           "category": "Coaching",
           "name": "Coaching hour",
           "blurb": "A coaching job for WoW Classic Hardcore: coaching hour, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per hour",
-          "exampleFromAud": 35,
-          "addons": [
-            "notes",
-            "priority"
-          ],
-          "count": {
-            "label": "Hours",
-            "min": 1,
-            "max": 5
-          }
-        }
-      ]
-    },
-    {
-      "slug": "season-of-discovery",
-      "name": "Season of Discovery",
-      "genre": "MMO",
-      "blurb": "Season of Discovery services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.",
-      "services": [
-        {
-          "slug": "currency",
-          "category": "Currency",
-          "name": "Currency bundle",
-          "blurb": "A currency job for Season of Discovery: currency bundle, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per bundle",
-          "exampleFromAud": 14,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Bundles",
-            "min": 1,
-            "max": 20
-          }
-        },
-        {
-          "slug": "levelling",
-          "category": "Levelling",
-          "name": "Level range",
-          "blurb": "A levelling job for Season of Discovery: level range, played by hand and priced before it starts.",
-          "mode": "range",
-          "unit": "per 10 levels",
-          "exampleFromAud": 18,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Bands of 10 levels",
-            "min": 1,
-            "max": 12
-          }
-        },
-        {
-          "slug": "dungeons",
-          "category": "Dungeons",
-          "name": "Dungeon runs",
-          "blurb": "A dungeons job for Season of Discovery: dungeon runs, played by hand and priced before it starts.",
-          "mode": "count",
-          "unit": "per run",
-          "exampleFromAud": 16,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "count": {
-            "label": "Runs",
-            "min": 1,
-            "max": 12
-          }
-        },
-        {
-          "slug": "raids",
-          "category": "Raids",
-          "name": "Raid clear",
-          "blurb": "A raids job for Season of Discovery: raid clear, played by hand and priced before it starts.",
-          "mode": "ranks",
-          "unit": "per difficulty step",
-          "exampleFromAud": 42,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "ladder": "raid"
-        },
-        {
-          "slug": "pvp",
-          "category": "PvP",
-          "name": "Rated PvP",
-          "blurb": "A pvp job for Season of Discovery: rated pvp, played by hand and priced before it starts.",
-          "mode": "ranks",
-          "unit": "per bracket",
-          "exampleFromAud": 28,
-          "addons": [
-            "priority",
-            "offline",
-            "stream"
-          ],
-          "ladder": "pvp"
-        },
-        {
-          "slug": "coaching",
-          "category": "Coaching",
-          "name": "Coaching hour",
-          "blurb": "A coaching job for Season of Discovery: coaching hour, played by hand and priced before it starts.",
           "mode": "count",
           "unit": "per hour",
           "exampleFromAud": 35,
@@ -3604,15 +3378,15 @@
     },
     {
       "slug": "overwatch-2",
-      "name": "Overwatch 2",
+      "name": "Overwatch",
       "genre": "Shooter",
-      "blurb": "Overwatch 2 services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.",
+      "blurb": "Overwatch services on the Boostersforyou desk: progression, clears, and coaching, with sample prices.",
       "services": [
         {
           "slug": "rank-boost",
           "category": "Rank",
           "name": "Rank climb",
-          "blurb": "A rank job for Overwatch 2: rank climb, played by hand and priced before it starts.",
+          "blurb": "A rank job for Overwatch: rank climb, played by hand and priced before it starts.",
           "mode": "ranks",
           "unit": "per division",
           "exampleFromAud": 22,
@@ -3627,7 +3401,7 @@
           "slug": "placement-matches",
           "category": "Placements",
           "name": "Placement matches",
-          "blurb": "A placements job for Overwatch 2: placement matches, played by hand and priced before it starts.",
+          "blurb": "A placements job for Overwatch: placement matches, played by hand and priced before it starts.",
           "mode": "count",
           "unit": "per match",
           "exampleFromAud": 15,
@@ -3646,7 +3420,7 @@
           "slug": "win-boost",
           "category": "Wins",
           "name": "Win bundle",
-          "blurb": "A wins job for Overwatch 2: win bundle, played by hand and priced before it starts.",
+          "blurb": "A wins job for Overwatch: win bundle, played by hand and priced before it starts.",
           "mode": "count",
           "unit": "per win",
           "exampleFromAud": 12,
@@ -3665,7 +3439,7 @@
           "slug": "unlocks",
           "category": "Unlocks",
           "name": "Unlock grind",
-          "blurb": "A unlocks job for Overwatch 2: unlock grind, played by hand and priced before it starts.",
+          "blurb": "A unlocks job for Overwatch: unlock grind, played by hand and priced before it starts.",
           "mode": "count",
           "unit": "per item",
           "exampleFromAud": 18,
@@ -3684,7 +3458,7 @@
           "slug": "coaching",
           "category": "Coaching",
           "name": "Coaching hour",
-          "blurb": "A coaching job for Overwatch 2: coaching hour, played by hand and priced before it starts.",
+          "blurb": "A coaching job for Overwatch: coaching hour, played by hand and priced before it starts.",
           "mode": "count",
           "unit": "per hour",
           "exampleFromAud": 32,
@@ -6030,7 +5804,7 @@
         }
       ]
     },
-        {
+    {
       "slug": "marathon",
       "name": "Marathon",
       "genre": "Extraction",

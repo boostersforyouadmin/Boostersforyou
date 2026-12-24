@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
 import { Price } from "@/components/price";
+import { WatchLivePill } from "@/components/watch-live";
 import type { MarketCard } from "@/lib/buyer-market";
 
 export function GameOfferCard({ offer }: { offer: MarketCard }) {
@@ -18,7 +19,10 @@ export function GameOfferCard({ offer }: { offer: MarketCard }) {
   return (
     <article className="glass-card flex h-full min-h-[210px] flex-col p-4">
       <div className="flex items-start justify-between gap-2">
-        <span className="pill-soft px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">{badge}</span>
+        <span className="flex flex-wrap items-center gap-1">
+          <span className="pill-soft px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">{badge}</span>
+          {offer.streamLive ? <WatchLivePill /> : null}
+        </span>
         <p className="text-right">
           <span className="block text-base font-extrabold text-[#f8fafc]">
             {offer.priceUsd != null ? <Price usd={offer.priceUsd} /> : offer.priceAud != null ? <Price aud={offer.priceAud} /> : "Quote"}

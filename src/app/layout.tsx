@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Suspense } from "react";
 
 import { BottomNav } from "@/components/bottom-nav";
+import { CrispLauncher } from "@/components/crisp-launcher";
 import { CrispSection } from "@/components/crisp-chat";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={null}>
                 <BottomNav />
                 {crispId ? <CrispSection /> : null}
+                {crispId ? <CrispLauncher /> : null}
               </Suspense>
             </CartProvider>
           </AuthProvider>

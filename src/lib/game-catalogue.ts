@@ -94,7 +94,6 @@ const catalogueSlugs = [
   "wow-tbc-anniversary",
   "wow-classic-era",
   "wow-classic-hardcore",
-  "season-of-discovery",
   "active-matter",
   "albion-online",
   "apex-legends",

@@ -5,7 +5,7 @@ import { convertToUsd } from "@/lib/currency";
 import { getCurrency } from "@/lib/currency-market";
 import { fromPriceUsd, getCatalogueService, type OptionChoice } from "@/lib/game-catalogue";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
-import { priceRankSelection } from "@/lib/rank-price";
+import { listingRankPrices, listingRpPrice, priceRankSelection } from "@/lib/rank-price";
 import { withStore } from "@/lib/marketplace-store";
 
 export type PricedLine = { label: string; usd: number };
@@ -75,12 +75,12 @@ async function priceOne(item: CartPriceRef): Promise<{ ok: true; line: PricedLin
       const run = item.raidRunId ? listing.spec?.raidRuns?.find((row) => row.id === item.raidRunId) : undefined;
       const slots = run ? Math.floor(item.amount ?? 1) : 1;
       if (item.raidRunId && (!run || !Number.isInteger(slots) || slots < 1 || run.openSlots < slots || Date.parse(run.startUtc) <= Date.now())) return null;
-      if (!run && listingUsesRankSlider(listing.gameSlug, listing.service) && (listing.rankStepPrices || listing.spec?.rankStepPrices)) {
+      if (!run && listingUsesRankSlider(listing.gameSlug, listing.service)) {
         const priced = priceRankSelection({
           gameSlug: listing.gameSlug,
           serviceType: listing.service,
-          rankStepPrices: listing.rankStepPrices ?? listing.spec?.rankStepPrices,
-          rpPricePerBlock: listing.rpPricePerBlock ?? listing.spec?.rpPricePerBlock,
+          rankStepPrices: listingRankPrices(listing),
+          rpPricePerBlock: listingRpPrice(listing),
           currentRank: item.currentRank,
           desiredRank: item.desiredRank,
           currentRp: item.currentRp,

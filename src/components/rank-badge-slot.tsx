@@ -1,12 +1,28 @@
-/** Empty slot reserved for the owner's rank badge art. No placeholder pictures. */
-export function RankBadgeSlot({ size = 60, label }: { size?: 24 | 60; label: string }) {
+import Image from "next/image";
+
+import { rankBadgeSrc } from "@/lib/rank-badges";
+
+/** Rank badge art for the slider. Empty until that game's pictures are supplied. */
+export function RankBadgeSlot({
+  size = 60,
+  label,
+  gameSlug,
+}: {
+  size?: 24 | 60;
+  label: string;
+  gameSlug?: string;
+}) {
+  const src = rankBadgeSrc(gameSlug, label);
   return (
     <span
-      className="inline-block shrink-0"
+      className="inline-flex shrink-0 items-center justify-center bg-transparent"
       style={{ width: size, height: size }}
-      aria-hidden="true"
       title={label}
       data-rank-badge-slot={label}
-    />
+    >
+      {src ? (
+        <Image src={src} alt="" width={size} height={size} className="h-full w-full object-contain" />
+      ) : null}
+    </span>
   );
 }

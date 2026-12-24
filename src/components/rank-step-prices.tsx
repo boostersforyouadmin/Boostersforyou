@@ -28,7 +28,7 @@ export function RankStepPrices({
       <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
         {steps.map((step) => (
           <li key={step.key} className="flex items-center gap-2">
-            <RankBadgeSlot size={24} label={step.from} />
+            <RankBadgeSlot size={24} label={step.from} gameSlug={gameSlug} />
             <span className="min-w-0 flex-1 text-sm text-[#f8fafc]">
               {step.from} to {step.to}
             </span>

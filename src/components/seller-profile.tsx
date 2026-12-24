@@ -197,16 +197,8 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
       <div className="relative z-0 h-[220px] overflow-hidden sm:h-[260px]">
         {seller.bannerUrl ? (
           <Image src={seller.bannerUrl} alt="" fill sizes="100vw" className="object-cover" unoptimized />
-        ) : bannerArts.length === 1 ? (
+        ) : bannerArts[0] ? (
           <Image src={bannerArts[0]} alt="" fill sizes="100vw" className="object-cover" unoptimized />
-        ) : bannerArts.length > 1 ? (
-          <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${bannerArts.length}, minmax(0, 1fr))` }}>
-            {bannerArts.map((art) => (
-              <span key={art} className="relative min-h-full">
-                <Image src={art} alt="" fill sizes="20vw" className="object-cover" unoptimized />
-              </span>
-            ))}
-          </div>
         ) : (
           <div className="absolute inset-0 bg-[linear-gradient(135deg,#1b1938,#0b0d14_62%)]" />
         )}
@@ -292,9 +284,9 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
         </div>
 
         {activeTab === "overview" ? (
-          <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)_minmax(220px,280px)]">
+          <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)_minmax(220px,280px)]">
             <section className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
-              <div className="relative aspect-[4/5] bg-[#1b1938] sm:aspect-square lg:aspect-[4/5]">
+              <div className="relative aspect-square bg-[#1b1938]">
                 {gallery[0] ? <Image src={gallery[0]} alt="" fill sizes="280px" className="object-cover" unoptimized /> : null}
                 <span className="absolute top-3 left-3 rounded-full bg-[rgba(11,13,20,0.72)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#c4b5fd] uppercase">Store</span>
                 {gallery.length > 1 ? (

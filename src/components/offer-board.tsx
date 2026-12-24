@@ -314,7 +314,7 @@ function OfferBoardInner({
             </div>
           </div>
         ) : null}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-[18px] xl:grid-cols-4">
           {visible.slice(0, shown).map((offer) => (
             <GameOfferCard key={`${offer.kind}-${offer.id}`} offer={offer} />
           ))}

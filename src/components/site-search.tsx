@@ -155,10 +155,10 @@ export function SiteSearch({ autoFocus = false, onNavigate }: { autoFocus?: bool
                           <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
                             <Image src={game.thumb} alt="" fill sizes="40px" className="object-cover" />
                           </span>
-                          <span className="truncate font-semibold text-[#f8fafc]">{game.name}</span>
+                          <span className="font-semibold text-[#f8fafc] md:truncate">{game.name}</span>
                         </button>
                         {categories.length ? (
-                          <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                          <div className="hidden flex-wrap items-center gap-1 sm:justify-end md:flex">
                             {categories.map((category) => (
                               <button
                                 key={category.id}

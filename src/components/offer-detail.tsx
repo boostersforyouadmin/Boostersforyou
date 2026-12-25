@@ -2,8 +2,35 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  ChevronDown,
+  CircleCheck,
+  Clock,
+  Coins,
+  Flag,
+  Gamepad2,
+  Gift,
+  Globe,
+  Hash,
+  Languages,
+  Layers,
+  ListChecks,
+  ListOrdered,
+  MapPin,
+  Monitor,
+  Package,
+  ScrollText,
+  Server,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Swords,
+  Tag,
+  Trophy,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { Price } from "@/components/price";
@@ -105,7 +132,8 @@ function OfferView({ offer }: { offer: MarketOffer }) {
         <div className="space-y-4">
           {runs.length > 0 ? <RaidSchedule runs={runs} selectedId={selectedRun?.id ?? ""} onSelect={setRaidRunId} /> : null}
           {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
-          <DescriptionCard offer={offer} fields={fields} />
+          <DescriptionCard offer={offer} />
+          <IncludedFold offer={offer} fields={fields} />
           {offer.screenshots && offer.screenshots.length > 0 ? (
             <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
               <h2 className="text-sm font-bold text-[#f8fafc]">Screenshots</h2>
@@ -270,29 +298,47 @@ function FilterPill({ label, active, onClick }: { label: string; active: boolean
 }
 
 function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
+  const lastRowStart = fields.length - (fields.length % 2 === 0 ? 2 : 1);
   return (
-    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 sm:p-5">
       <h2 className="text-lg font-extrabold text-[#f8fafc]">Specifications</h2>
-      <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-        {fields.map((field) => (
-          <div key={`${field.label}-${field.value}`} className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2">
-            <dt className="text-[11px] font-bold tracking-wide text-[#94a3b8] uppercase">{field.label}</dt>
-            <dd className="mt-1 text-sm font-semibold text-[#f8fafc]">{field.value}</dd>
-          </div>
-        ))}
+      <dl className="mt-2 grid md:grid-cols-2 md:gap-x-10">
+        {fields.map((field, index) => {
+          const Icon = specIcon(field.label);
+          const lastOnPhone = index === fields.length - 1;
+          const lastOnDesktop = index >= lastRowStart;
+          return (
+            <div
+              key={`${field.label}-${field.value}`}
+              className={`flex items-center gap-3 py-3 ${lastOnPhone ? "" : "border-b border-white/10"} ${lastOnDesktop ? "md:border-b-0" : "md:border-b md:border-white/10"}`}
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[rgba(139,92,246,0.16)] text-[#c4b5fd]">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <dt className="min-w-0 flex-1 text-sm text-[#94a3b8]">{field.label}</dt>
+              <dd className="max-w-[58%] text-right text-sm font-bold text-[#f8fafc]">{field.value}</dd>
+            </div>
+          );
+        })}
       </dl>
     </section>
   );
 }
 
-function DescriptionCard({ offer, fields }: { offer: MarketOffer; fields: { label: string; value: string }[] }) {
-  const included = includedItems(offer, fields);
+function DescriptionCard({ offer }: { offer: MarketOffer }) {
   return (
     <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
       <h2 className="text-lg font-extrabold text-[#f8fafc]">Offer description</h2>
       <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#c5ced6]">{offer.detail}</p>
-      <h3 className="mt-4 text-sm font-bold text-[#f8fafc]">What&apos;s included</h3>
-      <ul className="mt-2 space-y-2">
+    </section>
+  );
+}
+
+function IncludedFold({ offer, fields }: { offer: MarketOffer; fields: { label: string; value: string }[] }) {
+  const included = includedItems(offer, fields);
+  return (
+    <OfferFold id="offer-included" icon={CircleCheck} title="What's included" hint={`${included.length} ${included.length === 1 ? "item" : "items"}`}>
+      <ul className="space-y-2">
         {included.map((item) => (
           <li key={item} className="flex gap-2 text-sm text-[#c5ced6]">
             <span className="mt-0.5 text-[#c4b5fd]" aria-hidden="true">
@@ -302,39 +348,98 @@ function DescriptionCard({ offer, fields }: { offer: MarketOffer; fields: { labe
           </li>
         ))}
       </ul>
-    </section>
+    </OfferFold>
   );
 }
 
 function HowItWorks({ kind }: { kind: MarketOffer["kind"] }) {
   const steps = howSteps(kind);
   return (
-    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
-      <h2 className="text-lg font-extrabold text-[#f8fafc]">How it works</h2>
-      <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+    <OfferFold id="offer-how-it-works" icon={ListOrdered} title="How it works" hint={`${steps.length} ${steps.length === 1 ? "step" : "steps"}`}>
+      <ol className="grid gap-4 md:grid-cols-3 md:gap-3">
         {steps.map((step, index) => (
-          <li key={step} className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-3">
+          <li key={step} className="md:rounded-xl md:bg-[rgba(255,255,255,0.04)] md:px-3 md:py-3">
             <p className="text-xs font-bold text-[#c4b5fd]">{index + 1}</p>
             <p className="mt-1 text-sm font-semibold text-[#f8fafc]">{step}</p>
           </li>
         ))}
       </ol>
-    </section>
+    </OfferFold>
   );
 }
 
 function ProtectionStrip({ kind }: { kind: MarketOffer["kind"] }) {
   const hold = kind === "accounts" ? "7-day payout hold after you confirm delivery" : "24-hour confirmation after delivery";
   return (
-    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
-      <h2 className="text-sm font-bold text-[#f8fafc]">Buyer protection</h2>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+    <OfferFold id="offer-buyer-protection" icon={ShieldCheck} title="Buyer protection" hint="Payment held until you confirm">
+      <ul className="grid gap-2 md:grid-cols-3">
         <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">Boostersforyou holds payment until the order is confirmed</li>
         <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">{hold}</li>
         <li className="rounded-xl bg-[rgba(255,255,255,0.04)] px-3 py-2 text-sm text-[#c5ced6]">24/7 support if something goes wrong</li>
       </ul>
+    </OfferFold>
+  );
+}
+
+function OfferFold({
+  id,
+  icon: Icon,
+  title,
+  hint,
+  children,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)]">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left"
+      >
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[rgba(139,92,246,0.16)] text-[#c4b5fd]">
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="text-sm font-bold text-[#f8fafc] sm:text-base">{title}</span>
+          <span className="ml-2 hidden text-xs text-[#94a3b8] md:inline">{hint}</span>
+        </span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 text-[#c5ced6]">
+          <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </span>
+      </button>
+      {open ? (
+        <div id={id} className="border-t border-white/10 px-4 py-4">
+          {children}
+        </div>
+      ) : null}
     </section>
   );
+}
+
+function specIcon(label: string): LucideIcon {
+  const key = label.trim().toLowerCase();
+  if (key === "server" || key === "realm" || key === "world") return key === "realm" ? MapPin : key === "world" ? Globe : Layers;
+  if (key === "service" || key === "format") return key === "format" ? UserRound : Tag;
+  if (key === "eta" || key === "availability" || key === "delivery") return key === "delivery" ? Package : Clock;
+  if (key === "region" || key === "data center") return key === "data center" ? Server : Globe;
+  if (key === "faction" || key === "ruleset") return key === "ruleset" ? ScrollText : Flag;
+  if (key === "play mode" || key === "platform") return key === "platform" ? Monitor : UserRound;
+  if (key === "loot") return Gift;
+  if (key.includes("rank") || key === "league") return Trophy;
+  if (key === "stock" || key === "minimum" || key === "unit") return key === "unit" ? Coins : Hash;
+  if (key === "game") return Gamepad2;
+  if (key === "language") return Languages;
+  if (key === "skins" || key === "agents" || key === "highlights") return Sparkles;
+  if (key.includes("raid") || key.includes("carry")) return Swords;
+  return ListChecks;
 }
 
 function TrustCard({ kind }: { kind: MarketOffer["kind"] }) {

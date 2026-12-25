@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { listingRankPrices, priceRankSelection } from "./rank-price.ts";
+import { APEX_RP_BLOCK, APEX_RP_MIN } from "./rank-ladders.ts";
+import { listingRankPrices, listingRpPrice, priceRankSelection } from "./rank-price.ts";
 
 function stepKey(from: string, to: string) {
   return `${from} → ${to}`;
@@ -34,11 +35,61 @@ test("desired rank cannot sit on or below current rank", () => {
   assert.equal(priceRank(["Iron 1", "Iron 2"], { "Iron 1 → Iron 2": 5 }, "Iron 2", "Iron 2"), null);
 });
 
-test("apex predator uses RP blocks of 100", () => {
-  const current = 10000;
-  const desired = 10300;
-  const blocks = Math.ceil((desired - current) / 100);
-  assert.equal(blocks * 2, 6);
+test("apex predator uses RP blocks of 100 from the Master floor", () => {
+  assert.equal(APEX_RP_MIN, 16000);
+  const priced = priceRankSelection({
+    gameSlug: "apex-legends",
+    serviceType: "Rank Boost",
+    rpPricePerBlock: 2,
+    currentRp: APEX_RP_MIN,
+    desiredRp: APEX_RP_MIN + 3 * APEX_RP_BLOCK,
+    mode: "rp",
+  });
+  assert.equal(priced.ok && priced.usd, 6);
+});
+
+test("apex Master to Predator rejects RP below 16000", () => {
+  const belowFloor = priceRankSelection({
+    gameSlug: "apex-legends",
+    serviceType: "Rank Boost",
+    rpPricePerBlock: 32,
+    currentRp: 10000,
+    desiredRp: 10100,
+    mode: "rp",
+  });
+  assert.equal(belowFloor.ok, false);
+  const justBelow = priceRankSelection({
+    gameSlug: "apex-legends",
+    serviceType: "Rank Boost",
+    rpPricePerBlock: 32,
+    currentRp: 15900,
+    desiredRp: 16000,
+    mode: "rp",
+  });
+  assert.equal(justBelow.ok, false);
+});
+
+test("default Master to Predator selection still charges one RP block", () => {
+  const perBlock = listingRpPrice({ rpPricePerBlock: 32, priceUsd: 32 });
+  const priced = priceRankSelection({
+    gameSlug: "apex-legends",
+    serviceType: "Rank Boost",
+    rpPricePerBlock: perBlock,
+    currentRp: APEX_RP_MIN,
+    desiredRp: APEX_RP_MIN + APEX_RP_BLOCK,
+    mode: "rp",
+  });
+  assert.equal(priced.ok && priced.usd, 32);
+  const fallback = listingRpPrice({ priceUsd: 32 });
+  const fallbackPrice = priceRankSelection({
+    gameSlug: "apex-legends",
+    serviceType: "Rank Boost",
+    rpPricePerBlock: fallback,
+    currentRp: APEX_RP_MIN,
+    desiredRp: APEX_RP_MIN + APEX_RP_BLOCK,
+    mode: "rp",
+  });
+  assert.equal(fallbackPrice.ok && fallbackPrice.usd, 32);
 });
 
 test("listings without saved step prices charge the listed price for the advertised range", () => {

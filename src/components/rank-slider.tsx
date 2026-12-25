@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { RankBadgeSlot } from "@/components/rank-badge-slot";
 import { APEX_RP_BLOCK, APEX_RP_MAX, APEX_RP_MIN, uniqueTiers } from "@/lib/rank-ladders";
@@ -138,11 +138,25 @@ function DivisionTrack({
 function RpTrack({ gameSlug, currentRp, desiredRp, onCurrentRp, onDesiredRp }: RankSliderProps) {
   const min = APEX_RP_MIN;
   const max = APEX_RP_MAX;
+  const [currentDraft, setCurrentDraft] = useState<string | null>(null);
+  const [desiredDraft, setDesiredDraft] = useState<string | null>(null);
+  function clampRp(value: number, fallback: number) {
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(value)));
+  }
   function moveCurrent(next: number) {
-    onCurrentRp(Math.min(next, desiredRp - APEX_RP_BLOCK));
+    onCurrentRp(Math.max(min, Math.min(clampRp(next, min), desiredRp - APEX_RP_BLOCK)));
   }
   function moveDesired(next: number) {
-    onDesiredRp(Math.max(next, currentRp + APEX_RP_BLOCK));
+    onDesiredRp(Math.max(clampRp(next, min + APEX_RP_BLOCK), currentRp + APEX_RP_BLOCK));
+  }
+  function commitCurrent() {
+    moveCurrent(Number(currentDraft) || min);
+    setCurrentDraft(null);
+  }
+  function commitDesired() {
+    moveDesired(Number(desiredDraft) || min + APEX_RP_BLOCK);
+    setDesiredDraft(null);
   }
   return (
     <div className="mt-4">
@@ -152,8 +166,12 @@ function RpTrack({ gameSlug, currentRp, desiredRp, onCurrentRp, onDesiredRp }: R
           <input
             className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white"
             inputMode="numeric"
-            value={currentRp}
-            onChange={(event) => moveCurrent(Number(event.target.value) || min)}
+            min={min}
+            max={max}
+            value={currentDraft ?? String(currentRp)}
+            onFocus={() => setCurrentDraft(String(currentRp))}
+            onChange={(event) => setCurrentDraft(event.target.value)}
+            onBlur={commitCurrent}
           />
         </label>
         <label className="text-xs font-semibold text-[#f8fafc]">
@@ -161,8 +179,12 @@ function RpTrack({ gameSlug, currentRp, desiredRp, onCurrentRp, onDesiredRp }: R
           <input
             className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white"
             inputMode="numeric"
-            value={desiredRp}
-            onChange={(event) => moveDesired(Number(event.target.value) || min + APEX_RP_BLOCK)}
+            min={min + APEX_RP_BLOCK}
+            max={max}
+            value={desiredDraft ?? String(desiredRp)}
+            onFocus={() => setDesiredDraft(String(desiredRp))}
+            onChange={(event) => setDesiredDraft(event.target.value)}
+            onBlur={commitDesired}
           />
         </label>
       </div>

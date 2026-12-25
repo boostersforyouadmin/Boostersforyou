@@ -6,6 +6,7 @@ import { Compass, MessageCircle, Search, Store, UserRound } from "lucide-react";
 
 import { UnreadBadge, useUnreadCount } from "@/components/unread-badge";
 import { useAuth } from "@/lib/auth";
+import { useHydrated } from "@/lib/hydrated";
 
 const items = [
   { id: "explore", label: "Explore", icon: Compass },
@@ -20,6 +21,10 @@ export function BottomNav() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const unread = useUnreadCount();
+  // Session state is unknown on the server (`ready` is false, so Profile points
+  // at /account). Auth can finish before this nav hydrates, which would otherwise
+  // make the first client render use /sign-in and mismatch the server HTML.
+  const hydrated = useHydrated();
 
   function focusSearch() {
     const input = [...document.querySelectorAll<HTMLInputElement>("[data-home-search]")].find((item) => item.offsetParent !== null);
@@ -67,7 +72,7 @@ export function BottomNav() {
                   {body}
                 </button>
               ) : (
-                <Link href={item.id === "explore" ? "/" : item.id === "sell" ? "/seller/new" : item.id === "messages" ? "/messages" : !ready || user ? "/account" : "/sign-in"} className={className}>
+                <Link href={item.id === "explore" ? "/" : item.id === "sell" ? "/seller/new" : item.id === "messages" ? "/messages" : !hydrated || !ready || user ? "/account" : "/sign-in"} className={className}>
                   {body}
                 </Link>
               )}

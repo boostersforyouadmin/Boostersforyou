@@ -3,6 +3,8 @@
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 
+import { useHydrated } from "@/lib/hydrated";
+
 const SCRIPT_SRC = "https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js";
 const REVIEW_URL = "https://www.trustpilot.com/review/boostersforyou.com";
 const DEFAULT_BUSINESS_UNIT_ID = "6b0c30cfecd1f56306682523";
@@ -16,8 +18,13 @@ export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
   const businessUnitId = process.env.NEXT_PUBLIC_TRUSTPILOT_BUSINESS_UNIT_ID?.trim() || DEFAULT_BUSINESS_UNIT_ID;
   const templateId = process.env.NEXT_PUBLIC_TRUSTPILOT_TEMPLATE_ID?.trim() || DEFAULT_TEMPLATE_ID;
   const ref = useRef<HTMLDivElement>(null);
+  // Trustpilot's bootstrap rewrites .trustpilot-widget nodes as soon as it runs.
+  // Keep that class off until this instance has hydrated so a widget still
+  // waiting on a Suspense boundary is not rewritten under React.
+  const hydrated = useHydrated();
 
   useEffect(() => {
+    if (!hydrated) return;
     function load() {
       const element = ref.current;
       const trustpilot = (window as TrustpilotWindow).Trustpilot;
@@ -27,7 +34,7 @@ export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
     load();
     window.addEventListener("trustpilot-loaded", load);
     return () => window.removeEventListener("trustpilot-loaded", load);
-  }, [businessUnitId, templateId]);
+  }, [businessUnitId, hydrated, templateId]);
 
   return (
     <div className={plain ? "w-full max-w-sm" : "w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"}>
@@ -38,7 +45,7 @@ export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
       />
       <div
         ref={ref}
-        className="trustpilot-widget"
+        className={hydrated ? "trustpilot-widget" : undefined}
         data-locale="en-US"
         data-template-id={templateId}
         data-businessunit-id={businessUnitId}

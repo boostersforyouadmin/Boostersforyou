@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 import { type CurrencyGame } from "@/lib/currency-market";
-import { buyerCurrencyPriceLabel } from "@/lib/game-schemas";
+import { buyerCurrencyPriceLabel, hasCurrencyTypeChoice } from "@/lib/game-schemas";
 
 type PublicListing = {
   id: string;
@@ -73,7 +73,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
   return (
     <article className="mx-auto w-full max-w-6xl px-4 pt-5 pb-24">
       <p className="text-xs font-semibold tracking-[0.18em] text-[#c4b5fd] uppercase">Currency · {game.name}</p>
-      <h1 className="mt-2 text-4xl font-extrabold text-white">{game.name} {game.currency}</h1>
+      <h1 className="mt-2 text-4xl font-extrabold text-white">{hasCurrencyTypeChoice(game.slug) ? `${game.name} currency` : `${game.name} ${game.currency}`}</h1>
       <p className="mt-3 max-w-2xl text-sm text-[#c5ced6]">Sellers set the price. Payment stays held until you confirm delivery, or it releases after 24 hours.</p>
       {listings === null ? <p className="mt-6 text-sm text-[#c5ced6]">Loading listings…</p> : null}
       {listings && listings.length === 0 ? (

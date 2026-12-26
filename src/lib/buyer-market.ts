@@ -6,7 +6,7 @@ import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-ca
 import { describePresence, type PresenceStatus } from "@/lib/marketplace-config";
 import { combinedSellerStats, sellerFeeRecord, withStore, type SellerDesk, type Store } from "@/lib/marketplace-store";
 import { gameMatchesQuery } from "@/lib/game-aliases";
-import { getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { buyerCurrencyPriceLabel, buyerCurrencyTitleUnit, buyerCurrencyUnitName, getGameSchema, isAnyServer, serverDisplay, specSummary, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { rankTrackFor } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice } from "@/lib/rank-price";
 import { dedupeOfferChips } from "@/lib/offer-chips";
@@ -304,13 +304,17 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
     const game = getCurrency(listing.gameSlug);
     const schemaCurrency = getGameSchema(listing.gameSlug)?.currency;
+    const fallbackUnit = game?.currency ?? schemaCurrency?.unitName ?? "units";
+    const fallbackPrice = schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit");
+    const titleUnit = buyerCurrencyTitleUnit(listing.gameSlug, listing.spec, fallbackUnit);
+    const priceLabel = buyerCurrencyPriceLabel(listing.gameSlug, listing.spec, fallbackPrice);
     const chips = dedupeOfferChips([serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType), listing.spec?.faction, listing.faction, listing.deliveryTime, ...specSummary(listing.spec)]);
     cards.push({
       id: listing.id,
       kind: "currency",
       gameSlug: listing.gameSlug,
       gameName: game?.name ?? gameName(listing.gameSlug),
-      title: game ? `${game.currency} · ${serverDisplay(listing.server) || "Any Server"}` : `${gameName(listing.gameSlug)} · ${serverDisplay(listing.server) || "Any Server"}`,
+      title: game ? `${titleUnit} · ${serverDisplay(listing.server) || "Any Server"}` : `${gameName(listing.gameSlug)} · ${serverDisplay(listing.server) || "Any Server"}`,
       chips,
       deliveries: deliveryParts(listing.deliveryTime, listing.deliveryMethod, listing.spec?.highlights?.delivery),
       server: serverDisplay(listing.server) || listing.server,
@@ -318,8 +322,8 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
       priceUsd: listing.rateUsd,
       priceAud: null,
       priceFrom: false,
-      priceNote: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
-      priceCaption: schemaCurrency?.unitLabel ?? (game ? `per ${game.perLabel}` : "per unit"),
+      priceNote: priceLabel,
+      priceCaption: priceLabel,
       href: `/offers/currency/${listing.id}`,
       specs: cardSpecs([
         ["SERVER", serverDisplay(listing.spec?.realm || listing.server, listing.spec?.realmType)],
@@ -510,7 +514,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         offerField("Delivery", `${deliveryMethod} · ${deliveryTime}`),
         offerField("Stock", String(listing.stock)),
         offerField("Minimum", String(listing.minOrder)),
-        offerField("Unit", game?.perLabel),
+        offerField("Unit", buyerCurrencyUnitName(listing.gameSlug, listing.spec, game?.perLabel ?? "unit")),
       ], listing.spec),
       screenshots: publicShots(listing.screenshots),
       buy: "currency",
@@ -518,7 +522,7 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         min: listing.minOrder,
         stock: listing.stock,
         per: game?.per ?? 1,
-        perLabel: game?.perLabel ?? "unit",
+        perLabel: buyerCurrencyUnitName(listing.gameSlug, listing.spec, game?.perLabel ?? "unit"),
       },
     };
   }

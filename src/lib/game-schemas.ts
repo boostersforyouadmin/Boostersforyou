@@ -38,6 +38,7 @@ export type ListingSpec = {
   highlights?: Record<string, string>;
   coachingFormat?: string;
   currencyUnit?: string;
+  currencyOther?: boolean;
   raidRuns?: RaidRun[];
   rankStepPrices?: Record<string, number>;
   rpPricePerBlock?: number;
@@ -73,6 +74,7 @@ export type GameSchema = {
   modes?: string[];
   gameModes?: string[];
   currency?: { unitName?: string; unitLabel?: string; deliveryMethods?: string[]; notes?: string };
+  currencyTypes?: string[];
   boosting?: BoostingSchema;
   accounts?: { highlightFields?: string[] };
   coaching?: { formats?: string[]; topics?: string[] };
@@ -172,6 +174,109 @@ export function currencyOf(schema: GameSchema | null) {
   return schema?.currency ?? null;
 }
 
+export const OTHER_CURRENCY_TYPE = "Other";
+export const OTHER_CURRENCY_LABEL = "Other (type your own currency)";
+
+export function currencyTypesFor(slug: string) {
+  return getGameSchema(slug)?.currencyTypes ?? [];
+}
+
+export function hasCurrencyTypeChoice(slug: string) {
+  return currencyTypesFor(slug).length > 1;
+}
+
+export function defaultCurrencyType(slug: string) {
+  return currencyTypesFor(slug)[0] ?? getGameSchema(slug)?.currency?.unitName ?? "";
+}
+
+export function isDefaultCurrencyUnit(slug: string, unit: string | null | undefined) {
+  const text = (unit ?? "").trim().toLowerCase();
+  if (!text) return false;
+  const schema = getGameSchema(slug);
+  const names = [
+    schema?.currency?.unitName,
+    schema?.currency?.unitLabel?.replace(/^per\s+/i, ""),
+    defaultCurrencyType(slug),
+    "divine orb",
+    "divine orbs",
+  ]
+    .filter((item): item is string => Boolean(item))
+    .map((item) => item.trim().toLowerCase());
+  return names.includes(text);
+}
+
+export function listedCurrencyType(slug: string, unit: string | null | undefined) {
+  const text = (unit ?? "").trim();
+  if (!text) return "";
+  const match = currencyTypesFor(slug).find((item) => item.toLowerCase() === text.toLowerCase());
+  if (match) return match;
+  if (isDefaultCurrencyUnit(slug, text)) return defaultCurrencyType(slug);
+  return "";
+}
+
+export function cleanCurrencyName(value: string | null | undefined) {
+  return (value ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+
+export function chosenCurrencyUnit(slug: string, spec?: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null) {
+  if (!hasCurrencyTypeChoice(slug)) return "";
+  if (spec?.currencyOther) return cleanCurrencyName(spec.currencyUnit);
+  const listed = listedCurrencyType(slug, spec?.currencyUnit);
+  if (listed) return listed;
+  return cleanCurrencyName(spec?.currencyUnit);
+}
+
+export function listingHasChosenCurrency(slug: string, spec?: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null) {
+  return Boolean(chosenCurrencyUnit(slug, spec));
+}
+
+export function sellerCurrencyPriceLabel(slug: string, spec?: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null) {
+  if (!hasCurrencyTypeChoice(slug)) return getGameSchema(slug)?.currency?.unitLabel ?? "Price per unit";
+  if (spec?.currencyOther && !cleanCurrencyName(spec.currencyUnit)) return "per currency unit";
+  const unit = chosenCurrencyUnit(slug, spec) || defaultCurrencyType(slug);
+  return `per ${unit}`;
+}
+
+export function buyerCurrencyPriceLabel(slug: string, spec: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null | undefined, fallback: string) {
+  const chosen = chosenCurrencyUnit(slug, spec);
+  if (!chosen || isDefaultCurrencyUnit(slug, chosen)) return fallback;
+  return `per ${chosen}`;
+}
+
+export function buyerCurrencyTitleUnit(slug: string, spec: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null | undefined, fallback: string) {
+  const chosen = chosenCurrencyUnit(slug, spec);
+  if (!chosen || isDefaultCurrencyUnit(slug, chosen)) return fallback;
+  return chosen;
+}
+
+export function buyerCurrencyUnitName(slug: string, spec: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null | undefined, fallback: string) {
+  const chosen = chosenCurrencyUnit(slug, spec);
+  if (!chosen) return fallback;
+  if (isDefaultCurrencyUnit(slug, chosen)) return fallback;
+  return chosen;
+}
+
+export function listingCurrencySaveError(slug: string, spec?: Pick<ListingSpec, "currencyUnit" | "currencyOther"> | null) {
+  if (!hasCurrencyTypeChoice(slug)) return "";
+  if (spec?.currencyOther) {
+    return cleanCurrencyName(spec.currencyUnit) ? "" : "Type the currency name.";
+  }
+  const unit = chosenCurrencyUnit(slug, spec) || defaultCurrencyType(slug);
+  if (!unit) return "Choose a currency type.";
+  if (!listedCurrencyType(slug, unit) && !isDefaultCurrencyUnit(slug, unit)) return "Choose a currency type, or pick Other and type its name.";
+  return "";
+}
+
+export function normalizeListingCurrency(slug: string, spec: ListingSpec | undefined): ListingSpec | undefined {
+  if (!spec || !hasCurrencyTypeChoice(slug)) return spec;
+  if (spec.currencyOther) {
+    const name = cleanCurrencyName(spec.currencyUnit);
+    return { ...spec, currencyOther: true, currencyUnit: name };
+  }
+  const listed = listedCurrencyType(slug, spec.currencyUnit) || defaultCurrencyType(slug);
+  return { ...spec, currencyOther: false, currencyUnit: listed };
+}
+
 export function boostingOf(schema: GameSchema | null) {
   return schema?.boosting ?? null;
 }
@@ -220,7 +325,8 @@ export function defaultListingSpec(slug: string, mode: "boost" | "account" | "cu
     if (boost.lootOptions?.[0] && isRaidService(spec.serviceType ?? "")) spec.lootOption = boost.lootOptions[0];
   }
   if (mode === "currency" && schema.currency?.deliveryMethods?.[0]) {
-    spec.currencyUnit = schema.currency.unitName;
+    spec.currencyUnit = hasCurrencyTypeChoice(slug) ? defaultCurrencyType(slug) : schema.currency.unitName;
+    spec.currencyOther = false;
     spec.highlights = { delivery: schema.currency.deliveryMethods[0] };
   }
   if (mode === "session" && schema.coaching?.formats?.[0]) spec.coachingFormat = schema.coaching.formats[0];

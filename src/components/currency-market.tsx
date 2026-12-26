@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Price } from "@/components/price";
 import { useAuth } from "@/lib/auth";
 import { type CurrencyGame } from "@/lib/currency-market";
+import { buyerCurrencyPriceLabel } from "@/lib/game-schemas";
 
 type PublicListing = {
   id: string;
@@ -19,6 +20,8 @@ type PublicListing = {
   minOrder: number;
   deliveryMethod: string;
   deliveryTime: string;
+  currencyUnit?: string;
+  currencyOther?: boolean;
   completedSales: number;
   positiveRate: number;
 };
@@ -88,7 +91,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
                   <th className="px-3 py-3">Rating</th>
                   <th className="px-3 py-3">Server</th>
                   <th className="px-3 py-3">Faction</th>
-                  <th className="px-3 py-3">Price per {game.perLabel}</th>
+                  <th className="px-3 py-3">Price</th>
                   <th className="px-3 py-3">Stock</th>
                   <th className="px-3 py-3">Delivery</th>
                   <th className="px-3 py-3" />
@@ -101,7 +104,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
                     <td className="px-3 py-3 text-[#c4b5fd]">{rating(listing)}</td>
                     <td className="px-3 py-3">{listing.server}</td>
                     <td className="px-3 py-3">{listing.faction || "—"}</td>
-                    <td className="px-3 py-3"><Price usd={listing.rateUsd} /></td>
+                    <td className="px-3 py-3"><Price usd={listing.rateUsd} /> <span className="text-[#8b98a5]">{buyerCurrencyPriceLabel(listing.gameSlug, listing, `per ${game.perLabel}`)}</span></td>
                     <td className="px-3 py-3">{formatAmount(listing.stock)}</td>
                     <td className="px-3 py-3">{listing.deliveryMethod} · {listing.deliveryTime}</td>
                     <td className="px-3 py-3"><button type="button" onClick={() => openBuy(listing)} className="h-9 cursor-pointer rounded-lg bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-3 text-sm font-bold text-[#ffffff]">Buy</button></td>
@@ -116,7 +119,7 @@ export function CurrencyListings({ game }: { game: CurrencyGame }) {
                 <div className="flex justify-between"><span className="font-bold">{listing.sellerName}</span><span className="text-[#c4b5fd]">{rating(listing)}</span></div>
                 <p className="mt-1 text-sm text-[#c5ced6]">{listing.server}{listing.faction ? ` · ${listing.faction}` : ""}</p>
                 <p className="mt-1 text-sm">Stock {formatAmount(listing.stock)} · {listing.deliveryMethod} · {listing.deliveryTime}</p>
-                <p className="mt-2 font-bold"><Price usd={listing.rateUsd} /> per {game.perLabel}</p>
+                <p className="mt-2 font-bold"><Price usd={listing.rateUsd} /> {buyerCurrencyPriceLabel(listing.gameSlug, listing, `per ${game.perLabel}`)}</p>
                 <button type="button" onClick={() => openBuy(listing)} className="mt-3 h-11 w-full cursor-pointer rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] text-sm font-bold text-[#ffffff]">Buy</button>
               </li>
             ))}

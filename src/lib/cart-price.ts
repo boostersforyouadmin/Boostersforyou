@@ -3,6 +3,7 @@ import { examplePrice, getOffer } from "@/lib/catalog";
 import { isCartPriceRef, type CartPriceRef } from "@/lib/cart-ref";
 import { convertToUsd } from "@/lib/currency";
 import { getCurrency } from "@/lib/currency-market";
+import { buyerCurrencyUnitName } from "@/lib/game-schemas";
 import { fromPriceUsd, getCatalogueService, type OptionChoice } from "@/lib/game-catalogue";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice, priceRankSelection } from "@/lib/rank-price";
@@ -98,7 +99,8 @@ async function priceOne(item: CartPriceRef): Promise<{ ok: true; line: PricedLin
     const amount = item.amount ?? listing.minOrder;
     if (!(amount >= listing.minOrder) || amount > listing.stock) return null;
     const per = game?.per ?? 1;
-    return { label: `${game?.name ?? listing.gameSlug} currency`, usd: (amount / per) * listing.rateUsd };
+    const unit = buyerCurrencyUnitName(listing.gameSlug, listing.spec, game?.currency ?? "currency");
+    return { label: `${game?.name ?? listing.gameSlug} ${unit}`, usd: (amount / per) * listing.rateUsd };
   });
   if (!priced || !(priced.usd > 0)) return { ok: false, error: "That offer is not available." };
   return { ok: true, line: { label: priced.label, usd: money(priced.usd) } };

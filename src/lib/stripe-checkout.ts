@@ -103,6 +103,10 @@ export async function startListingCheckout(input: {
   currentRp?: number;
   desiredRp?: number;
   rankMode?: "rank" | "rp";
+  optionId?: string;
+  quantity?: number;
+  preferredTime?: string;
+  answers?: Record<string, string>;
 }) {
   const blocked = categoryGate(input.kind);
   if (blocked) return { ok: false as const, error: blocked };
@@ -116,7 +120,7 @@ export async function startListingCheckout(input: {
     input.kind === "currency"
       ? await placeCurrencyOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, amount: input.amount ?? 0, tipUsd: input.tipUsd })
       : input.kind === "coaching"
-        ? await placeCoachingOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
+        ? await placeCoachingOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, optionId: input.optionId, quantity: input.quantity, preferredTime: input.preferredTime, answers: input.answers })
         : input.kind === "accounts"
           ? await placeAccountOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd })
           : await placeBoostOrder({ buyerEmail: input.buyerEmail, buyerName: input.buyerName, listingId: input.listingId, tipUsd: input.tipUsd, raidRunId: input.raidRunId, slots: input.amount, currentRank: input.currentRank, desiredRank: input.desiredRank, currentRp: input.currentRp, desiredRp: input.desiredRp, rankMode: input.rankMode });

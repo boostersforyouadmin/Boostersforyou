@@ -17,6 +17,10 @@ type Order = {
   tipUsd?: number;
   netUsd?: number;
   payment?: { label: string };
+  optionName?: string;
+  quantity?: number;
+  preferredTime?: string;
+  answers?: Record<string, string>;
 };
 
 export function CoachingOrderView({ id }: { id: string }) {
@@ -44,6 +48,13 @@ export function CoachingOrderView({ id }: { id: string }) {
         <p className="mt-1 text-sm text-[#c5ced6]">You keep the tip in full. It clears on the same schedule as the session.</p>
       ) : null}
       <p className="mt-2 text-sm text-[#c5ced6]">{order.payment?.label ?? "Payment is held until you confirm the session."}</p>
+      {order.optionName ? <p className="mt-2 text-sm text-[#c5ced6]">Option: {order.optionName}{order.quantity && order.quantity > 1 ? ` × ${order.quantity}` : ""}</p> : null}
+      {order.preferredTime ? <p className="mt-1 text-sm text-[#c5ced6]">Preferred time: {order.preferredTime}</p> : null}
+      {order.answers && Object.keys(order.answers).length > 0 ? (
+        <ul className="mt-3 space-y-1 text-sm text-[#c5ced6]">
+          {Object.entries(order.answers).map(([id, value]) => <li key={id}>{value}</li>)}
+        </ul>
+      ) : null}
       {error ? <p className="mt-2 text-sm text-amber-300">{error}</p> : null}
       {user && order.buyerEmail === user.email && order.status !== "disputed" && !(order.tipUsd && order.tipUsd > 0) ? (
         <form className="mt-4" onSubmit={(event) => {

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --import ./scripts/register-ts-ext.mjs --test src/lib/marketplace-config.test.ts src/lib/rank-price.test.ts src/lib/rank-badges.test.ts src/lib/recent-searches.test.ts"
+    "test": "node --experimental-strip-types --import ./scripts/register-ts-ext.mjs --test src/lib/marketplace-config.test.ts src/lib/rank-price.test.ts src/lib/rank-badges.test.ts src/lib/recent-searches.test.ts src/lib/coaching-listing.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

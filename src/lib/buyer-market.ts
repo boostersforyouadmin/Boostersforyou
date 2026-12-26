@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { coachingView } from "@/lib/coaching-listing";
 import { games, getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
 import { catalogueServices, fromPriceUsd, getGameCatalogue } from "@/lib/game-catalogue";
@@ -58,6 +59,7 @@ export type MarketOffer = MarketCard & {
   playMode?: string | null;
   instantDelivery?: boolean;
   screenshots?: string[];
+  coaching?: ReturnType<typeof coachingView> & { sellerId: string | null };
   raidRuns?: RaidRun[];
   rankSlider?: {
     ranks: string[];
@@ -370,32 +372,34 @@ function listingCards(store: Store, gameSlug?: string, presence: Map<string, str
     if (listing.paused) continue;
     if (!supportsCategory(listing.gameSlug, "coaching") || listing.gameSlug === "wow-classic-fresh" || listing.gameSlug === "season-of-discovery") continue;
     if (gameSlug && listing.gameSlug !== gameSlug) continue;
+    const view = coachingView(listing);
+    const cover = view.media.find((item) => item.kind === "photo")?.url;
     cards.push({
       id: listing.id,
       kind: "coaching",
       gameSlug: listing.gameSlug,
       gameName: gameName(listing.gameSlug),
       title: listing.title,
-      chips: dedupeOfferChips(["Coaching", listing.region, listing.language, listing.rank, ...specSummary(listing.spec)]),
+      chips: dedupeOfferChips(["Coaching", view.whereCoach || listing.region, view.languages[0] || listing.language, view.highlights[0] || listing.rank, ...view.styles.slice(0, 2), ...specSummary(listing.spec)]),
       deliveries: deliveryParts(listing.availability),
       server: null,
       service: "Coaching",
-      priceUsd: listing.priceUsd,
+      priceUsd: view.fromPriceUsd,
       priceAud: null,
-      priceFrom: false,
-      priceNote: "per session",
-      priceCaption: "per session",
+      priceFrom: view.priceFrom,
+      priceNote: view.priceFrom ? "from" : "per session",
+      priceCaption: view.priceFrom ? "from" : "per session",
       href: `/offers/coaching/${listing.id}`,
       specs: cardSpecs([
-        ["REGION", listing.region || listing.spec?.region],
-        ["LANGUAGE", listing.language],
-        ["RANK", listing.rank],
-        ["FORMAT", listing.spec?.coachingFormat || "Live session"],
+        ["WHERE", view.whereCoach || listing.region || listing.spec?.region],
+        ["LANGUAGE", view.languages.join(", ") || listing.language],
+        ["HIGHLIGHT", view.highlights[0] || listing.rank],
+        ["STYLE", view.styles[0] || listing.spec?.coachingFormat || "Live session"],
         ["START", listing.availability],
       ]),
       seller: sellerOf(store, listing.sellerEmail, listing.sellerName, presence),
       createdAt: listing.createdAt,
-      art: gameArt(listing.gameSlug),
+      art: cover || gameArt(listing.gameSlug),
     });
   }
   for (const listing of store.boostListings ?? []) {
@@ -554,9 +558,11 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
     if (!listing) return null;
     const card = listingCards(store, undefined, presence).find((item) => item.id === id && item.kind === "coaching");
     if (!card) return null;
+    const view = coachingView(listing);
+    const seller = sellerOf(store, listing.sellerEmail, listing.sellerName, presence);
     return {
       ...card,
-      art: gameArt(listing.gameSlug),
+      art: view.media.find((item) => item.kind === "photo")?.url || gameArt(listing.gameSlug),
       detail: listing.description?.trim() || "A live coaching session with this seller. Payment stays held until you confirm the session, or for 24 hours after it is marked delivered.",
       fields: populatedFields([
         offerField("Game", card.gameName),
@@ -566,7 +572,8 @@ function offerDetail(store: Store, kind: OfferKind, id: string, presence: Map<st
         offerField("Rank", listing.rank),
         offerField("Availability", withoutInstant(listing.availability) ?? "Within 24 hours"),
       ], listing.spec),
-      screenshots: publicShots(listing.screenshots),
+      screenshots: publicShots(view.media.map((item) => item.url)),
+      coaching: { ...view, sellerId: seller?.id ?? null },
       buy: "coaching",
     };
   }
@@ -644,7 +651,7 @@ export async function loadSectionStats(): Promise<Record<OfferKind, Record<strin
     for (const listing of store.boostListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "boosting")) add("boosting", listing.gameSlug, listing.priceUsd);
     for (const listing of store.accountListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "accounts")) add("accounts", listing.gameSlug, listing.priceUsd);
     for (const listing of store.listings) if (!listing.paused && supportsCategory(listing.gameSlug, "currency")) add("currency", listing.gameSlug, listing.rateUsd);
-    for (const listing of store.coachingListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "coaching")) add("coaching", listing.gameSlug, listing.priceUsd);
+    for (const listing of store.coachingListings ?? []) if (!listing.paused && supportsCategory(listing.gameSlug, "coaching")) add("coaching", listing.gameSlug, coachingView(listing).fromPriceUsd);
     return stats;
   });
 }

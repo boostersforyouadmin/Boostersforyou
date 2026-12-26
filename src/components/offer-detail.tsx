@@ -33,6 +33,7 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
+import { CoachingOffer } from "@/components/coaching-offer";
 import { Price } from "@/components/price";
 import { RankSlider } from "@/components/rank-slider";
 import { WatchLivePill } from "@/components/watch-live";
@@ -72,6 +73,7 @@ export function OfferDetail({ kind, id }: { kind: string; id: string }) {
 
   if (offer === undefined) return <p className="site-shell py-10 text-sm text-[#c5ced6]">Loading offer…</p>;
   if (!offer) return <p className="site-shell py-10 text-sm text-[#c5ced6]">That offer is not available.</p>;
+  if (offer.kind === "coaching" && offer.coaching) return <CoachingOffer offer={offer} />;
 
   return <OfferView offer={offer} />;
 }

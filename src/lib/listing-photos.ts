@@ -36,8 +36,39 @@ function ensureSchema() {
   return schemaReady;
 }
 
+function isMp4(buffer: Buffer) {
+  return buffer.length > 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
+}
+
+export function listingMediaType(bytes: Buffer) {
+  if (isMp4(bytes)) return "video/mp4";
+  return "image/webp";
+}
+
+async function storeMedia(email: string, id: string, output: Buffer, ext: "webp" | "mp4") {
+  const data = output.toString("base64");
+  if (!databaseUrl()) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, `${id}.${ext}`), output);
+    return { ok: true as const, url: `/api/listing-photos/${id}` };
+  }
+  await ensureSchema();
+  await sqlClient()`
+    INSERT INTO listing_photos (id, seller_email, data)
+    VALUES (${id}, ${email.trim().toLowerCase()}, ${data})
+  `;
+  return { ok: true as const, url: `/api/listing-photos/${id}` };
+}
+
 export async function saveListingPhoto(email: string, file: File) {
   const type = file.type.toLowerCase();
+  if (type === "video/mp4" || type === "video/quicktime") {
+    if (file.size > 20 * 1024 * 1024) return { ok: false as const, error: "Each video clip must be under 20 MB." };
+    const input = Buffer.from(await file.arrayBuffer());
+    if (!isMp4(input) && type !== "video/mp4") return { ok: false as const, error: "Use an MP4 clip up to 60 seconds." };
+    const id = randomBytes(12).toString("hex");
+    return storeMedia(email, id, input, "mp4");
+  }
   if (!["image/jpeg", "image/png", "image/webp"].includes(type)) {
     return { ok: false as const, error: "Use a JPG, PNG, or WebP photo." };
   }
@@ -51,28 +82,20 @@ export async function saveListingPhoto(email: string, file: File) {
   }
   if (output.length > 700_000) return { ok: false as const, error: "That photo is still too large after resizing." };
   const id = randomBytes(12).toString("hex");
-  const data = output.toString("base64");
-  if (!databaseUrl()) {
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, `${id}.webp`), output);
-    return { ok: true as const, url: `/api/listing-photos/${id}` };
-  }
-  await ensureSchema();
-  await sqlClient()`
-    INSERT INTO listing_photos (id, seller_email, data)
-    VALUES (${id}, ${email.trim().toLowerCase()}, ${data})
-  `;
-  return { ok: true as const, url: `/api/listing-photos/${id}` };
+  return storeMedia(email, id, output, "webp");
 }
 
 export async function readListingPhoto(id: string): Promise<Buffer | null> {
   if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
   if (!databaseUrl()) {
-    try {
-      return readFileSync(path.join(dir, `${id}.webp`));
-    } catch {
-      return null;
+    for (const ext of ["webp", "mp4"]) {
+      try {
+        return readFileSync(path.join(dir, `${id}.${ext}`));
+      } catch {
+        /* try the next stored type */
+      }
     }
+    return null;
   }
   await ensureSchema();
   const rows = await sqlClient()`SELECT data FROM listing_photos WHERE id = ${id}`;

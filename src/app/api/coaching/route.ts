@@ -12,6 +12,7 @@ import {
   setCoachingListingPaused,
   updateCoachingOrder,
 } from "@/lib/marketplace-store";
+import type { CoachingCustomFields } from "@/lib/coaching-listing";
 import type { ListingSpec } from "@/lib/game-schemas";
 import { requireActor, requireAdmin, sessionActor } from "@/lib/session-actor";
 import { processDuePayouts, startListingCheckout } from "@/lib/stripe-checkout";
@@ -84,6 +85,23 @@ export async function POST(request: Request) {
       screenshots: Array.isArray(body.screenshots) ? body.screenshots.filter((item): item is string => typeof item === "string") : [],
       privateNote: text(body.privateNote),
       spec: body.spec && typeof body.spec === "object" ? (body.spec as ListingSpec) : undefined,
+      media: Array.isArray(body.media) ? (body.media as CoachingCustomFields["media"]) : undefined,
+      videoLink: text(body.videoLink),
+      styles: Array.isArray(body.styles) ? body.styles.filter((item): item is string => typeof item === "string") : undefined,
+      languages: Array.isArray(body.languages) ? body.languages.filter((item): item is string => typeof item === "string") : undefined,
+      specialties: Array.isArray(body.specialties) ? body.specialties.filter((item): item is string => typeof item === "string") : undefined,
+      highlights: Array.isArray(body.highlights) ? body.highlights.filter((item): item is string => typeof item === "string") : undefined,
+      classesSpecs: text(body.classesSpecs),
+      whereCoach: text(body.whereCoach),
+      options: Array.isArray(body.options) ? (body.options as CoachingCustomFields["options"]) : undefined,
+      days: Array.isArray(body.days) ? body.days.filter((item): item is string => typeof item === "string") : undefined,
+      usualHours: text(body.usualHours),
+      startWithinAmount: body.startWithinAmount === undefined || body.startWithinAmount === "" ? undefined : num(body.startWithinAmount),
+      startWithinUnit: body.startWithinUnit === "minutes" || body.startWithinUnit === "days" ? body.startWithinUnit : "hours",
+      availabilityNotes: text(body.availabilityNotes),
+      buyersCanSuggestTime: body.buyersCanSuggestTime !== false,
+      allowCustomRequest: body.allowCustomRequest !== false,
+      questions: Array.isArray(body.questions) ? (body.questions as CoachingCustomFields["questions"]) : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ listing: result.listing });
@@ -109,6 +127,10 @@ export async function POST(request: Request) {
       listingId: text(body.listingId),
       tipUsd: body.tipUsd === undefined || body.tipUsd === "" ? undefined : num(body.tipUsd),
       method: body.method,
+      optionId: text(body.optionId) || undefined,
+      quantity: body.quantity === undefined || body.quantity === "" ? undefined : num(body.quantity),
+      preferredTime: text(body.preferredTime) || undefined,
+      answers: body.answers && typeof body.answers === "object" ? (body.answers as Record<string, string>) : undefined,
     });
     if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
     return Response.json({ url: result.url });

@@ -2,6 +2,18 @@ import { randomUUID } from "node:crypto";
 
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
+import {
+  cleanCustomFields,
+  coachingView,
+  COACHING_DESCRIPTION_MAX,
+  findCoachingOption,
+  isCustomCoachingListing,
+  optionSubtotal,
+  plainTextFromHtml,
+  sanitizeCoachingHtml,
+  validateBookingAnswers,
+  type CoachingCustomFields,
+} from "@/lib/coaching-listing";
 import { getGameSchema, isAnyServer, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice, priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
@@ -86,7 +98,7 @@ export type CoachingListing = {
   spec?: ListingSpec;
   paused: boolean;
   createdAt: string;
-};
+} & CoachingCustomFields;
 
 export type CoachingOrder = {
   id: string;
@@ -113,6 +125,11 @@ export type CoachingOrder = {
   deliveredAt?: string;
   releasedAt?: string;
   disputedAt?: string;
+  optionId?: string;
+  optionName?: string;
+  quantity?: number;
+  preferredTime?: string;
+  answers?: Record<string, string>;
 } & StripeChargeFields;
 
 export type BoostListing = {
@@ -603,6 +620,13 @@ function httpsShots(value: string[] | undefined) {
     .slice(0, 5);
 }
 
+function coachingMediaUrls(value: string[] | undefined) {
+  return (value ?? [])
+    .map((item) => item.trim())
+    .filter((item) => (item.startsWith("https://") && item.length <= 500) || /^\/api\/listing-photos\/[A-Za-z0-9_-]+$/.test(item))
+    .slice(0, 10);
+}
+
 export async function saveListing(email: string, input: Omit<SellerListing, "id" | "sellerEmail" | "sellerName" | "createdAt" | "paused"> & { id?: string; paused?: boolean }) {
   return mutateStore((store) => {
     settle(store);
@@ -823,7 +847,7 @@ export async function listCoachingListings(gameSlug?: string) {
           coachName: listing.sellerName,
           gameSlug: listing.gameSlug,
           title: listing.title,
-          priceUsd: listing.priceUsd,
+          priceUsd: coachingView(listing).fromPriceUsd,
           completedSales: stats.completedSales,
           hasRating: stats.completedSales + (store.coachingOrders ?? []).filter((order) => order.sellerEmail === listing.sellerEmail && order.status === "disputed").length > 0,
           positiveRate: stats.positiveRate,
@@ -851,7 +875,7 @@ export async function coachingSellerStatus(email: string) {
   });
 }
 
-export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number; description?: string; region?: string; language?: string; rank?: string; availability?: string; screenshots?: string[]; privateNote?: string; spec?: ListingSpec }) {
+export async function saveCoachingListing(email: string, input: { id?: string; gameSlug: string; title: string; priceUsd: number; description?: string; region?: string; language?: string; rank?: string; availability?: string; screenshots?: string[]; privateNote?: string; spec?: ListingSpec } & CoachingCustomFields) {
   return mutateStore((store) => {
     settle(store);
     const sellerEmail = email.trim().toLowerCase();
@@ -859,35 +883,79 @@ export async function saveCoachingListing(email: string, input: { id?: string; g
     if (!coach) return { ok: false as const, error: "Apply and wait for approval before you list coaching." };
     if (!getGame(input.gameSlug)) return { ok: false as const, error: "Choose a game." };
     if (!supportsCategory(input.gameSlug, "coaching")) return { ok: false as const, error: "This game does not offer coaching." };
-    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(input.priceUsd > 0) || input.priceUsd > 100_000) {
-      return { ok: false as const, error: "Add a game, a title, and an hourly price." };
+    const custom = cleanCustomFields(input);
+    const customSave = Boolean(input.options);
+    const description = customSave ? sanitizeCoachingHtml(input.description ?? "") : (input.description?.trim() ?? "");
+    if (plainTextFromHtml(description).length > (customSave ? COACHING_DESCRIPTION_MAX : 2000)) {
+      return { ok: false as const, error: customSave ? "Description can be up to 3,000 characters." : "Description can be up to 2,000 characters." };
     }
-    if ((input.description ?? "").trim().length > 2000) return { ok: false as const, error: "Description can be up to 2,000 characters." };
+    if (customSave) {
+      if ((custom.options ?? []).length === 0) return { ok: false as const, error: "Add at least one coaching option with a name and price." };
+      if (!(fromCustomPrice(custom) > 0)) return { ok: false as const, error: "Add a price to at least one coaching option." };
+    }
+    const priceUsd = customSave ? fromCustomPrice(custom) : input.priceUsd;
+    if (input.title.trim().length < 3 || input.title.trim().length > 160 || !(priceUsd > 0) || priceUsd > 100_000) {
+      return { ok: false as const, error: customSave ? "Add a game, a title, and at least one priced coaching option." : "Add a game, a title, and an hourly price." };
+    }
     store.coachingListings ??= [];
     const existing = input.id ? store.coachingListings.find((item) => item.id === input.id && item.sellerEmail === sellerEmail) : undefined;
     if (input.id && !existing) return { ok: false as const, error: "Listing not found." };
+    const media = customSave ? custom.media ?? [] : [];
+    const screenshots = customSave ? coachingMediaUrls(media.map((item) => item.url)) : httpsShots(input.screenshots ?? existing?.screenshots);
     const listing: CoachingListing = {
       id: existing?.id ?? randomUUID(),
       sellerEmail,
       sellerName: coach.name,
       gameSlug: input.gameSlug,
       title: input.title.trim(),
-      description: input.description?.trim() ?? existing?.description ?? "",
-      priceUsd: input.priceUsd,
-      region: input.region?.trim() ?? existing?.region ?? "",
-      language: input.language?.trim() ?? existing?.language ?? "",
-      rank: input.rank?.trim() ?? existing?.rank ?? "",
-      availability: deliveryWindow(input.availability, existing?.availability || "Within 24 hours"),
-      screenshots: httpsShots(input.screenshots ?? existing?.screenshots),
+      description: description || existing?.description || "",
+      priceUsd,
+      region: customSave ? custom.whereCoach || existing?.region || "" : input.region?.trim() ?? existing?.region ?? "",
+      language: customSave ? (custom.languages ?? []).join(", ") || existing?.language || "" : input.language?.trim() ?? existing?.language ?? "",
+      rank: customSave ? (custom.highlights ?? [])[0] || existing?.rank || "" : input.rank?.trim() ?? existing?.rank ?? "",
+      availability: customSave ? customAvailability(custom) : deliveryWindow(input.availability, existing?.availability || "Within 24 hours"),
+      screenshots,
       privateNote: input.privateNote?.trim() ?? existing?.privateNote ?? "",
       spec: cleanSpec(input.spec ?? existing?.spec),
       paused: existing?.paused ?? false,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
+      ...(customSave
+        ? custom
+        : {
+            media: existing?.media,
+            videoLink: existing?.videoLink,
+            styles: existing?.styles,
+            languages: existing?.languages,
+            specialties: existing?.specialties,
+            highlights: existing?.highlights,
+            classesSpecs: existing?.classesSpecs,
+            whereCoach: existing?.whereCoach,
+            options: existing?.options,
+            days: existing?.days,
+            usualHours: existing?.usualHours,
+            startWithinAmount: existing?.startWithinAmount,
+            startWithinUnit: existing?.startWithinUnit,
+            availabilityNotes: existing?.availabilityNotes,
+            buyersCanSuggestTime: existing?.buyersCanSuggestTime,
+            allowCustomRequest: existing?.allowCustomRequest,
+            questions: existing?.questions,
+          }),
     };
     if (existing) Object.assign(existing, listing);
     else store.coachingListings.push(listing);
     return { ok: true as const, listing };
   });
+}
+
+function fromCustomPrice(custom: CoachingCustomFields) {
+  const prices = (custom.options ?? []).filter((option) => option.priceType !== "custom_quote" && option.priceUsd > 0).map((option) => option.priceUsd);
+  return prices.length ? Math.min(...prices) : 0;
+}
+
+function customAvailability(custom: CoachingCustomFields) {
+  const days = (custom.days ?? []).join(", ");
+  const start = custom.startWithinAmount ? `Usually within ${custom.startWithinAmount} ${custom.startWithinUnit || "hours"}` : "";
+  return [days, custom.usualHours, start, custom.availabilityNotes].filter(Boolean).join(" · ") || "Within 24 hours";
 }
 
 export async function setCoachingListingPaused(email: string, id: string, paused: boolean) {
@@ -909,14 +977,22 @@ export async function deleteCoachingListing(email: string, id: string) {
   });
 }
 
-export async function placeCoachingOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number }) {
+export async function placeCoachingOrder(input: { buyerEmail: string; buyerName: string; listingId: string; tipUsd?: number; optionId?: string; quantity?: number; preferredTime?: string; answers?: Record<string, string> }) {
   return mutateStore((store) => {
     settle(store);
     const listing = (store.coachingListings ?? []).find((item) => item.id === input.listingId && !item.paused);
     if (!listing) return { ok: false as const, error: "That session is not available." };
+    const option = findCoachingOption(listing, input.optionId);
+    if (!option) return { ok: false as const, error: "Choose a coaching option." };
+    if (option.priceType === "custom_quote") return { ok: false as const, error: "Message the coach for a custom quote." };
+    const view = coachingView(listing);
+    const answers = validateBookingAnswers(view.questions, input.answers);
+    if (!answers.ok) return answers;
+    const quantity = option.priceType === "fixed_package" ? 1 : Math.max(1, Math.min(20, Math.floor(input.quantity ?? 1) || 1));
     const sales = sellerFeeRecord(store, listing.sellerEmail, "coaching");
     const feeRate = commissionRate(sales.completedSales, sales.positiveRate);
-    const totalUsd = listing.priceUsd;
+    const totalUsd = isCustomCoachingListing(listing) ? optionSubtotal(option, quantity) : listing.priceUsd * (input.optionId ? quantity : 1);
+    if (!(totalUsd > 0)) return { ok: false as const, error: "That session is not available." };
     const tipUsd = cleanTip(input.tipUsd);
     if (tipUsd === null) return { ok: false as const, error: "Enter a tip up to $500, or leave it blank." };
     const now = new Date();
@@ -930,7 +1006,7 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
       listingId: listing.id,
       gameSlug: listing.gameSlug,
       gameName: listing.gameSlug,
-      title: listing.title,
+      title: option.name && option.id !== "legacy" ? `${listing.title} · ${option.name}` : listing.title,
       totalUsd,
       feeRate,
       feeUsd: totalUsd * feeRate,
@@ -941,6 +1017,11 @@ export async function placeCoachingOrder(input: { buyerEmail: string; buyerName:
       payment: holdPayment(totalUsd + tipUsd),
       createdAt: now.toISOString(),
       releaseAt: new Date(now.getTime() + AUTO_RELEASE_HOURS * 60 * 60 * 1000).toISOString(),
+      optionId: option.id,
+      optionName: option.name,
+      quantity,
+      preferredTime: input.preferredTime?.trim().slice(0, 120) || undefined,
+      answers: answers.answers,
     };
     store.coachingOrders ??= [];
     store.coachingOrders.push(order);

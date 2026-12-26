@@ -5,11 +5,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Coins, GraduationCap, Swords, UserRound } from "lucide-react";
 
+import { CoachingBuyerPreview, CoachingListingFields } from "@/components/coaching-listing-fields";
+import { CoachingOffer } from "@/components/coaching-offer";
 import { RankStepPrices } from "@/components/rank-step-prices";
 import { SchemaFields, categoryOf } from "@/components/schema-fields";
 import { StreamFields } from "@/components/stream-fields";
 import { WowGoldPicker } from "@/components/wow-gold-picker";
 import { games as siteGames, ladders } from "@/lib/catalog";
+import { coachingView, fromPriceUsd } from "@/lib/coaching-listing";
+import { draftFromListing, draftPayload, emptyCoachingDraft, listingFromDraft, type CoachingDraft } from "@/lib/coaching-draft";
+import type { MarketOffer } from "@/lib/buyer-market";
 import { getCurrency } from "@/lib/currency-market";
 import { gamesForCategory, getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
@@ -103,6 +108,8 @@ export function NewListingForm() {
   const [rpPrice, setRpPrice] = useState("");
   const [streamEnabled, setStreamEnabled] = useState(false);
   const [streamBoosters, setStreamBoosters] = useState<StreamBooster[]>([]);
+  const [coachingDraft, setCoachingDraft] = useState<CoachingDraft>(emptyCoachingDraft);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -193,6 +200,7 @@ export function NewListingForm() {
         setPrice(String(session.priceUsd ?? ""));
         setPrivateNote(session.privateNote ?? "");
         if (session.spec) setSpec(session.spec);
+        setCoachingDraft(draftFromListing(session));
       }
       setReady(true);
     });
@@ -232,11 +240,12 @@ export function NewListingForm() {
   }
   const selected = siteGames.find((game) => game.slug === gameSlug);
   const factions = factionsFor(gameSlug);
-  const amount = Number(price);
+  const amount = mode === "session" ? fromPriceUsd(coachingDraft.options, 0) : Number(price);
   const top = tops[mode];
   const keepRate = top ? PAYOUT.seller.topKeep : PAYOUT.seller.keep;
   const fee = Number.isFinite(amount) && amount > 0 ? amount * (1 - keepRate) : 0;
   const keep = Number.isFinite(amount) && amount > 0 ? amount * keepRate : 0;
+  const payoutOption = coachingDraft.options.find((option) => option.priceType !== "custom_quote" && option.priceUsd === amount) ?? coachingDraft.options.find((option) => option.priceType !== "custom_quote");
   const hold = mode === "account" ? "Account sales clear 7 days after the buyer confirms delivery." : "Releases when the buyer confirms, or 24 hours after delivery.";
 
   async function addPhotos(list: FileList | null) {
@@ -281,7 +290,19 @@ export function NewListingForm() {
       setError("Set a price for every rank step.");
       return;
     }
-    if (!slider && (!(amount > 0) || amount > 100_000)) {
+    const coachingPrice = mode === "session" ? fromPriceUsd(coachingDraft.options, 0) : amount;
+    if (mode === "session") {
+      if (coachingDraft.title.trim().length < 3) {
+        setSending(false);
+        setError("Add a title.");
+        return;
+      }
+      if (!(coachingPrice > 0)) {
+        setSending(false);
+        setError("Add a price to at least one coaching option.");
+        return;
+      }
+    } else if (!slider && (!(amount > 0) || amount > 100_000)) {
       setSending(false);
       setError("Enter a price greater than $0 and up to $100,000.");
       return;
@@ -309,18 +330,19 @@ export function NewListingForm() {
         setError("Choose at least one delivery method.");
         return;
       }
-    } else if (title.trim().length < 3) {
+    } else if (mode !== "session" && title.trim().length < 3) {
       setSending(false);
       setError("Add a title.");
       return;
     }
+    const coachingSave = draftPayload(coachingDraft);
     const payload =
       mode === "currency"
         ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
         : mode === "boost"
           ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : sliderStart ?? amount, server: place || "Any", currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec: { ...spec, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }
           : mode === "session"
-            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: "", spec }
+            ? { action: "save-listing", id, gameSlug, ...coachingSave, priceUsd: coachingPrice, privateNote: "", spec }
             : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
     const response = await fetch(mode === "session" ? "/api/coaching" : "/api/marketplace", {
       method: "POST",
@@ -341,23 +363,51 @@ export function NewListingForm() {
   const summary = (
     <aside className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 lg:sticky lg:top-24">
       <h2 className="text-sm font-bold text-white">Payout summary</h2>
-      <p className="mt-2 text-xs text-[#8b98a5]">{categories.find((item) => item.id === mode)?.label} · {selected?.name} · {mode === "currency" ? server : region}</p>
+      <p className="mt-2 text-xs text-[#8b98a5]">{categories.find((item) => item.id === mode)?.label} · {selected?.name}{mode === "session" && payoutOption?.name ? ` · ${payoutOption.name}` : mode === "currency" ? ` · ${server}` : mode === "session" ? "" : ` · ${region}`}</p>
       <dl className="mt-4 space-y-2 text-sm">
-        <div className="flex justify-between text-[#c5ced6]"><dt>Listing price</dt><dd>${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}</dd></div>
+        <div className="flex justify-between text-[#c5ced6]"><dt>{mode === "session" ? "Option price" : "Listing price"}</dt><dd>${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}</dd></div>
         <div className="flex justify-between text-[#c5ced6]"><dt>Marketplace fee ({feePercent(keepRate)}%)</dt><dd>−${fee.toFixed(2)}</dd></div>
         <div className="flex items-end justify-between border-t border-white/10 pt-3"><dt className="font-bold text-white">You keep</dt><dd className="text-2xl font-extrabold text-[#c4b5fd]">${keep.toFixed(2)}</dd></div>
       </dl>
       <p className="mt-4 rounded-xl bg-[#0b0d14] px-3 py-2 text-xs leading-5 text-[#c5ced6]">Drops to {feePercent(PAYOUT.seller.topKeep)}% after {PAYOUT.seller.topMinSales} sales in a category with a {keepPercent(PAYOUT.seller.topMinPositive)}%+ rating. Tips are yours in full.</p>
       <p className="mt-2 rounded-xl bg-[#0b0d14] px-3 py-2 text-xs leading-5 text-[#c5ced6]">{hold}</p>
       <p className="mt-3 text-xs text-[#8b98a5]">Buyers also pay a 2% handling fee (min $0.50). This does not come out of your payout.</p>
+      {mode === "session" ? <button type="button" onClick={() => setPreviewOpen(true)} className="mt-3 h-11 w-full rounded-xl border border-white/15 text-sm font-bold text-white">Preview listing</button> : null}
     </aside>
   );
+
+  const previewOffer: MarketOffer | null = mode === "session" ? (() => {
+    const listing = listingFromDraft(coachingDraft, gameSlug);
+    const view = coachingView(listing);
+    return {
+      id: "preview",
+      kind: "coaching",
+      gameSlug,
+      gameName: selected?.name ?? "Game",
+      title: coachingDraft.title || "Your coaching title",
+      chips: [],
+      server: null,
+      service: "Coaching",
+      priceUsd: view.fromPriceUsd,
+      priceAud: null,
+      priceFrom: view.priceFrom,
+      priceNote: null,
+      href: "#",
+      seller: null,
+      art: view.media.find((item) => item.kind === "photo")?.url || artFor(gameSlug),
+      detail: coachingDraft.description,
+      fields: [],
+      buy: "coaching",
+      screenshots: view.media.map((item) => item.url),
+      coaching: { ...view, sellerId: null },
+    };
+  })() : null;
 
   return (
     <form onSubmit={publish} className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 pb-28">
       <Link href="/seller" className="text-sm font-semibold text-[#c5ced6]">← Back to Seller Desk</Link>
       <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">{editing ? "Edit listing" : "New Listing"}</h1>
-      <p className="mt-2 text-sm text-[#c5ced6]">Pick a category and game, add your details, set a price. Your listing goes live straight away.</p>
+      <p className="mt-2 text-sm text-[#c5ced6]">{mode === "session" ? "Pick a category and game, then describe your coaching your way. Add photos, build your own options and set your own prices." : "Pick a category and game, add your details, set a price. Your listing goes live straight away."}</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
           <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
@@ -399,6 +449,7 @@ export function NewListingForm() {
             <p className="mt-2 text-xs text-[#8b98a5]">Can&apos;t find your game? <Link href={`/contact?notes=${encodeURIComponent("I want to sell a game that is not listed yet.")}`} className="font-semibold text-[#c4b5fd]">Request a game</Link></p>
           </section>
 
+          {mode === "session" ? <CoachingListingFields draft={coachingDraft} onChange={setCoachingDraft} onError={setError} /> : (
           <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">2. Listing details</h2>
             {mode !== "currency" ? (
@@ -447,14 +498,16 @@ export function NewListingForm() {
               ) : null}
             </div>
           </section>
+          )}
 
+          {mode === "session" ? null : (
           <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
             <h2 className="text-sm font-bold text-white">3. Pricing & delivery</h2>
             {mode === "boost" && listingUsesRankSlider(gameSlug, spec.serviceType || service) ? (
               <RankStepPrices gameSlug={gameSlug} serviceType={spec.serviceType || service} prices={rankStepPrices} rpPrice={rpPrice} onPrices={setRankStepPrices} onRpPrice={setRpPrice} />
             ) : (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : mode === "session" ? "Hourly price" : "Price"}
+              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : "Price"}
                 <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
               </label>
               <label className="text-xs font-semibold text-[#8b98a5]">Stock
@@ -468,8 +521,8 @@ export function NewListingForm() {
             </div>
             )}
             <p className="mt-3 text-sm font-semibold text-[#c4b5fd] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
-            {mode === "boost" || mode === "session" ? (
-              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">{mode === "boost" ? "Start / completion time" : "Session window"}
+            {mode === "boost" ? (
+              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Start / completion time
                 <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
             ) : mode === "currency" ? (
@@ -495,14 +548,28 @@ export function NewListingForm() {
             )}
             <div className="mt-4 lg:hidden">{summary}</div>
           </section>
+          )}
+          {mode === "session" ? <div className="lg:hidden"><CoachingBuyerPreview draft={coachingDraft} /><div className="mt-4">{summary}</div></div> : null}
           {error ? <p className="text-sm text-amber-300">{error}</p> : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Link href="/seller" className="inline-flex h-11 items-center justify-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Cancel</Link>
+            {mode === "session" ? <button type="button" onClick={() => setPreviewOpen(true)} className="inline-flex h-11 items-center justify-center rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Preview listing</button> : null}
             <button type="submit" disabled={sending || uploading} className="h-11 rounded-xl bg-[linear-gradient(135deg,#6366f1,#8b5cf6)] px-5 text-sm font-bold text-[#ffffff]">{sending ? "Publishing…" : "Publish Listing"}</button>
           </div>
         </div>
-        <div className="hidden lg:block">{summary}</div>
+        <div className="hidden lg:block space-y-4">
+          {mode === "session" ? <CoachingBuyerPreview draft={coachingDraft} /> : null}
+          {summary}
+        </div>
       </div>
+      {previewOpen && previewOffer ? (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0b0d14]/95">
+          <div className="sticky top-0 z-10 flex justify-end border-b border-white/10 bg-[#0b0d14] px-4 py-3">
+            <button type="button" onClick={() => setPreviewOpen(false)} className="h-10 rounded-xl border border-white/15 px-4 text-sm font-bold text-white">Close preview</button>
+          </div>
+          <CoachingOffer offer={previewOffer} preview />
+        </div>
+      ) : null}
     </form>
   );
 }

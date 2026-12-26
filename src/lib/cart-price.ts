@@ -2,6 +2,7 @@ import { getListing } from "@/lib/accounts";
 import { examplePrice, getOffer } from "@/lib/catalog";
 import { isCartPriceRef, type CartPriceRef } from "@/lib/cart-ref";
 import { convertToUsd } from "@/lib/currency";
+import { coachingView } from "@/lib/coaching-listing";
 import { getCurrency } from "@/lib/currency-market";
 import { fromPriceUsd, getCatalogueService, type OptionChoice } from "@/lib/game-catalogue";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
@@ -67,7 +68,9 @@ async function priceOne(item: CartPriceRef): Promise<{ ok: true; line: PricedLin
     }
     if (item.kind === "coaching") {
       const listing = (store.coachingListings ?? []).find((row) => row.id === item.listingId && !row.paused);
-      return listing ? { label: listing.title, usd: listing.priceUsd } : null;
+      if (!listing) return null;
+      const view = coachingView(listing);
+      return { label: listing.title, usd: view.fromPriceUsd || listing.priceUsd };
     }
     if (item.kind === "boosting") {
       const listing = (store.boostListings ?? []).find((row) => row.id === item.listingId && !row.paused);

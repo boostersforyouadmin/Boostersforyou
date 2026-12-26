@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (!actor.ok) return Response.json({ error: actor.error }, { status: actor.status });
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File)) return Response.json({ error: "Choose a photo." }, { status: 400 });
+  if (!(file instanceof File)) return Response.json({ error: "Choose a photo or video." }, { status: 400 });
   const saved = await saveListingPhoto(actor.user.email, file);
   if (!saved.ok) return Response.json({ error: saved.error }, { status: 400 });
   return Response.json({ url: saved.url });

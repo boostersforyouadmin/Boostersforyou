@@ -131,8 +131,8 @@ function OfferView({ offer }: { offer: MarketOffer }) {
       <div className="site-shell grid gap-4 py-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start">
         <div className="space-y-4">
           {runs.length > 0 ? <RaidSchedule runs={runs} selectedId={selectedRun?.id ?? ""} onSelect={setRaidRunId} /> : null}
-          {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
           <DescriptionCard offer={offer} />
+          {fields.length > 0 ? <SpecGrid fields={fields} /> : null}
           <IncludedFold offer={offer} fields={fields} />
           {offer.screenshots && offer.screenshots.length > 0 ? (
             <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
@@ -300,9 +300,8 @@ function FilterPill({ label, active, onClick }: { label: string; active: boolean
 function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
   const lastRowStart = fields.length - (fields.length % 2 === 0 ? 2 : 1);
   return (
-    <section className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4 sm:p-5">
-      <h2 className="text-lg font-extrabold text-[#f8fafc]">Specifications</h2>
-      <dl className="mt-2 grid md:grid-cols-2 md:gap-x-10">
+    <OfferFold id="offer-specifications" icon={ListChecks} title="Specifications" hint={`${fields.length} ${fields.length === 1 ? "detail" : "details"}`}>
+      <dl className="grid md:grid-cols-2 md:gap-x-10">
         {fields.map((field, index) => {
           const Icon = specIcon(field.label);
           const lastOnPhone = index === fields.length - 1;
@@ -321,7 +320,7 @@ function SpecGrid({ fields }: { fields: { label: string; value: string }[] }) {
           );
         })}
       </dl>
-    </section>
+    </OfferFold>
   );
 }
 

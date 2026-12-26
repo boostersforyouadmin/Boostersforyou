@@ -109,13 +109,13 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
                 </button>
               </li>
             ) : null}
-            {realmQuery ? realmHits.map((realm) => (
+            {realmHits.map((realm) => (
                 <li key={realm.name}>
                   <button type="button" className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-white/5" onClick={() => { patch({ realm: realm.name, realmType: realm.type }); setRealmQuery(""); }}>
                     {realm.name} <span className="text-[#8b98a5]">{[realm.type, realm.subregion].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
-              )) : null}
+              ))}
           </ul>
         </Field>
       ) : null}

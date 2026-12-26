@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Coins, GraduationCap, Swords, UserRound } from "lucide-react";
 
+import { DeliveryTimeField } from "@/components/delivery-time-field";
 import { RankStepPrices } from "@/components/rank-step-prices";
 import { SchemaFields, categoryOf } from "@/components/schema-fields";
 import { StreamFields } from "@/components/stream-fields";
 import { WowGoldPicker } from "@/components/wow-gold-picker";
 import { games as siteGames, ladders } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
+import { PRESET_DELIVERY_TIMES, parseDeliveryTime } from "@/lib/delivery-time";
 import { gamesForCategory, getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
@@ -28,7 +30,7 @@ const categories: Array<{ id: Mode; label: string; icon: typeof Swords }> = [
   { id: "session", label: "Coaching", icon: GraduationCap },
 ];
 
-const times = ["Within 15 min", "Within 1 hour", "Within 24 hours", "1–3 days"];
+const times = PRESET_DELIVERY_TIMES;
 const platforms = ["PC", "PlayStation", "Xbox", "Nintendo Switch", "Mobile"];
 const regions = ["NA", "EU", "OCE", "Asia", "Global"];
 const genericServers = ["PC", "PlayStation", "Xbox", "Nintendo Switch", "NA", "EU", "OCE", "Asia"];
@@ -85,7 +87,6 @@ export function NewListingForm() {
   const [language, setLanguage] = useState("English");
   const [rank, setRank] = useState("");
   const [experience, setExperience] = useState("");
-  const [availability, setAvailability] = useState("");
   const [methods, setMethods] = useState<string[]>(["Trade"]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -93,7 +94,7 @@ export function NewListingForm() {
   const [stock, setStock] = useState("1");
   const [minOrder, setMinOrder] = useState("1");
   const [deliveryMode, setDeliveryMode] = useState<"manual" | "instant">("manual");
-  const [deliveryTime, setDeliveryTime] = useState(times[1]);
+  const [deliveryTime, setDeliveryTime] = useState<string>(times[1]);
   const [privateNote, setPrivateNote] = useState("");
   const [spec, setSpec] = useState<ListingSpec>({});
   const [tops, setTops] = useState({ account: false, boost: false, currency: false, session: false });
@@ -145,7 +146,7 @@ export function NewListingForm() {
         setPrice(String(account.priceUsd ?? ""));
         setStock(String(account.stock ?? 1));
         setDeliveryMode(account.deliveryMode === "instant" ? "instant" : "manual");
-        setDeliveryTime(account.deliveryEta || times[1]);
+        setDeliveryTime(parseDeliveryTime(account.deliveryEta)?.value || times[1]);
         setPrivateNote(account.privateNote ?? "");
         if (account.spec) setSpec(account.spec);
       } else if (boost && row === boost) {
@@ -159,7 +160,7 @@ export function NewListingForm() {
         setTargetRank(boost.targetRank ?? "");
         setPhotos(boost.screenshots ?? []);
         setPrice(String(boost.priceUsd ?? ""));
-        setDeliveryTime(/^instant(\s+delivery)?$/i.test(boost.eta || "") ? times[2] : boost.eta || times[1]);
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(boost.eta || "") ? times[2] : parseDeliveryTime(boost.eta)?.value || times[1]);
         setDeliveryMode("manual");
         setPrivateNote(boost.privateNote ?? "");
         if (boost.spec) setSpec(boost.spec);
@@ -177,7 +178,7 @@ export function NewListingForm() {
         setPrice(String(currency.rateUsd ?? ""));
         setStock(String(currency.stock ?? 1));
         setMinOrder(String(currency.minOrder ?? 1));
-        setDeliveryTime(/^instant(\s+delivery)?$/i.test(currency.deliveryTime || "") ? times[2] : currency.deliveryTime || times[1]);
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(currency.deliveryTime || "") ? times[2] : parseDeliveryTime(currency.deliveryTime)?.value || times[1]);
         if (currency.spec) setSpec(currency.spec);
       } else if (session && row === session) {
         setMode("session");
@@ -187,8 +188,7 @@ export function NewListingForm() {
         setRegion(session.region || "Global");
         setLanguage(session.language || "English");
         setExperience(session.rank || "");
-        setAvailability(/^instant(\s+delivery)?$/i.test(session.availability || "") ? "" : session.availability || "");
-        setDeliveryTime(/^instant(\s+delivery)?$/i.test(session.availability || "") || !times.includes(session.availability || "") ? times[1] : session.availability || times[1]);
+        setDeliveryTime(/^instant(\s+delivery)?$/i.test(session.availability || "") ? times[1] : parseDeliveryTime(session.availability)?.value || times[1]);
         setPhotos(session.screenshots ?? []);
         setPrice(String(session.priceUsd ?? ""));
         setPrivateNote(session.privateNote ?? "");
@@ -291,6 +291,11 @@ export function NewListingForm() {
       setError("Choose a realm and faction for this gold listing.");
       return;
     }
+    if ((mode !== "account" || deliveryMode === "manual") && !parseDeliveryTime(deliveryTime)) {
+      setSending(false);
+      setError("Set a delivery time. For Custom, enter a whole number of minutes, hours, or days.");
+      return;
+    }
     if (mode === "currency") {
       const stockCount = Number(stock);
       const minimum = Number(minOrder);
@@ -320,7 +325,7 @@ export function NewListingForm() {
         : mode === "boost"
           ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : sliderStart ?? amount, server: place || "Any", currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec: { ...spec, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }
           : mode === "session"
-            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: availability || deliveryTime, screenshots: photos, privateNote: "", spec }
+            ? { action: "save-listing", id, gameSlug, title, description, priceUsd: amount, region: spec.region || region, language, rank: spec.coachingFormat || experience, availability: deliveryTime, screenshots: photos, privateNote: "", spec }
             : { action: "save-account", id, gameSlug, title, description, rank: spec.highlights?.Rank || rank || ranksFor(gameSlug)[0] || "Unranked", region: spec.region || region || "Global", platform: spec.platform || platform, server: place, highlights: specSummary(spec).join(" · "), stock: Number(stock), priceUsd: amount, screenshots: photos, deliveryMode, deliveryEta: deliveryTime, privateNote: deliveryMode === "instant" ? privateNote : "", deliveryMethod: deliveryMode === "instant" ? "Instant delivery" : "Manual delivery", spec };
     const response = await fetch(mode === "session" ? "/api/coaching" : "/api/marketplace", {
       method: "POST",
@@ -469,26 +474,26 @@ export function NewListingForm() {
             )}
             <p className="mt-3 text-sm font-semibold text-[#c4b5fd] lg:hidden">You keep ${keep.toFixed(2)} after the {feePercent(keepRate)}% fee. {hold}</p>
             {mode === "boost" || mode === "session" ? (
-              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">{mode === "boost" ? "Start / completion time" : "Session window"}
-                <select value={times.includes(deliveryTime) ? deliveryTime : times[2]} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
-              </label>
+              <div className="mt-3">
+                <DeliveryTimeField label={mode === "boost" ? "Start / completion time" : "Session window"} value={deliveryTime} onChange={setDeliveryTime} />
+              </div>
             ) : mode === "currency" ? (
-              <label className="mt-3 block text-xs font-semibold text-[#8b98a5]">Delivery time
-                <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white">{times.map((item) => <option key={item}>{item}</option>)}</select>
-              </label>
+              <div className="mt-3">
+                <DeliveryTimeField label="Delivery time" value={deliveryTime} onChange={setDeliveryTime} />
+              </div>
             ) : (
               <fieldset className="mt-4">
                 <legend className="text-xs font-semibold text-[#8b98a5]">Delivery mode</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "manual" ? "border-[#c4b5fd]" : "border-white/10"}`}>
-                    <span className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "manual"} onChange={() => setDeliveryMode("manual")} /> Manual delivery</span>
+                  <div className={`rounded-xl border p-3 text-sm ${deliveryMode === "manual" ? "border-[#c4b5fd]" : "border-white/10"}`}>
+                    <label className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "manual"} onChange={() => setDeliveryMode("manual")} /> Manual delivery</label>
                     <span className="mt-1 block text-xs text-[#8b98a5]">You hand the order over after the buyer pays.</span>
-                    {deliveryMode === "manual" ? <select value={deliveryTime} onChange={(event) => setDeliveryTime(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-[#0b0d14] px-2 text-xs text-white">{times.map((item) => <option key={item}>{item}</option>)}</select> : null}
-                  </label>
-                  <label className={`rounded-xl border p-3 text-sm ${deliveryMode === "instant" ? "border-[#c4b5fd]" : "border-white/10"}`}>
-                    <span className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "instant"} onChange={() => setDeliveryMode("instant")} /> Instant delivery</span>
+                    {deliveryMode === "manual" ? <div className="mt-2"><DeliveryTimeField compact label="Delivery time" value={deliveryTime} onChange={setDeliveryTime} /></div> : null}
+                  </div>
+                  <div className={`rounded-xl border p-3 text-sm ${deliveryMode === "instant" ? "border-[#c4b5fd]" : "border-white/10"}`}>
+                    <label className="flex items-center gap-2 font-semibold text-white"><input type="radio" name="delivery" checked={deliveryMode === "instant"} onChange={() => setDeliveryMode("instant")} /> Instant delivery</label>
                     <span className="mt-1 block text-xs text-[#8b98a5]">Details stay private until the buyer has paid.</span>
-                  </label>
+                  </div>
                 </div>
                 {deliveryMode === "instant" ? <textarea value={privateNote} onChange={(event) => setPrivateNote(event.target.value)} rows={3} placeholder="Private delivery details" className="mt-3 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-white" /> : null}
               </fieldset>

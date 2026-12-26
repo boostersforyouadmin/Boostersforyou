@@ -6,6 +6,7 @@ import { getGameSchema, isAnyServer, supportsCategory, type ListingSpec, type Ra
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice, priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
 import { cleanStreamBoosters } from "@/lib/stream-service";
+import { buyerDeliveryLabel, normalizeDeliveryTime } from "@/lib/delivery-time";
 import { mutateStore, type Store } from "@/lib/marketplace-db";
 import { ACCOUNT_PAYOUT_HOLD_DAYS, AUTO_RELEASE_HOURS, boostingKeep, type BuyerPaymentMethod, checkoutQuote, commissionRate, currencyKeep, isTopRanked, tipPayout } from "@/lib/marketplace-config";
 import { payoutBalance, type PayoutBalance } from "@/lib/payouts";
@@ -555,7 +556,7 @@ function currencyUnit(slug: string) {
 function deliveryWindow(value: string | undefined, fallback = "Within 24 hours") {
   const text = (value ?? "").replace(/^instant(\s+delivery)?(\s*[·-]\s*)?/i, "").trim();
   if (!text || /^instant(\s+delivery)?$/i.test(text)) return fallback;
-  return text;
+  return normalizeDeliveryTime(text) ?? buyerDeliveryLabel(text, fallback);
 }
 
 function withoutInstant(value: string, fallback: string) {
@@ -1283,7 +1284,7 @@ export async function saveAccountListing(
       highlights: input.highlights?.trim() ?? "",
       stock: Math.max(1, Math.floor(input.stock || 1)),
       deliveryMode: input.deliveryMode === "instant" ? "instant" : "manual",
-      deliveryEta: input.deliveryEta?.trim() ?? "",
+      deliveryEta: input.deliveryMode === "instant" ? "" : buyerDeliveryLabel(input.deliveryEta, ""),
       privateNote: input.privateNote?.trim() ?? "",
       spec: input.spec,
       deliveryMethod: input.deliveryMode === "instant" ? "Instant delivery" : (input.deliveryMethod ?? "").trim() || "Manual delivery",

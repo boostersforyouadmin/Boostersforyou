@@ -83,8 +83,8 @@ export function HomeLower() {
               What our clients say
             </h2>
           </div>
-          <div className="w-full max-w-sm">
-            <TrustpilotWidget plain />
+          <div className="flex flex-col items-start md:items-end">
+            <TrustpilotWidget />
             <a href="https://www.trustpilot.com/review/boostersforyou.com" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-bold text-[#c4b5fd]">
               Review us on Trustpilot
             </a>

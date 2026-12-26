@@ -1,55 +1,54 @@
 "use client";
 
-import Script from "next/script";
-import { useEffect, useRef } from "react";
+import {
+  filledTrustpilotStars,
+  formatTrustpilotReviewCount,
+  formatTrustpilotStars,
+  TRUSTPILOT_REVIEW_URL,
+} from "@/lib/trustpilot";
+import { useTrustpilotSummary } from "@/lib/trustpilot-context";
 
-const SCRIPT_SRC = "https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js";
-const REVIEW_URL = "https://www.trustpilot.com/review/boostersforyou.com";
-const DEFAULT_BUSINESS_UNIT_ID = "6b0c30cfecd1f56306682523";
-const DEFAULT_TEMPLATE_ID = "56278e9abfbbba0bdcd568bc";
+function TrustpilotStar({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="currentColor"
+        d="M12 2.4 14.7 9h6.9l-5.6 4.1 2.1 6.5L12 15.8 5.9 19.6 8 13.1 2.4 9h6.9L12 2.4Z"
+      />
+    </svg>
+  );
+}
 
-type TrustpilotWindow = Window & {
-  Trustpilot?: { loadFromElement: (element: HTMLElement, force?: boolean) => void };
-};
-
-export function TrustpilotWidget({ plain = false }: { plain?: boolean }) {
-  const businessUnitId = process.env.NEXT_PUBLIC_TRUSTPILOT_BUSINESS_UNIT_ID?.trim() || DEFAULT_BUSINESS_UNIT_ID;
-  const templateId = process.env.NEXT_PUBLIC_TRUSTPILOT_TEMPLATE_ID?.trim() || DEFAULT_TEMPLATE_ID;
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function load() {
-      const element = ref.current;
-      const trustpilot = (window as TrustpilotWindow).Trustpilot;
-      if (!element || !trustpilot) return;
-      trustpilot.loadFromElement(element);
-    }
-    load();
-    window.addEventListener("trustpilot-loaded", load);
-    return () => window.removeEventListener("trustpilot-loaded", load);
-  }, [businessUnitId, templateId]);
+export function TrustpilotWidget() {
+  const summary = useTrustpilotSummary();
+  const starsLabel = formatTrustpilotStars(summary.averageStars);
+  const reviewLabel = formatTrustpilotReviewCount(summary.reviewCount);
+  const filled = filledTrustpilotStars(summary.averageStars);
+  const ratingLine =
+    summary.reviewCount > 0 ? `${starsLabel} · ${reviewLabel}` : "Read reviews on Trustpilot";
 
   return (
-    <div className={plain ? "w-full max-w-sm" : "w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3"}>
-      <Script
-        src={SCRIPT_SRC}
-        strategy="afterInteractive"
-        onLoad={() => window.dispatchEvent(new Event("trustpilot-loaded"))}
-      />
-      <div
-        ref={ref}
-        className="trustpilot-widget"
-        data-locale="en-US"
-        data-template-id={templateId}
-        data-businessunit-id={businessUnitId}
-        data-style-height="52px"
-        data-style-width="100%"
-        data-theme="dark"
-      >
-        <a href={REVIEW_URL} target="_blank" rel="noopener noreferrer">
-          Trustpilot
-        </a>
-      </div>
-    </div>
+    <a
+      href={TRUSTPILOT_REVIEW_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Trustpilot, ${ratingLine}`}
+      className="inline-flex h-[52px] w-[202px] flex-col justify-center rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-3 text-left no-underline"
+    >
+      <span className="flex items-center gap-1.5 text-[13px] font-bold leading-none text-[#f8fafc]">
+        <TrustpilotStar className="size-3.5 text-[#00b67a]" />
+        Trustpilot
+      </span>
+      <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold leading-none text-[#c5ced6]">
+        {summary.reviewCount > 0 ? (
+          <span className="flex items-center gap-px text-[#00b67a]" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, index) => (
+              <TrustpilotStar key={index} className={`size-2.5 ${index < filled ? "" : "opacity-25"}`} />
+            ))}
+          </span>
+        ) : null}
+        {ratingLine}
+      </span>
+    </a>
   );
 }

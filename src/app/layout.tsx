@@ -13,6 +13,8 @@ import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
 import { crispWebsiteId } from "@/lib/crisp";
 import { CurrencyProvider } from "@/lib/currency-context";
+import { TrustpilotProvider } from "@/lib/trustpilot-context";
+import { getTrustpilotSummary } from "@/lib/trustpilot-data";
 
 import "./globals.css";
 
@@ -60,8 +62,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const crispId = crispWebsiteId();
+  const trustpilot = await getTrustpilotSummary();
 
   return (
     <html
@@ -75,23 +78,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <CurrencyProvider>
-          <AuthProvider>
-            <CartProvider>
-              <SellerHeartbeat />
-              <SiteHeader />
-              <main id="content" className="flex-1 pb-24 md:pb-0">
-                {children}
-              </main>
-              <SiteFooter />
-              <Suspense fallback={null}>
-                <BottomNav />
-                {crispId ? <CrispSection /> : null}
-                {crispId ? <CrispLauncher /> : null}
-              </Suspense>
-            </CartProvider>
-          </AuthProvider>
-        </CurrencyProvider>
+        <TrustpilotProvider summary={trustpilot}>
+          <CurrencyProvider>
+            <AuthProvider>
+              <CartProvider>
+                <SellerHeartbeat />
+                <SiteHeader />
+                <main id="content" className="flex-1 pb-24 md:pb-0">
+                  {children}
+                </main>
+                <SiteFooter />
+                <Suspense fallback={null}>
+                  <BottomNav />
+                  {crispId ? <CrispSection /> : null}
+                  {crispId ? <CrispLauncher /> : null}
+                </Suspense>
+              </CartProvider>
+            </AuthProvider>
+          </CurrencyProvider>
+        </TrustpilotProvider>
         {crispId ? (
           <>
             <Script id="crisp-init" strategy="beforeInteractive">

@@ -359,21 +359,21 @@ function SellerStorefront({ seller }: { seller: SellerData }) {
 
 function SupportedGames({ groups }: { groups: SellerData["groups"] }) {
   return (
-    <aside className="self-start rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] p-4">
+    <aside className="self-start rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.045)] px-2 py-4">
       <h2 className="text-sm font-extrabold text-[#f8fafc]">
         Supported games <span className="font-semibold text-[#94a3b8]">· {groups.length}</span>
       </h2>
       {groups.length === 0 ? (
         <p className="mt-3 text-xs text-[#c5ced6]">No active games yet.</p>
       ) : (
-        <ul className="mt-3 space-y-1">
+        <ul className="mt-3 grid grid-cols-2 gap-x-1 gap-y-0.5">
           {groups.map((group) => (
-            <li key={group.gameSlug}>
-              <Link href={`/games/${group.gameSlug}`} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-white/5">
-                <span className="relative size-5 shrink-0 overflow-hidden rounded-md bg-[#1b1938]">
-                  {group.logo ? <Image src={group.logo} alt="" fill sizes="20px" className="object-cover" unoptimized /> : null}
+            <li key={group.gameSlug} className="min-w-0">
+              <Link href={`/games/${group.gameSlug}`} className="flex min-w-0 items-center gap-1 rounded-md px-0.5 py-0.5 hover:bg-white/5" title={group.gameName}>
+                <span className="relative size-3.5 shrink-0 overflow-hidden rounded-[4px] bg-[#1b1938]">
+                  {group.logo ? <Image src={group.logo} alt="" fill sizes="14px" className="object-cover" unoptimized /> : null}
                 </span>
-                <span className="min-w-0 truncate text-xs font-semibold text-[#c5ced6]">{group.gameName}</span>
+                <span className="min-w-0 truncate text-[10px] font-semibold leading-4 tracking-tight text-[#c5ced6] max-lg:text-[11px]">{group.gameName}</span>
               </Link>
             </li>
           ))}

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { getGame } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
-import { getGameSchema, isAnyServer, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
+import { buyerCurrencyUnitName, getGameSchema, isAnyServer, listingCurrencySaveError, normalizeListingCurrency, supportsCategory, type ListingSpec, type RaidRun } from "@/lib/game-schemas";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
 import { listingRankPrices, listingRpPrice, priceRankSelection, startingRankPrice, validateRankPrices } from "@/lib/rank-price";
 import { cleanStreamBoosters } from "@/lib/stream-service";
@@ -453,6 +453,8 @@ export async function listPublicListings(gameSlug?: string) {
         minOrder: listing.minOrder,
         deliveryMethod: listing.deliveryMethod,
         deliveryTime: listing.deliveryTime,
+        currencyUnit: listing.spec?.currencyUnit,
+        currencyOther: listing.spec?.currencyOther,
         completedSales: stats.completedSales,
         positiveRate: stats.positiveRate,
       };
@@ -575,7 +577,7 @@ function uniqueRaidRuns<T extends { raidRuns?: { raidName: string; difficulty: s
   return { ...spec, raidRuns };
 }
 
-function cleanSpec<T extends { highlights?: Record<string, string>; realm?: string; realmType?: string; server?: string; streamBoosters?: ListingSpec["streamBoosters"]; streamEnabled?: boolean } | undefined>(spec: T): T {
+function cleanSpec<T extends { highlights?: Record<string, string>; realm?: string; realmType?: string; server?: string; streamBoosters?: ListingSpec["streamBoosters"]; streamEnabled?: boolean; currencyUnit?: string } | undefined>(spec: T): T {
   if (spec?.realm && /^any(\s+server)?$/i.test(spec.realm.trim())) {
     spec = { ...spec, realm: "Any", realmType: "" };
   }
@@ -586,6 +588,9 @@ function cleanSpec<T extends { highlights?: Record<string, string>; realm?: stri
     spec = { ...spec, streamBoosters: cleanStreamBoosters(spec.streamBoosters) };
   } else if (spec) {
     spec = { ...spec, streamEnabled: false, streamBoosters: [] };
+  }
+  if (spec && typeof spec.currencyUnit === "string") {
+    spec = { ...spec, currencyUnit: spec.currencyUnit.replace(/\s+/g, " ").trim().slice(0, 60) };
   }
   if (!spec?.highlights) return spec;
   const highlights: Record<string, string> = {};
@@ -618,6 +623,9 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
   const allowedDelivery = getGameSchema(game.slug)?.currency?.deliveryMethods ?? [];
   const deliveryMethod = input.deliveryMethod.split(",").map((item) => item.trim()).filter((item) => allowedDelivery.includes(item)).join(", ");
   if (!deliveryMethod) return { ok: false as const, error: "Choose at least one delivery method for this game." };
+  const spec = normalizeListingCurrency(game.slug, cleanSpec(input.spec));
+  const currencyError = listingCurrencySaveError(game.slug, spec);
+  if (currencyError) return { ok: false as const, error: currencyError };
   if (["world-of-warcraft", "wow-mists-of-pandaria", "wow-tbc-anniversary", "wow-classic-era", "wow-classic-hardcore", "wow-forever"].includes(game.slug) && input.server.trim().length < 2) {
     return { ok: false as const, error: "Choose a realm and faction for this gold listing." };
   }
@@ -634,7 +642,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
       deliveryMethod,
       deliveryTime: deliveryWindow(input.deliveryTime),
       screenshots: httpsShots(input.screenshots),
-      spec: cleanSpec(input.spec),
+      spec,
         paused: input.paused ?? listing.paused,
       });
       return { ok: true as const, listing };
@@ -652,7 +660,7 @@ export async function saveListing(email: string, input: Omit<SellerListing, "id"
     deliveryMethod,
     deliveryTime: deliveryWindow(input.deliveryTime),
     screenshots: httpsShots(input.screenshots),
-    spec: cleanSpec(input.spec),
+    spec,
     paused: false,
     createdAt: new Date().toISOString(),
   };
@@ -706,7 +714,7 @@ export async function placeCurrencyOrder(input: { buyerEmail: string; buyerName:
     listingId: listing.id,
     gameSlug: game.slug,
     gameName: game.name,
-    currency: game.currency,
+    currency: buyerCurrencyUnitName(listing.gameSlug, listing.spec, game.currency),
     server: listing.server,
     faction: listing.faction,
     amount: input.amount,

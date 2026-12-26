@@ -11,7 +11,7 @@ import { StreamFields } from "@/components/stream-fields";
 import { WowGoldPicker } from "@/components/wow-gold-picker";
 import { games as siteGames, ladders } from "@/lib/catalog";
 import { getCurrency } from "@/lib/currency-market";
-import { gamesForCategory, getGameSchema, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
+import { gamesForCategory, getGameSchema, listingCurrencySaveError, normalizeListingCurrency, sellerCurrencyPriceLabel, specSummary, supportsCategory, type ListingSpec } from "@/lib/game-schemas";
 import { PAYOUT, feePercent, keepPercent } from "@/lib/marketplace-config";
 import { listingUsesRankSlider } from "@/lib/rank-ladders";
 import { startingRankPrice } from "@/lib/rank-price";
@@ -309,6 +309,12 @@ export function NewListingForm() {
         setError("Choose at least one delivery method.");
         return;
       }
+      const currencyError = listingCurrencySaveError(gameSlug, spec);
+      if (currencyError) {
+        setSending(false);
+        setError(currencyError);
+        return;
+      }
     } else if (title.trim().length < 3) {
       setSending(false);
       setError("Add a title.");
@@ -316,7 +322,7 @@ export function NewListingForm() {
     }
     const payload =
       mode === "currency"
-        ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec }
+        ? { action: "save-listing", id, gameSlug, server: place, faction: spec.faction || "", rateUsd: amount, stock: Number(stock), minOrder: Number(minOrder), deliveryMethod: delivery, deliveryTime, screenshots: photos, spec: normalizeListingCurrency(gameSlug, spec) }
         : mode === "boost"
           ? { action: "save-boost", id, gameSlug, title, description, priceUsd: spec.raidRuns?.length ? spec.raidRuns[0].pricePerSlotUsd : sliderStart ?? amount, server: place || "Any", currentRank: spec.currentRank || currentRank, targetRank: spec.targetRank || targetRank, service: spec.serviceType || service.trim() || "Custom boost", eta: deliveryTime, screenshots: photos, privateNote: "", spec: { ...spec, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }, rankStepPrices, rpPricePerBlock: Number(rpPrice) || undefined, streamEnabled, streamBoosters }
           : mode === "session"
@@ -454,7 +460,7 @@ export function NewListingForm() {
               <RankStepPrices gameSlug={gameSlug} serviceType={spec.serviceType || service} prices={rankStepPrices} rpPrice={rpPrice} onPrices={setRankStepPrices} onRpPrice={setRpPrice} />
             ) : (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? (getGameSchema(gameSlug)?.currency?.unitLabel ?? "Price per unit") : mode === "session" ? "Hourly price" : "Price"}
+              <label className="text-xs font-semibold text-[#8b98a5]">{mode === "currency" ? sellerCurrencyPriceLabel(gameSlug, spec) : mode === "session" ? "Hourly price" : "Price"}
                 <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 text-sm text-white" />
               </label>
               <label className="text-xs font-semibold text-[#8b98a5]">Stock

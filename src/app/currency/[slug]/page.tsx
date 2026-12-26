@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CurrencyListings } from "@/components/currency-market";
 import { currencyListings, getCurrencyGame } from "@/lib/currency-market";
+import { hasCurrencyTypeChoice } from "@/lib/game-schemas";
 
 type CurrencyPageProps = { params: Promise<{ slug: string }> };
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: CurrencyPageProps): Promise<M
   const { slug } = await params;
   const listing = getCurrencyGame(slug);
   if (!listing) return { title: "Currency not found" };
-  return { title: `${listing.name} ${listing.currency}` };
+  return { title: hasCurrencyTypeChoice(listing.slug) ? `${listing.name} currency` : `${listing.name} ${listing.currency}` };
 }
 
 export default async function CurrencyGamePage({ params }: CurrencyPageProps) {

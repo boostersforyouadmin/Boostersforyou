@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { CurrencyTypePicker } from "@/components/currency-type-picker";
 import { isWowGoldGame } from "@/lib/wow-gold";
 import {
   allowCustomServer,
   boostingOf,
   currencyOf,
+  hasCurrencyTypeChoice,
   dataCenterNames,
   defaultListingSpec,
   getGameSchema,
@@ -76,6 +78,10 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
       if (field === undefined || field === "") continue;
       if (field && typeof field === "object" && !Array.isArray(field) && Object.keys(field).length === 0) continue;
       merged[key] = field as never;
+    }
+    if (value.currencyOther) {
+      merged.currencyOther = true;
+      merged.currencyUnit = value.currencyUnit ?? "";
     }
     if (JSON.stringify(merged) !== JSON.stringify(value)) onChange(merged);
   }, [gameSlug, mode]);
@@ -173,6 +179,9 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
           </select>
         </Field>
       ) : null}
+      {mode === "currency" && hasCurrencyTypeChoice(gameSlug) ? (
+        <CurrencyTypePicker gameSlug={gameSlug} value={value} onChange={onChange} />
+      ) : null}
       {mode === "currency" && currency ? (
         <Field label="Delivery">
           <div className="flex flex-wrap gap-2">
@@ -186,7 +195,7 @@ export function SchemaFields({ mode, gameSlug, value, onChange }: { mode: Mode; 
                     checked={on}
                     onChange={() => {
                       const next = on ? selected.filter((item) => item !== method) : [...selected, method];
-                      patch({ highlights: { ...value.highlights, delivery: next.join(", ") }, currencyUnit: currency.unitName });
+                      patch({ highlights: { ...value.highlights, delivery: next.join(", ") } });
                     }}
                   />
                   {method}
